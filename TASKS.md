@@ -70,7 +70,7 @@
 
 ### U16 — Prepared rendering and scrolling performance
 
-**REFACTOR APPROVED2026-11-20; GIT CHECKPOINT FIRST — no executable source queue yet.**
+**U16b native improvement but stalls remain2026-11-20; LOCAL checkpoint first, then U16c experiment.**
 User confirms P04 Cooking warning/filter, then reports scrolling pauses world animation;
 requests paint-only rendering of prepared values. Existing R04 native acceptance remains
 complete; no accepted refresh/Cooking/profession checks or new dumps needed.
@@ -124,6 +124,857 @@ force, tags/releases/installation, or U16 implementation before remote verificat
 No independent review is reattributed and no old native suite result upgraded. Local
 preflight/commit/push command results and exact final SHA must be durably recorded after
 completion; no automatic extra commit/push to include post-commit delivery bookkeeping.
+
+**CHECKPOINT COMPLETE2026-11-20, before any U16 source edits:** normal commit/push delivered
+[`cfb72b54b0903f9cb43a4c9be9ccd1d088d03fc2`](https://github.com/Arbixal/craftarmy/commit/cfb72b54b0903f9cb43a4c9be9ccd1d088d03fc2)
+(`Complete profession dashboard coverage and refresh continuity`) toorigin/main. PRIMARY
+verified live ls-remote==localHEAD==origin/main, all53candidate hashes exactly in commit,
+169tracked project paths, no ignored artifacts, clean index/worktree immediately afterpush.
+Heuristic credential scan nofindings, no workflows/active hooks, bothPython/whitespace PASS;
+accepted8P04delivery hashes unchanged. First preflight stopped beforestage for PRIMARY
+count-arithmetic error54; inspected19modified+34new=53, corrected only preflight expectation.
+Evidence `artifacts/pre-u16-checkpoint/{preflight,candidate-files,stage-proof,delivery}.json`
+and full staged diff. Existing independent static review and primary suites remain separately
+attributed; no fresh native/full-suite claim. Checkpoint authorization consumed, no further
+commit/push authorized. Subsequent U16 planning/implementation remains local/uncommitted.
+
+**PRIMARY architect findings persisted2026-11-20:** architect
+`ses_e09ba8c00ffen0S66Abl2437gA` BLOCKED after read-only source/fixture/profile inspection;
+no tests/commands/native execution or independent reproduction claimed. Planning edit denied,
+no files changed/retry/bypass. PRIMARY persists full recovery in
+[U16 blocked contract](docs/dashboard/scroll-u16-contract.md), not an executable queue.
+
+Two boundaries need settlement before writer: (1) unchanged tokens/S.Check cannot certify
+arbitrary nested raw-source mutation; incrementalizing refresh eligibility audits changes
+rejection timing and keeping/hiding decorations can affect accepted continuity. Recommended
+staged U16a: optimize ready-list scrolling while preserving current full synchronous refresh/
+handoff audits as declared residual work, not a complete processing-free-render claim.
+(2) exact production compatibility or recoverable test-adaptation manifest: schema2SelfTests
+13350–13355 require scroll-time estimate recomputation,13475–13503 exactclock counts; others
+assert directRender native dispatch. No test-only bypass or blanket adaptation allowed.
+Packet ownership/certification, numeric guard/native/preparation bounds and epoch semantics
+follow the chosen boundaries. No speculative source edits/new writer while BLOCKED.
+Next: settle staged scope/safety boundary, then complete executable contract and snapshot.
+
+#### U16c — Separate scroll movement from dashboard rendering
+
+**EXPERIMENT APPROVED2026-11-20; CHECKPOINT FIRST / DESIGN NOT READY.** User requests
+“commit what we have to preserve something to fall back to, and then experiment with
+separating scroll movement from dashboard rendering.” No further native screenshots,
+version checks/dumps or accepted refresh/profession/Cooking retests needed.
+
+PRIMARY-owned prerequisite: inspect exact intended changed/new file manifest, accepted
+U16b five target hashes and unchanged ViewModel/old tests/source; secret/ignored-file scan,
+structural/whitespace checks, explicit staging then ONE local main commit; verify manifest/
+commit/HEAD/clean worktree. Base is already-pushedcfb72b5. No push, tags/releases, destructive
+reset/checkout, install or WoW copy. Preserve ignored artifacts/preimages. Existing tests/
+static review are separately attributed, native smoothness NOT accepted. Record exact
+checkpoint SHA/results before experiment source work; do not add post-commit bookkeeping
+via an unapproved extra commit.
+
+After verified checkpoint, settle complete eight-section experiment contract: native
+movement instead of per-wheel fullRender, prepared/recycled row ownership, bounded memory/
+work, same visual bars/icons/filter/sort/observed-vs-estimated/tooltip controls, safe refresh/
+handoff/retention/failure/reentry behavior and real capability fallback. No blind all-account
+widget allocation or third-party library/vendor import. Complete test/API/file ownership
+manifest before one synchronous implementer; independent review and primary acceptance.
+No source writer/experiment code at preparation; no approval for future experiment commits.
+
+#### U16b — Owner-scoped redundant setter suppression
+
+**LOCALLY ACCEPTED2026-11-20 — independent full STATIC PASS + PRIMARY execution/profile.** User
+says “It is better, but still noticeable.” U16a improvement confirmed; smooth-scrolling goal
+NOT met. Latest U16b feedback: “a lot better” but still noticeable; no complete native smoothness
+acceptance. User asks about WeeklyKnowledge versus bars/icons. PRIMARY read-only pinned upstream
+comparison confirms native ScrollIncrease/Decrease on prebuilt retained content, not per-wheel
+table Render. CraftArmy still repaints per changed wheel offset. Evidence in investigation;
+next native viewport/efficient virtualized prepared-content design PROPOSED, not READY source
+work. No bars/icons removal/library import/guard weakening authority. Original pre-U16b
+PRIMARY read-only census48/96records:10223calls/fivewheel,7707same-argument setters
+(not proof all may safely skip). Full172path/source/root/fresh/row/token/wrapper proofs PASS;
+repro/log/hash manifest ignored `artifacts/u16b-investigation/`. No source/test changes yet.
+
+[Complete eight-section contract](docs/dashboard/scroll-u16b-contract.md): private bounded
+successful scalar setter ledger, exact method/function/tuple and alias handling; ready owned
+scroll only/unwrappedproductionRender, full native calls on normal/wrapped/direct/refresh
+paints. Full guards before/after EVERY actual native method; hits do no native effect and
+retain scalar ownership/final source validation. Clear at every render/lifecycle; commit only
+exact successful current paint, never poison newer owner. Existing validation/clock/geometry/
+source-evidence/queue-owner logic frozen. Old functional tests all frozen except refresh's
+two build literals. Dashboardbuild0.2.0-mvp+u16b.1. No public cache API or new live certificate.
+
+Run state LOCALLY ACCEPTED2026-11-20 — all pieces/F1/F2/full review/final14/profile complete;
+five reviewed delivery targets FROZEN; native smoothness unverified. No active writer/check job.
+Earlier F1/F2 findings and freezes retained as chronology, not current blockers.
+Primary froze actualtree+contract and four immutable preimages in ignored
+`artifacts/u16b-comparison/`; new tests/render_diff.lua absent. Agents artifact-read-only.
+Same sole synchronous writer, no children; primary does not edit active files/contract.
+- [x] **1. Fresh13baseline + new rejecting widget-operation tests.**
+- [x] **2. Bounded success-only scalar setter ledger.** Depends on1.
+- [x] **3. Owned ready-scroll reuse/lifetime/invalidation.** Depends on2.
+- [x] **4. Full safety/operation/equivalence regressions + docs/build.** F2 exact correction done.
+- [x] **5. All14final serial commands/proofs/freeze.** F2 freeze complete; independent re-review then
+  separately attributed primary checks/profile/acceptance. No Git/install or native dumps.
+
+Writer ownership ONLY five contract delivery targets plus TASKS U16b execution fields.
+Primary owns PLAN/AGENTS/contracts/investigation/review/artifacts. Unexpected old failure
+stops for specific primary inspection, not old-test adaptation/skip or guard weakening.
+
+U16b writer execution: loaded agent-handoff; read AGENTS/PLAN changes, full active U16b task
+and all eight contract sections including native-continuation write epoch. Preflight actual
+173/173 hashes/four immutable preimages/HEAD/index PASS; new runner absent; installed lua5.1
+and python3 confirmed. Current before-files.json is authoritative corrected manifest; no
+artifact writes or Git mutations. Scripts inspected via retained runner/helper entrypoints,
+read-only IO patterns and full Python scripts in prior task; unchanged hashes verified.
+Resume piece1: fresh13serial baseline, then new genuine rejecting widget-operation tests;
+pieces2–5 depend on1. No baseline commands yet; no runtime edits.
+
+Piece1 COMPLETE: fresh serial baseline commands `lua5.1 tests/scroll_performance.lua`,
+`tests/cooking_enchant.lua`, `tests/fontstring_continuity.lua`, `tests/collection_continuity.lua`,
+`tests/refresh_continuity.lua`, `tests/profession_completion.lua`, `tests/gathering_activation.lua`,
+`tests/profession_expansion.lua`, `tests/dashboard.lua`, `tests/run.lua` (each Lua path executed
+with lua5.1), `python3 tools/check_dashboard.py`, `python3 tools/check_diagnostics.py`,
+`git diff --check` ALL terminal exit0. Counts25/2025576;12/81992;9/1338363;31/860393;
+61/1333822;15/31294;12/13223;16/221046;512/all19(5/10/2/2)/744K6/565K7;23/23;
+101Markdown/567links/eightdiagnostichashes. No baseline failures.
+New runner reuses refresh/helper and scroll fixture prefixes ONLY, not case lists/probes.
+`lua5.1 tests/render_diff.lua` meaningful RED0PASS/2FAIL/6022assertions on accepted U16a:
+warmed fivewheel48rows10223widget/20721Check/0ActiveRead/10Copy/0heavy/5Clock/60Estimate,
+rejecting widget5500 and Check13000 independently. Native instrumentation primed one full
+paint outside measurement; production Render never wrapped/modified/primed. Runtime untouched
+at RED. Resume piece2 bounded ledger then3integration/4coverage/5final14proofs.
+
+Pieces2–3 implemented: private scalar-only exact-method/function/n<=4 tuples; alias property
+groups, success-only guarded recording, fresh bounded candidate/temporary seen map, lifecycle
+cleanup and unwrapped ready-scroll-only reuse. Normal unwrapped full draws seed; wrapped
+Render stays native/U16a zero-expansion. Entry detaches ledger; exact successful owner only
+publishes. Private writeEpoch advances at entry/after protected body and scoped owned Render
+opaque/retired dispatch return, sealing success without erasing newer ledger on old return.
+Full native guards/source math/eligibility/continuity bodies unchanged.
+`lua5.1 tests/render_diff.lua` preliminary GREEN2groups/320603assertions: BOTH48/96 warmed
+wheel5=2685widget/5645Check/0ActiveRead/10optionsCopy/0heavy/5Clock/60Estimate. Native-call
+shape independent of account rows. Candidate limits enforced before insertion, no bounds
+exception. Piece4 RUNNING: expand scalar/alias/retry/bounds/ownership/epoch/visual safety tests,
+then scoped docs/build. Piece5 all14/proofs pending; old tests untouched, no active jobs.
+
+Piece4 COMPLETE: new runner expanded to21groups/2131957assertions PASS before final counter
+print addition. Coverage: all13whitelisted setters and excluded geometry/queries/slider/scripts;
+exact method replacement/nilfalsearity/texture+visibility aliases; false/other font/texture
+retry; invalid tuples/entry+widget bounds decline reuse without failing UI; flat ledger shape
+and100scroll mileage48/96; cold/direct/wrapped/timer/selection paths; full surfaces/normal+
+Shift tooltips at mixed clocks/classes/gear/N/A/selection; all source/root/context/revision/
+options/GUID/rows/token drift and lifecycle cleanup; source/clock/token/setter failures and
+reentry into newer build/paint/queue/hide/source; native and pre/post-entry opaque continuations
+write AFTER newer successful paint then return/throw, preserving newer ledger object/state
+while epoch mismatch forces next cold physical restoration; full corruption audits, R04 nil
+labels/frozen dot-cyan, drag100/unchanged1000, actual collector coherent renewed cell.
+
+NEW-test chronology after10groups PASS:17PASS/1FAIL/1876479assertions mistakenly expected
+validated pending refresh dot demotion; corrected only new test to require accepted frozen
+continuity. Next19PASS/1FAIL/1884642assertions applied per-paint copy budget to100queue requests;
+next20PASS/1FAIL/1922699assertions also applied per-paint guard ceiling to request qualification.
+Corrected new drag accounting to measure actual frame-paint deltas separately and explicitly
+assert all100request snapshots/onepaint/no ActiveRead/noheavy (no counters suppressed). Wheel
+widget5500/Check13000/per-boundary ceilings unchanged. Final21PASS above; runtime unchanged by
+these test corrections. All old tests remain byte-frozen except exact TWOrefresh marker
+literals nowu16b.1; no legacy reruns/failures yet since runtime edits. Root README current
+stage/build/dev and dashboard README prefix added; earlier U16a+history unchanged. Cheapmath/
+geometry/query/timer/directfullreads/fullpackets/estimateepochs/wheelcoalescing residuals
+disclosed, no native speedup/smoothness claim. Piece5 RUNNING: final14serial terminal checks
+then exact fourpreimage/fivehash/protected168/inventory174/HEADindex/fullactualdiff proofs.
+
+**U16b FINAL writer delivery2026-11-20:** ALL14 commands rerun SERIALLY to terminal success
+on final source/test/doc bytes, foreground timeout0, stdout summarized in memory, no artifact
+or log writes. No runtime/test/delivery-doc edits after terminal checks and final hash proof.
+
+| Exact final command | Result |
+| --- | --- |
+| `lua5.1 tests/render_diff.lua` | PASS21groups/2131957assertions |
+| `lua5.1 tests/scroll_performance.lua` | PASS25groups/2021211assertions |
+| `lua5.1 tests/cooking_enchant.lua` | PASS12groups/81992assertions |
+| `lua5.1 tests/fontstring_continuity.lua` | PASS9groups/1337875assertions |
+| `lua5.1 tests/collection_continuity.lua` | PASS31groups/857257assertions |
+| `lua5.1 tests/refresh_continuity.lua` | PASS61groups/1332848assertions |
+| `lua5.1 tests/profession_completion.lua` | PASS15groups/31294assertions |
+| `lua5.1 tests/gathering_activation.lua` | PASS12groups/13223assertions |
+| `lua5.1 tests/profession_expansion.lua` | PASS16groups/221046assertions |
+| `lua5.1 tests/dashboard.lua` | PASS512/512; all19U07workloads5/10/2/2;744K6/565K7 |
+| `lua5.1 tests/run.lua` | PASS23/23 |
+| `python3 tools/check_dashboard.py` | PASS17required/101Markdown/569links/eightdiagnostichashes |
+| `python3 tools/check_diagnostics.py` | PASS9required/exactTOC/oneSavedVariables |
+| `git diff --check` | PASSexit0 |
+
+Old functional cases/fixtures/workloads/assertion code remain frozen (refresh ONLYtwo marker
+literals). Some aggregate assertion counts decrease because the native-compatible widget
+SetText mock itself checks each actual call; correctly elided calls no longer execute that
+mock assertion. No legacy cases/expectations/coverage/runner limits changed or skipped.
+There were NO unexpected legacy failures in U16b. Prior new-test correction chronology above
+remains preserved, not relabelled as runtime/native evidence.
+
+Final warmed actual unwrapped wheel5 at BOTH48/96:2685widgetcalls/5645S.Check/0Active/0Read/
+10options-onlyCopy/0heavy/5Clock/60Estimate; <=5500widgets/13000Checks and <=2actual-native+
+256checks/paint. Compared with RED acceptedU16a10223widget/20721Check, no host/native timing
+claim. Existing U16a runner intentionally wraps Render, so remains full native10223widget/
+20721Check, zeroActiveRead/10Copy/5Clock/60Estimate at both48/96 as policy requires.
+Drag100 actual queue+frame totals640widget/1735Check/101smallCopy; the ONE paint alone
+540widget/1135Check/1smallCopy. Requests retain their existing qualification/snapshot cost;
+no counter hiding or production priming. Unchanged1000offsets zero paints/clocks/ActiveRead.
+Private ledger bounds<=4096successful entries/<=2048widget keys, <=4scalarargs, exact method/
+function/arity, no persistent seen/overlay chains; explicit overbound/invalidtuple tests keep
+valid UI rendering and decline publication. Normal/wrapped/full paints always write native.
+Resumed old native/wrapper writes preserve newer ledger object/rows/job/status, but epoch
+mismatch forces next cold physical restoration; no newer-owner cleanup poisoning. Full
+refresh/handoff/corruption and R04 continuity proofs pass unchanged.
+
+FINAL scope/hash proof PASS: four immutable preimages match authoritative173path packet;
+ALL168protected originals retain exact packet hashes (including ViewModel/SelfTests/all
+other runners/tools/icons/TOC/primaryAGENTS/PLAN/contracts/review/history). Refresh reconstructs
+exactly by reversing TWO u16b.1 literals. Whole rootREADME scoped reversal and entire older
+dashboardREADME U16a+suffix exact. Whole original TASKS hash reconstructed by replacing ONLY
+U16b execution section with original READY text, proving all prefixes/older U16a+history exact.
+Dashboard preparationCurrent/queueIndependent/scroll paths/source/context/provenance/identity/
+continuity/R04/StartBuild bodies byte-exact. Full Render guard body AND entire protected paint
+body (math/queries/anchors/candidate/source/token logic) byte-exact; only draw/helper/lifetime
+integration outside those bodies added. Lifecycle methods differ ONLY setterLedger=nil beside
+existing readyScroll cleanup. ownedCall reconstructs exactly by removing ONLY captured Render
+entry identity and permitted post-pcall epoch bookkeeping; dispatch/error/control unchanged.
+Inventory174 exactly(original173+new tests/render_diff.lua). HEAD still
+`cfb72b54b0903f9cb43a4c9be9ccd1d088d03fc2`; empty index/NUL stage manifest SHA256 still
+`a592a6e85f02651432b14735c75991be7a1d63ee77c77c95967092f90d4c6c99`.
+
+Immutable preimage SHA256:
+```text
+d70b347d8c4e5ce118b0b8c6246efa9c26ce3332e965b55573560304a7dc423b  CraftArmy/Dashboard.lua
+85e7ace58c355d36767a4df6ac565b87b9abe83e0f5d2a6bc81ac9803835e57c  README.md
+e14c6f87c87b0fcff5481a2c0fd3146dbc25a0c9730b085235ee3b5968d0158f  docs/dashboard/README.md
+bd9e8619af7dba1a391136903a798755290d975416da51ef5ac8a72c74fa752c  tests/refresh_continuity.lua
+```
+FINAL five delivery hashes/bytes (freeze):
+```text
+19b9d317147d434399b98eb4f9b7840ed302f95bc8d68af94d1207a39dac5811  110080  CraftArmy/Dashboard.lua
+fa6861594dc1f03f75a80584bd746828dc78e98cd1a1330cd292d726ef0ce7da    9201  README.md
+c7d5928871611cf561b82dda6c5a2c2a8a23ee45ff54dfd292094f321f1d7207  153986  docs/dashboard/README.md
+50f2ecee7f51c80775b33b2bd7c4b599663572e9fc49914d06b003f9c70c5693   60746  tests/refresh_continuity.lua
+0ed9b37dfa8adbe56908a91fe2cdecdae7c8ab6a26b94c04e3802975a92ca0dd   32041  tests/render_diff.lua
+```
+Full actual delivery diff (in-memory Python difflib.unified_diff, sorted FIVE targets,
+before/PATH→after/PATH, four immutable preimages + new runner empty preimage):48169bytes,
+SHA256 `326fbd8704974e0e80d056d99e021bc02d8fd22ec2c46beb2a888ee75f5f6ea8`.
+No diff/log/artifact writes; no external-denial retries, Git mutations, install/copy/native
+asks/guides/spending/children or unrelated changes. Only U16b task-state bookkeeping follows
+source freeze. All five pieces DONE; remaining writer work/blockers NONE. Exact next action:
+PRIMARY create frozen actual review packet and request independent full-scope review, then
+separately attributed primary execution/profile/acceptance. This is local implementation,
+NOT independent review, primary/native acceptance or publication. Native smoothness remains
+unmet/unverified; cheap math/geometry/queries/timer/direct full reads/full prepared packets/
+dynamic estimate epochs/wheel coalescing remain residual/follow-up. Fullnative87/149 remains
+INCOMPLETE; allrankUNVERIFIED and estimate accuracy unverified unchanged.
+
+**PRIMARY finding U16b-F1 / scoped correction2026-11-20:** read-only actual rich-fixture probe
+confirms a stale forwarded Render dispatch clears the newer setterLedger BEFORE checking
+preparationCurrent. Wrapper restores production Render, completes nested ScrollTo(9), captures
+new successful ledger, then forwards original older production Render with still-unconsumed
+outer ticket. New rows/completed/offset9 survive, but newer ledger becomesnil. This violates
+the explicit newer-ledger ownership contract (performance-state loss, not source-data loss).
+No primary runtime/test edits. Earlier14PASS/21group hashes retained as chronology, not final
+acceptance. PRIMARY authorizes ONLY moving the three predecessor/capture/clear/epoch lines
+below existing frame/preparationCurrent early returns, with no change to later guards/epoch
+seal/ownedCall logic; add NEW rejecting stale-forward regression and verify newer ledger
+identity survives while opaque retired return still invalidates its physical reuse epoch.
+Contract clarification frozen as an exact primary hash override in packet. Same sole writer
+resumes4–5, targeted new regression/full14terminal commands/proofs/freeze; all old tests remain
+frozen except marker literals. No active job/independent review/primary acceptance yet.
+
+F1 writer resume: reread full U16b task and Design3 contract clarification, exact primary
+contract override SHA from read-only primary-amendments.json. No primary source edits.
+Resume4: add actual stale-forward RED on current runtime BEFORE moving only three ledger
+entry statements below existing frame/owner early returns; then all14/proofs on new hashes.
+Prior21groups/all14PASS/hashes remain chronology. No baselines/repeated old diagnostics or
+other scope. Same sole writer, no active check job, artifacts strictly read-only.
+
+F1 new-regression chronology: `lua5.1 tests/render_diff.lua` RED21PASS/1FAIL/2133201assertions
+on paused runtime. First version checked inside opaque callback, causing an assertion-wrapped
+throw; moved NEW assertions outside callback so the reproduction preserves genuine normal
+return semantics. Second RED same21/1/2133201 now reports exact `stale forward must not clear
+a newer successful ledger: nil ~= table`. Runtime untouched before both REDs.
+Applied ONLY relocation of three predecessor/clear/entry-epoch statements below existing
+frame/preparationCurrent early returns. No later guard, epoch, ownedCall, math or paint-body
+changes. Next `lua5.1 tests/render_diff.lua` GREEN22groups/2348267assertions. F1 verifies both
+normal and queued next-paint variants: returnedfalse stale production entry preserves newer
+ledger/source/completed/rows/job/status/render owner, no entry-epoch mutation; opaque parent
+still increments epoch exactlyonce, next cold restores physical state, new queue survives,
+later unowned directRender has normal full12Active audit/no leaked older dispatch ticket.
+Piece4 DONE; piece5 RUNNING all14terminal checks/proofs/newfreeze. Prior21group/fivehash
+delivery remains superseded chronology; no active job/oldtest changes/artifact writes.
+
+**F1 FINAL COMPLETION2026-11-20 — current delivery supersedes prior21group/fivehash freeze.**
+All14commands rerun SERIAL foreground timeout0 on final hashes; all terminal exit0, stdout
+summarized in memory without logs/artifact writes. No source/test/delivery-doc changes after:
+
+| Exact final F1 command | Result |
+| --- | --- |
+| `lua5.1 tests/render_diff.lua` | PASS22groups/2348267assertions |
+| `lua5.1 tests/scroll_performance.lua` | PASS25groups/2021211assertions |
+| `lua5.1 tests/cooking_enchant.lua` | PASS12groups/81992assertions |
+| `lua5.1 tests/fontstring_continuity.lua` | PASS9groups/1337875assertions |
+| `lua5.1 tests/collection_continuity.lua` | PASS31groups/857257assertions |
+| `lua5.1 tests/refresh_continuity.lua` | PASS61groups/1332848assertions |
+| `lua5.1 tests/profession_completion.lua` | PASS15groups/31294assertions |
+| `lua5.1 tests/gathering_activation.lua` | PASS12groups/13223assertions |
+| `lua5.1 tests/profession_expansion.lua` | PASS16groups/221046assertions |
+| `lua5.1 tests/dashboard.lua` | PASS512/512; all19U07workloads5/10/2/2;744K6/565K7 |
+| `lua5.1 tests/run.lua` | PASS23/23 |
+| `python3 tools/check_dashboard.py` | PASS17required/101Markdown/569links/eightdiagnostichashes |
+| `python3 tools/check_diagnostics.py` | PASS9required/exactTOC/oneSavedVariables |
+| `git diff --check` | PASSexit0 |
+
+Final counters unchanged: actual unwrapped warm wheel5 BOTH48/96=2685nativewidget/5645Check/
+0ActiveRead/10smallCopy/0heavy/5Clock/60Estimate. Existing wrapped U16a runner still fullnative
+10223widget/20721Check at both48/96. Drag100 total640widget/1735Check/101Copy, single paint
+540widget/1135Check/1Copy. No unexpected old failures or test adaptations; old generated mock
+assertion-count explanation above remains applicable. Runtime build unchangedu16b.1.
+
+F1 FINAL preservation proof PASS: four immutable preimages unchanged; protected168 =167original
+packet hashes PLUS EXACT single primary contract override from primary-amendments.json:
+`docs/dashboard/scroll-u16b-contract.md` SHA256
+`70ac497e575f7184bba43d8ac2fcb56b2dfc8531a2db2a032b1c556c1280d599`.
+No silently excluded contract. Reverse ONLY three-line F1 relocation reconstructs exact
+pre-F1 Dashboard SHA19b9d317147d434399b98eb4f9b7840ed302f95bc8d68af94d1207a39dac5811;
+remove ONLY new F1 group reconstructs exact prior new-runner SHA
+0ed9b37dfa8adbe56908a91fe2cdecdae7c8ab6a26b94c04e3802975a92ca0dd. Thus no other paused
+runtime/new-case edits. Protected full Render guard/body/source/continuity/R04/queue/StartBuild
+bytes remain exact versus accepted U16a; lifecycle cleanup/ownedCall epoch-only reversals exact.
+Refresh TWO-literal reversal, whole rootREADME scoped reversal, dashboardREADME U16a+history,
+whole original TASKS roundtrip replacing ONLY U16b section PASS. ViewModel/oldtests/assets/
+icons/TOC/tools/PLAN/AGENTS/allotherdocs unchanged. Inventory174 exact; HEAD remains
+`cfb72b54b0903f9cb43a4c9be9ccd1d088d03fc2`; empty index/NUL-stage SHA remains
+`a592a6e85f02651432b14735c75991be7a1d63ee77c77c95967092f90d4c6c99`.
+
+F1 FINAL five delivery SHA256/bytes:
+```text
+863e913839e16a8110e5344a3959ee36d8898f5c0b8dd967778f01c55909164d  110080  CraftArmy/Dashboard.lua
+fa6861594dc1f03f75a80584bd746828dc78e98cd1a1330cd292d726ef0ce7da    9201  README.md
+c7d5928871611cf561b82dda6c5a2c2a8a23ee45ff54dfd292094f321f1d7207  153986  docs/dashboard/README.md
+50f2ecee7f51c80775b33b2bd7c4b599663572e9fc49914d06b003f9c70c5693   60746  tests/refresh_continuity.lua
+82c55ffd8ac47a41c1c069a66f00a4b92fb3200352a8c502305b4bc01eb14e9f   35167  tests/render_diff.lua
+```
+Full actual fourpreimage+newempty diff (same sorted-five in-memory difflib before/PATH→
+after/PATH format):51417bytes, SHA256
+`38f11aa3d9907ea8f9a6491674efae67b46bf1a55e8ed3429d61199f35cd34ff`.
+No artifact/diff/log writes, Git mutations, external retries, install/copy/native asks/guides/
+children or unrelated work. Only this U16b execution bookkeeping follows freeze. All pieces
+DONE; remaining writer work/blockers NONE. Exact next action: PRIMARY create updated frozen
+actual packet and independent full-scope review, then separately attributed primary checks/
+profile/acceptance. F1 is locally implemented/validated, not independently reviewed or accepted.
+Native smoothness/latency/accuracy remain unverified; all declared residuals and native
+87/149 INCOMPLETE/all-rank UNVERIFIED remain unchanged.
+
+**PRIMARY independent U16b review persisted2026-11-20:** full static CHANGES REQUIRED,
+U16b-F2 medium, verifier `ses_e0d090be5ffebV7zMDwmGouoeY`. Reviewed eight sections/F1,
+complete863-line51417byte actual diff/all578newrunner lines/surrounding runtime. F1 placement,
+ledger bounds/aliases/fallback conform and no old coverage weakening; lifecycle native
+continuations can nevertheless overwrite physical state AFTER newer publication without
+dirtying its ledger epoch. Concrete static example: DropCompleted row.Hide callback completes
+new refresh; olderHide resumes, next ready Show elided so row stays hidden. Retain/demotion/
+post-body error cleanup have the same boundary. [Review](docs/dashboard/scroll-u16b-review.md).
+Reviewer reproduction NOTEXECUTED; all independent commands/comparisons/hash/end-freeze
+NOT RUN after denial, no retry/bypass/PRIMARY reattribution. PRIMARY must reproduce then
+settle scoped correction; no writer/check job currently. Static acceptance blockedF2;
+prior14PASS/F1hashes retained as chronology, not final acceptance/native outcome.
+
+**PRIMARY F2 reproduction/correction scope2026-11-20:** read-only private rich fixture
+confirms reviewer repro exactly: DropCompleted row.Hide hook finishes ui:Refresh()+settle,
+newer ledger survives but row.shown=false; next ScrollTo(1) stillfalse because Show elided.
+No primary runtime/test edits. PRIMARY authorizes only contractF2: private epoch-finally
+wrappers for existing DropCompleted/Retain/StopBuild, preserving exact self/args/returnarity/
+errors and original bodies, capturing productionRetain/StopBuild after wrapping; no clearing
+newer ledger at return. Expand ownedCall post-pcall epoch predicate to method~="Render" OR
+opaqueRender OR retiredowner, covering opaque non-Render lifecycle/error-cleanup continuations.
+No other dispatch/guard/math/source/epoch algorithm changes. Add genuine NEW lifecycle/error-
+cleanup/opaque continuation REDs then fix, normal/throw/newqueue next-scroll restoration.
+Same sole writer resumes4–5/all14/proofs, then independent full re-review; F2 blocks acceptance
+until verified. Prior independent STATIC CHANGES/commands NOTRUN and old freeze retained.
+
+F2 writer resume: read full new TASKS finding/reproduction/authorization, Design3 F2 contract
+paragraphs and complete independent review. Independent review is STATIC CHANGES REQUIRED;
+reviewer repro/execution NOT RUN. PRIMARY actual read-only repro separately confirmed, never
+reattributed. Exact F2 contract override/review-added-file mappings read from ignored packet;
+all artifact files remain READONLY. No primary source edits/new competing writer/job.
+Resume4: NEW genuine native lifecycle/error-cleanup/opaque nonRender RED tests on F1 first;
+then ONLY private lifecycle epoch-finally wrappers/precise ownedCall predicate expansion.
+Original lifecycle/demotion/guard bodies/F1 epoch algorithm/prior22groups/oldfunctionaltests
+frozen. Piece5 final14/proofs/newfreeze pending. No baselines/Git/native/install/guides scope.
+
+F2 writer NEW RED on frozen F1: `lua5.1 tests/render_diff.lua` terminal1,
+23PASS/6FAIL/2413612assertions. Direct DropCompleted rowHide, Retain/demotion labelHide,
+direct Render post-body error cleanup, StopBuild scheduler continuation and opaque nonRender
+pre-entry paths all reject exact `next actual ready scroll physically restores lifecycle-hidden
+property`; factory protocol test rejects missing private wrapper. New pending-job preservation
+test already passes. These are actual production lifecycle/dispatch/scroll paths with private
+synthetic native callbacks, not target-client API evidence. All prior22groups remain unchanged.
+Applied ONLY private lifecycleEpoch(fn) packed-pcall wrapper, three immediate post-definition
+assignments (productionRetain/StopBuild captured afterward), and ownedCall's existing predicate
+expanded to method~="Render" OR opaqueRender OR retiredowner. No lifecycle/demote/R04/guard/
+Render-body/F1-entry/epoch-seal changes, no clearing newer ledger on return.
+Next same `lua5.1 tests/render_diff.lua` GREEN29groups/3184956assertions/terminal0: normal+throw
+continuations/new queued target preserve newer ledger/rows/completed/job/status/source and next
+ready paint physically restores hidden state; factory exact self/args/result count/trailingnil/
+false/error-object identity and unconditional epoch increment verified; newer pending job safe.
+Counter baselines unchanged2685widget/5645Check/0ActiveRead/10smallCopy/5Clock/60Estimate at
+both48/96. Piece4 DONE; piece5 RUNNING final14/proofs/fivehash/fullactualdiff/newfreeze.
+No old test edits/failures/check jobs/artifact writes. Prior reviewer STATIC CHANGES REQUIRED
+remains blocking until independent re-review; no reviewer execution claimed.
+
+**F2 FINAL writer completion2026-11-20 — CURRENT frozen delivery supersedes prior F1 hashes.**
+All14serial foreground timeout0 commands reached terminal exit0 on final source/test/doc
+bytes. Output summarized in memory, no log/artifact writes. No source edits afterward:
+
+| Exact final F2 command | Result |
+| --- | --- |
+| `lua5.1 tests/render_diff.lua` | PASS29groups/3184956assertions |
+| `lua5.1 tests/scroll_performance.lua` | PASS25groups/2021211assertions |
+| `lua5.1 tests/cooking_enchant.lua` | PASS12groups/81992assertions |
+| `lua5.1 tests/fontstring_continuity.lua` | PASS9groups/1338363assertions |
+| `lua5.1 tests/collection_continuity.lua` | PASS31groups/859497assertions |
+| `lua5.1 tests/refresh_continuity.lua` | PASS61groups/1333580assertions |
+| `lua5.1 tests/profession_completion.lua` | PASS15groups/31294assertions |
+| `lua5.1 tests/gathering_activation.lua` | PASS12groups/13223assertions |
+| `lua5.1 tests/profession_expansion.lua` | PASS16groups/221046assertions |
+| `lua5.1 tests/dashboard.lua` | PASS512/512; all19U07workloads5/10/2/2;744K6/565K7 |
+| `lua5.1 tests/run.lua` | PASS23/23 |
+| `python3 tools/check_dashboard.py` | PASS17required/102Markdown/570links/eightdiagnostichashes |
+| `python3 tools/check_diagnostics.py` | PASS9required/exactTOC/oneSavedVariables |
+| `git diff --check` | PASSexit0 |
+
+Actual unwrapped warmed wheel5 BOTH48/96 remains2685widget/5645Check/0ActiveRead/10optionsCopy/
+0heavy/5Clock/60Estimate. Existing wrapped U16a runner remains10223widget/20721Check at both
+sizes. Drag100 total640widget/1735Check/101smallCopy, ONEpaint540widget/1135Check/1Copy.
+All operation ceilings and existing coverage remain; aggregate mock assertion-count changes
+reflect actual setter calls/restoration, never edits to frozen old assertions/workloads.
+No unexpected legacy failures. Build remains0.2.0-mvp+u16b.1.
+
+FINAL F2 proof PASS: four immutable preimages unchanged;167original protected paths retain
+packet hashes PLUS exact ONE contract override from primary-amendments.json:
+`docs/dashboard/scroll-u16b-contract.md` SHA256
+`bd6aed71f66c0f5ff8b19991c94ee3b30b5649ceab54c1d89a5f9d6f14b264b4`.
+Exact primary-added review hash per primary-added-files.json:
+`docs/dashboard/scroll-u16b-review.md` SHA256
+`fbf38b06643839f72f8e566bcc3c1ab45df049f53f87b1622bb5ef6da2e235dd`.
+No blanket exclusion of contract/review. Inventory175 exactly173original+newrunner+primaryreview.
+Reverse ONLY factory/three immediate wrapper assignments/ownedCall predicate expansion
+reconstructs frozen F1 Dashboard SHA
+`863e913839e16a8110e5344a3959ee36d8898f5c0b8dd967778f01c55909164d`.
+Remove ONLY appended F2 helper/cases block reconstructs F1 runner SHA
+`82c55ffd8ac47a41c1c069a66f00a4b92fb3200352a8c502305b4bc01eb14e9f`, proving all prior22groups
+and F1 coverage byte-frozen. Original lifecycle bodies exact apart from approved cache cleanup;
+productionRetain/StopBuild capture wrapped functions, error/arity factory matches exact scope.
+F1 entry guard, full Render guard/protected body/source/continuity/R04/demotion/queue/StartBuild
+remain byte-exact versus accepted baseline; ViewModel/Core/Storage/Collectors/Data/all old
+runners/tools/icons/TOC/PLAN/AGENTS/investigation and older docs unchanged. Refresh exactlyTWO
+marker reversal; whole rootREADME scoped reversal/dashboardREADME U16a+history and whole
+original TASKS roundtrip replacing ONLY U16b section PASS. HEAD remains
+`cfb72b54b0903f9cb43a4c9be9ccd1d088d03fc2`; empty index/NUL-stage SHA256 still
+`a592a6e85f02651432b14735c75991be7a1d63ee77c77c95967092f90d4c6c99`.
+
+F2 FINAL five delivery SHA256/bytes:
+```text
+32fbbe4ebfd5a9ee8facb8071892923692c36baee2ef4958722abde03cdfc6ea  110567  CraftArmy/Dashboard.lua
+fa6861594dc1f03f75a80584bd746828dc78e98cd1a1330cd292d726ef0ce7da    9201  README.md
+c7d5928871611cf561b82dda6c5a2c2a8a23ee45ff54dfd292094f321f1d7207  153986  docs/dashboard/README.md
+50f2ecee7f51c80775b33b2bd7c4b599663572e9fc49914d06b003f9c70c5693   60746  tests/refresh_continuity.lua
+69d6d3442190c9dde4795d0f0b27adcac0876381e14e670c906e1b90591b6d64   44102  tests/render_diff.lua
+```
+Full actual fourimmutablepreimage+newempty delivery diff (same sorted-five in-memory difflib
+before/PATH→after/PATH format):61859bytes, SHA256
+`1f23091dea9cab763c72002104d33981c90353de85433e53d581387463658fff`.
+No artifact/log/diff writes, old artifact delivery rewrites, Git mutations, external retries,
+install/copy/native asks/guides/children or unrelated edits. Only U16b bookkeeping follows
+freeze. All five implementation pieces DONE; remaining writer work NONE. Acceptance blocker:
+independent full re-review must resolve STATIC U16b-F2 CHANGES REQUIRED, then primary separately
+owns final execution/profile/acceptance. Exact next action: PRIMARY create updated frozen
+actual packet and request independent FULL re-review of this final61859byte/fivehash delivery.
+Reviewer reproduction/execution remains NOT RUN; PRIMARY repro and writer tests not reattributed.
+No native smoothness/latency/accuracy claims or acceptance inferred; declared residual costs,
+full native87/149 INCOMPLETE/allrankUNVERIFIED remain unchanged.
+
+**PRIMARY full F2 re-review persisted2026-11-20:** verifier
+`ses_e0d090be5ffebV7zMDwmGouoeY` full STATIC PASS, F1/F2 resolved/no remaining confirmed
+findings. Re-read eight-section amended contract/chronology, complete1050-line61859byte
+current diff/all732newrunner lines/surrounding code, not merely delta. Epoch lifecycle/
+opaque return invalidation, exact wrapper protocol and real next-scroll physical restoration
+coverage accepted statically; bounds/aliases/fallback/full refresh safeguards intact, no old
+test weakening. [Full review](docs/dashboard/scroll-u16b-review.md). Independent commands/
+reproduction/hash/protected/Git/endingfreeze remain NOT RUN/INCOMPLETE after denial, no
+retry/bypass or PRIMARY reattribution. Supplied five hashes not independently recomputed.
+Prior STATIC CHANGES REQUIRED retained as history, superseded by this current full-static
+pass. PRIMARY final14serial commands/profile/freeze/acceptance next; no writer/check job.
+
+**PRIMARY U16b local acceptance2026-11-20:** full independent STATIC PASS/no remaining
+findings(F1/F2resolved), separately attributed PRIMARY ALL14serial terminal checks on the
+five reviewed F2 hashes PASS: new29/3184956,U16a25/2021211,Cooking12/81992,fontstring9/1338363,
+collection31/859497,refresh61/1333580,P03=15/31294,P02=12/13223,P01=16/221046 (184/400/800rows),
+512/all19(5/10/2/2)/K6=744/K7=565,diagnostics23,bothPython102Markdown/571links/8diagnostic
+hashes,whitespace. Old functional assertion code/cases/workloads unchanged except two marker
+strings; aggregate mock assertion differences reflect actual skipped/restored native calls.
+Full stdout/results at ignored `artifacts/u16b-comparison/primary-final-*`. Reviewer commands/
+reproduction/comparison/end-freeze remain NOTRUN/INCOMPLETE after denial; no retry/bypass/
+PRIMARY reattribution. Historical F1/F2 findings and earlier freezes preserved, not erased.
+
+PRIMARY serial same-host original benchmark byte-unchanged: accepted U16a baseline loads ONLY
+Dashboard from its immutable local preimage; other modules/helperprefix identical, no disk
+source swaps. Unwrapped five-wheel CPU48rows69.150→42.952ms,96rows74.650→43.158ms; drag100+
+frame48rows17.051→11.668ms,96rows18.537→17.754ms. One-run synthetic host/mocks, NOT native
+latency or stable distribution. Original TRACE wraps Render, so conservatively bypasses
+setter elision; do NOT present TRACE counts as optimized unwrapped workload. New native-only
+instrumentation independently preserves unwrapped Render and gives2685widget/5645Check vs
+10223/20721,0ActiveRead/10smallCopy/0heavy/5Clock/60Estimate; both48/96,12widgets. Same setup
+frames295/589. Timer/direct full reads, cheap maths/geometry/queries remain; no new timer
+mechanism or full processing-free-render claim. Private savedroot/fresh/row/token proofs PASS.
+Protocol/timings/log hashes at `primary-profile-*` in ignored U16b packet.
+
+Build0.2.0-mvp+u16b.1 LOCALLY ACCEPTED. Next ONLY ordinary wheel/drag smoothness feedback;
+U16a was better but still noticeable, U16b native outcome not yet known. No screenshot/dump/
+marker interview or repeated accepted refresh/profession/Cooking checks, no full-client
+timing chase. Source/tests remain LOCAL UNCOMMITTED above already-pushedcfb72b5; no further
+Git/install/copy/release/guides authority. Fullnative87/149/allrank/accuracy limits unchanged.
+PRIMARY ending freeze after acceptance docs PASS:5reviewed F2 hashes,164protected originals
+plus exact authorized contract override and attributed primary PLAN/AGENTS/TASKS/investigation/
+review bookkeeping;4immutable preimages, full Render guard/protected body/source/handoff/R04,
+scoped three lifecycle wrappers/ownedCall epoch-only reversal, refresh2literal reversal,
+README U16a+ and older P04 task history,9icons,175inventory,HEAD/tracking/index and full
+61859byte actual reviewed diff unchanged. Postdoc bothPython102Markdown/574links/8diagnostic
+hashes and whitespace PASS. Accepted hashes/primary-ending-proof.json saved in ignored packet.
+Only this execution bookkeeping follows proof; no runtime/test edits or active writer/job.
+
+#### U16a — Ready-list scrolling, refresh validation unchanged
+
+**LOCALLY ACCEPTED2026-11-20 — independent STATIC PASS + PRIMARY final checks/profile.** The historical
+BLOCKED report above is resolved by PRIMARY's complete
+[eight-section executable contract](docs/dashboard/scroll-u16-contract.md), not a permission
+to remove refresh audits. Full synchronous refresh/handoff reads remain byte-exact. First
+stage removes record expansion and duplicate ready-scroll checks; existing cheap projection
+math/native layout/font dispatch and direct/timer full-validation paints remain residual.
+No old functional test adaptations: SelfTests/other runners frozen; refresh runner ONLY TWO
+marker literals. Checkpoint cfb72b5 remains HEAD/originmain; future work local/uncommitted.
+
+Run state LOCALLY ACCEPTED2026-11-20 — all five pieces and exact PRIMARY
+queue-independent scroll-owner amendment accepted locally; six reviewed targets frozen.
+Native feedback now confirms improvement but noticeable stalls persist; smoothness NOT accepted.
+No active writer/check job at feedback. Primary froze original actual
+170paths (checkpoint+attributed planning) in ignored `artifacts/u16a-comparison/`: before-files,
+five immutable preimages (Dashboard/ViewModel/refresh/rootREADME/dashboardREADME), Git identity;
+new tests/scroll_performance.lua absent. Agents read-only artifacts; primary-owned docs never
+assigned to writer. No competing primary edits to assigned files/contract while active.
+
+- [x] **1. Baseline + rejecting scroll/operation regressions.** Existing12commands then new
+  red tests on unchangedruntime; inspect script/packet, no artifact writes.
+- [x] **2. Compact per-row build evidence.** Depends on1; existing one-row incremental unit,
+  at most32scalar leaves+opaque token, no extra read/job/whole-row/catalogue copy.
+- [x] **3. Owned ready-scroll integration/guard consolidation.** Depends on2; private
+  one-shot permit; zeroActive/Read during ready scroll; no fresh continuity from cache alone.
+- [x] **4. Safety/operation tests + scoped docs/build.** Reopened/completed ONLY for amendment's two
+  rejecting same-view queue-then-throw regressions and exact runtime correction. Old tests frozen except
+  two build literals; full refresh corruption/reentry/continuity safety proven unchanged.
+- [x] **5. All13final serial commands/proofs/freeze.** Depends on4; PRIMARY inspected the
+  unexpected legacy failure and authorized only the exact amendment below. Targeted unchanged
+  case then full13final checks/proofs required. Independent review then
+  separately attributed primary execution/benchmark/acceptance. No Git mutations/install.
+
+Files/Tests/Out-of-scope/Report-back are exact contract sections; writer owns only declared
+six delivery targets plus TASKS U16a execution fields. Primary owns artifact/review packet.
+No runtime/test edits at approval. Ready after primary packet and structural/hash inspection;
+unexpected old-test failures stop for primary, never broad rewrites/weakening/limit reductions.
+
+U16a execution chronology (writer): read AGENTS/PLAN/full task and all eight contract sections;
+loaded agent-handoff. Preflight170/170 actual hashes and all five immutable preimages match;
+HEAD cfb72b54b0903f9cb43a4c9be9ccd1d088d03fc2, empty index and packet index hash match using
+`git ls-files --stage -z`. Initial comparison incorrectly used newline output and asserted;
+read-only inspection resolved format mismatch (no actual drift). `rg` unavailable; use dedicated
+grep/read tools instead. Installed `/usr/bin/lua5.1` and `/usr/bin/python3`; new runner absent.
+Piece1 in progress: inspect scripts then run existing12baseline checks serially; no runtime
+edits yet, no artifact writes or Git mutations. Remaining2–5 depend on rejecting new tests.
+
+Piece1 COMPLETE: inspected runner entry/helper loading/IO and both complete Python scripts.
+Serial baseline `lua5.1 tests/cooking_enchant.lua`, `lua5.1 tests/fontstring_continuity.lua`,
+`lua5.1 tests/collection_continuity.lua`, `lua5.1 tests/refresh_continuity.lua`,
+`lua5.1 tests/profession_completion.lua`, `lua5.1 tests/gathering_activation.lua`,
+`lua5.1 tests/profession_expansion.lua`, `lua5.1 tests/dashboard.lua`, `lua5.1 tests/run.lua`,
+`python3 tools/check_dashboard.py`, `python3 tools/check_diagnostics.py`, `git diff --check`
+all reached terminal success (one foreground set-e shell, exit0). Visible baseline counts:
+refresh61/1333822; P03=15/31294; P02=12/13223; P01=16/221046; legacy512/512/all19(5/10/2/2),
+K6=744/K7=565; diagnostics23/23; structural99docs/555links. Shell output's early lines
+were truncated; tool-managed full-output read was denied external_directory, NOT retried or
+bypassed; no early additive counts fabricated. No baseline failures.
+New runner reuses helper prefix and retained eight K09 packs, no ignored-artifact dependency.
+`lua5.1 tests/scroll_performance.lua` initial RED1failed/1passed (Active12 on firstpaint);
+second RED3failed/1passed/114944assertions independently rejects Active, heavycopy andCheck.
+Actual unchangedruntime five-wheel counters:5paints/60Active/60Read/41522Check/2672Copy/
+720heavy/10223mockwidget/60Estimate/5Clock. Unchanged1000offsets passes0paints.
+Runtime still untouched at red; resume piece2 compact row evidence, then3–5. No jobs active.
+
+Pieces2–3 implemented: ephemeral row-reference-keyed scalar evidence in existing included-row
+Step; failed/cancelled jobs clear it, no extra phases/account walk. O(1) private publication
+adoption; Retain/StopBuild/DropCompleted cleanup additions. Owned one-shot scroll-only permit,
+bounded destination qualification, old-path fallback; ready guard consolidates duplicate
+root checks and rechecks private completed/rows/context owner after boundaries. Candidate
+finalization uses prepared identity/provenance and before/after tokens, no Active/Read.
+`lua5.1 tests/scroll_performance.lua` preliminary GREEN4groups/432489assertions: at BOTH48/96,
+five wheel paints=0Active/0Read/20721Check/10smallCopy/0heavy/10223mockwidget/60Estimate/5Clock;
+same work,12widgets; unchanged1000offsets0paints. No legacy failures/check reruns yet.
+Run state RUNNING piece4: expand safety/metadata/visual/reentry tests and scoped docs/build;
+piece5 full terminal suite/proofs still pending. No active job, artifacts remain read-only.
+
+Piece4 continuation: new runner expanded to12groups/1733355assertions PASS (preliminary,
+`lua5.1 tests/scroll_performance.lua`): metadata scalar/detachment/inclusion/archive/N/A and
+cancel/failure cleanup; drag100/sharedtimer, queue cancellation/latest target, visual/normal+
+Shift hover equivalence at six clocks, transparent wrapper/nested directRender, full12Active
+refresh/coalescing, unchanged-token compact-record/catalogue corruption rejection. Explicit
+scroll preparation owner now captures version/render/hover/request as well as one-shot permit,
+so callback-created newer queues cannot inherit obsolete cleanup. Further drift/fault/reentry
+matrix and scope docs/build remain piece4; final13/proofs remain piece5. Same sole writer
+resumed after user usage reset; reread durable task/full eight-section contract, no baseline
+restart/red repeats or competing writer. No old tests touched, runtime marker still p04.1.
+
+Piece4 COMPLETE: expanded new runner preliminary23groups/1974963assertions PASS. Includes
+bounded12destination/36maplookup instrumentation, existing one-row units/no extra expansion,
+explicit N/A/archive/cancel/failure metadata; six clocks/observedzero/full/unknown/N/A visual
+and normal/Shift hover equivalence; drag100/sharedtimer and unchanged1000; root/directory/
+source/options-ref/GUID/fresh/serial/collector+storage-revision/rows/completed/context/token
+drift, missing metadata fallback; Check/Token/clock/widget throw+reentry across newer build,
+paint,queue,hide,source; pre-entry wrapper cleanup/nested unowned directRender; lifecycle/
+pending/combat/timer/selection old-path boundaries; full refresh/coalescing and unchanged-token
+selected compact-record/catalogue corruption; successful-nil gear labels/frozen dot+cyan;
+actual collector renewed-observation whole-cell handoff after optimized paint.
+Intermediate NEW-test run19PASS/1FAIL/1836062assertions used a mistaken total Scan Active<=12
+assumption (collection also reads Active); corrected ONLY new test to measure each actual
+StartBuild audit<=12 independently from collection reads. Next run23PASS/0FAIL above. No
+legacy failures and no legacy functional changes. Build now0.2.0-mvp+u16a.1; oldrefresh ONLY
+two marker literals updated. Root README current stage/build/developer command and dashboard
+README prefix added; all older README history retained. Residual full refresh/handoff/direct/
+timer validation, cheap math/native geometry/fonts explicitly disclosed, no zero-processing
+or native performance claim. Run state RUNNING piece5: final13serial checks on these targets,
+then all exact-preservation/sixhash/diff/inventory/HEAD/index proofs and delivery freeze.
+
+**STOP / PARTIAL — unexpected legacy failure, no fix attempted.** Final serial command batch
+ran in foreground timeout0, subprocess output held in memory (no logs/artifact writes); it
+stopped at ninth command exit1 as required. Completed terminal commands on current targets:
+
+1. `lua5.1 tests/scroll_performance.lua` PASS23groups/1974963assertions. Both48/96 wheel5:
+   5paints/0Active/0Read/20721Check/10optionsCopy/0heavy/10223widget/60Estimate/5Clock.
+2. `lua5.1 tests/cooking_enchant.lua` PASS12groups/81992assertions.
+3. `lua5.1 tests/fontstring_continuity.lua` PASS9groups/1338363assertions
+   (ordinary6/1014288 + collection3/324075).
+4. `lua5.1 tests/collection_continuity.lua` PASS31groups/860393assertions.
+5. `lua5.1 tests/refresh_continuity.lua` PASS61groups/1333822assertions.
+6. `lua5.1 tests/profession_completion.lua` PASS15groups/31294assertions.
+7. `lua5.1 tests/gathering_activation.lua` PASS12groups/13223assertions.
+8. `lua5.1 tests/profession_expansion.lua` PASS16groups/221046assertions.
+9. `lua5.1 tests/dashboard.lua` FAIL511passed/1failed, exact unchanged case:
+   `R01 lifecycle native enable state recovers and retained renders coalescence collect nothing`;
+   `CraftArmy/SelfTests.lua:5: false ~= true`. All19U07workloads still reported5/10/2/2, but
+   runner exits1 BEFORE K6/K7 supplements; these are NOT RUN in this final attempt.
+10–13. `lua5.1 tests/run.lua`, `python3 tools/check_dashboard.py`,
+   `python3 tools/check_diagnostics.py`, `git diff --check`: NOT RUN on final targets because
+   batch stopped. Historical baseline passes above are not reattributed as final evidence.
+
+Pieces1–4 implemented; piece5 BLOCKED. No runtime/test edits or legacy-case inspection/fix
+after failure, no test retry, reduced assertions/workloads/limits or test adaptations. Exact
+resume: PRIMARY inspect the failing unchanged R01 case against current U16a scroll ownership
+integration and decide/authorize a scoped correction; only then writer resumes piece5 and
+affected new regressions/full13checks/proofs. No independent review/native acceptance claimed;
+cheap math/native geometry/fonts and full refresh/handoff/direct/timer validation remain
+residual by contract. Fullnative87/149 INCOMPLETE/allrankUNVERIFIED/accuracy unverified unchanged.
+
+Partial delivery FREEZE for PRIMARY inspection (not completion/acceptance): subsequent
+read-only Python scope/hash proof PASS, with no test rerun or source edits. Five immutable
+preimages match packet; all164protected originals (170 minus five targets and TASKS) unchanged,
+including SelfTests/all other runners/Core/Storage/Collectors/Data/tools/TOC/icons and primary
+planning/contract. Oldrefresh reconstructs byte-exactly by reversing ONLY two u16a.1 literals.
+Dashboard README P04+ suffix byte-exact; all ViewModel bytes before NewBuildJob frozen;
+Dashboard handoff/provenance/activeIdentity/rowProvenance/prepareContinuity/validateContinuity
+and entire demoteVisible/R04 body byte-exact. Retain/StopBuild/DropCompleted reconstruct
+exactly by removing their one private cleanup line each; StartBuild reconstructs exactly
+by removing only two O(1) adoption lines. Older TASKS P04+ suffix equals checkpoint.
+Inventory exactly171unignored paths (170 originals + new runner), no extra delivery paths.
+HEAD remains `cfb72b54b0903f9cb43a4c9be9ccd1d088d03fc2`; NUL-stage-manifest SHA256 remains
+`a592a6e85f02651432b14735c75991be7a1d63ee77c77c95967092f90d4c6c99`; no Git mutations performed.
+
+Immutable preimage SHA256 (repo-local artifact mappings unchanged):
+```text
+c9feb76d44da5777ddc2ad0a0542fbfccf4278bf2bcf2679c7d838ff836caeaf  CraftArmy/Dashboard.lua
+a866ff3b2a6859c03c5504fd8909290908f1067b5505faec73b84654f7565e97  CraftArmy/ViewModel.lua
+abdb4cc4c4492f3e682b1d62129f7b5f653246503fa4dc6d6e89c10b5e64be3f  README.md
+09c4b4654e04357e3c8018128e82aca921ac852a9c77f75daff9afffcb160fca  docs/dashboard/README.md
+b61fa02fe72d092e354ea2261a7202c220a2d8d1f89c3f53ae6efd4f96b06c20  tests/refresh_continuity.lua
+```
+Current six delivery hashes/bytes (frozen after failed terminal validation, NOT accepted):
+```text
+9d4383e94e29b5b5a4034f36d0cb63a624151991084e5cf7a5abcefc8004ae20  104574  CraftArmy/Dashboard.lua
+f1e4c1825e4df6f887c2b4ba49c183dbb3b9650787a1e8edb06e4e8daf953b5b   46289  CraftArmy/ViewModel.lua
+85e7ace58c355d36767a4df6ac565b87b9abe83e0f5d2a6bc81ac9803835e57c    8345  README.md
+e14c6f87c87b0fcff5481a2c0fd3146dbc25a0c9730b085235ee3b5968d0158f  151818  docs/dashboard/README.md
+bd9e8619af7dba1a391136903a798755290d975416da51ef5ac8a72c74fa752c   60746  tests/refresh_continuity.lua
+b3aa844851f37b3fb6f55a475b53c33470a32cb260546533ca87cc110a6b8998   31752  tests/scroll_performance.lua
+```
+Full actual delivery diff computed IN MEMORY (five immutable preimages + new runner empty
+preimage; Python difflib.unified_diff, lexicographically sorted six targets, before/PATH and
+after/PATH headers):49970bytes, SHA256
+`94cbd3960efc3b481db0816032d13850d41eb8f0c3f9a035fdf74c482990bc21`.
+No diff/log/artifact file written. Only U16a execution bookkeeping follows this freeze;
+source/test/docs delivery targets untouched afterward. PRIMARY owns inspection/decision,
+any new scoped authorization and review packet. Final full13/check/acceptance gate remains
+BLOCKED at the ninth-command legacy failure above, not silently complete.
+
+**PRIMARY inspection/amendment2026-11-20:** no source edits. Read-only targeted execution of
+the exact failing retained case under xpcall/debug.traceback reproduces at unchanged
+SelfTests.lua:13534 (U14 SAME_OWNER fault at paint): `view.retained` false instead oftrue.
+New owned scroll Render captures scrollRequest; rowRange:SetText queues a same-view target
+then throws, so preparationCurrent becomesfalse and skips the legacy partial-paint retention/
+queue cleanup. This is a runtime regression, NOT grounds to adapt the unchanged test.
+
+PRIMARY authorizes ONLY the contract's scoped correction: private queueIndependent=true
+on the two new scroll-paint owners; preparationCurrent request predicate accepts that flag
+or exactrequest, while all original preparation owners/request checks and build/render/hover/
+source/rows/completed invariants remain. Restore old same-view native paint-failure retention
+and queue-clearing semantics; clock failure still preserves observed data/latestqueuedtarget.
+Add NEW rejecting regressions, then same writer resumes4–5, targeted legacycase/full13terminal
+commands/proofs/freeze. No old functional changes, no runtime guard weakening elsewhere.
+No active job; previous partialhashes remain chronology, not finalfreeze/acceptance.
+
+Writer resume2026-11-20: reread TASKS U16a and all eight amended contract sections; exact
+primary-amendments.json contract SHA override read. No baseline restart or oldtest edits.
+Resume point4: add actual ready native-paint queue-then-throw and protected-clock
+queue-then-throw RED regressions on partial runtime, then ONLY queueIndependent flag/predicate
+correction. Piece5 remains pending targeted unchanged legacy case and full13/proofs.
+
+Amendment execution: NEW `lua5.1 tests/scroll_performance.lua` RED23PASS/2FAIL/1976275assertions
+on partial runtime: native queue-then-throw left retainedfalse; protected-clock queue-then-throw
+failed to paint destination observed row. Applied ONLY three authorized Dashboard line changes:
+queueIndependent=true on the two scroll owners and final preparationCurrent request predicate;
+all original non-scroll preparation owners/request/version/render/hover checks untouched.
+Next `lua5.1 tests/scroll_performance.lua` GREEN25groups/2025576assertions, same rich48/96
+operation counts. Serial `lua5.1 -` targeted retained SelfTests.cases entry via xpcall of
+`entry.fn` PASS for exact unchanged `R01 lifecycle native enable state recovers and retained
+renders coalescence collect nothing`. No legacy edits/adaptations or further runtime changes.
+Piece4 COMPLETE; RUNNING piece5 final13serial commands then exact proofs/freeze. Prior
+failure/partial hashes preserved above; new final hashes pending. No active check job.
+
+**FINAL writer completion2026-11-20 — supersedes partial run states/hashes as current delivery.**
+All13commands rerun SERIALLY to terminal success on final source/test/doc bytes (foreground
+timeout0, output summarized from memory, no log/artifact files). No further source/test/docs
+delivery edits after this run:
+
+| Exact command | Final result |
+| --- | --- |
+| `lua5.1 tests/scroll_performance.lua` | PASS25groups/2025576assertions |
+| `lua5.1 tests/cooking_enchant.lua` | PASS12groups/81992assertions |
+| `lua5.1 tests/fontstring_continuity.lua` | PASS9groups/1338363assertions |
+| `lua5.1 tests/collection_continuity.lua` | PASS31groups/860393assertions |
+| `lua5.1 tests/refresh_continuity.lua` | PASS61groups/1333822assertions |
+| `lua5.1 tests/profession_completion.lua` | PASS15groups/31294assertions |
+| `lua5.1 tests/gathering_activation.lua` | PASS12groups/13223assertions |
+| `lua5.1 tests/profession_expansion.lua` | PASS16groups/221046assertions |
+| `lua5.1 tests/dashboard.lua` | PASS512/512; all19U07workloads5/10/2/2; K6=744/K7=565 |
+| `lua5.1 tests/run.lua` | PASS23/23 |
+| `python3 tools/check_dashboard.py` | PASS17requiredfiles/99Markdown/557links/eightdiagnostichashes |
+| `python3 tools/check_diagnostics.py` | PASS9requiredfiles/exactTOC/oneSavedVariables |
+| `git diff --check` | PASSexit0 |
+
+Final deterministic rich48AND96wheel5:5paints/0Active/0Read/20721Check/10options-onlyCopy/
+0heavy/10223mockwidget/60Estimate/5Clock,12reusedwidgets; <=2widget-boundarychecks+256/paint,
+<=24000checks/fivepaints. Drag100→onepaint; unchanged1000offsets→zero paints/Active/Read.
+Metadata <=32scalarleaves plus opaque token,12destination qualifications/36lookups total;
+no source expansion/new phase/extra row unit. Full selected-record/catalogue refresh audits
+remain unchanged, including corruption rejection with unchanged token. Native queue-then-throw
+now retains/demotes/clears same-view queues, protected clock queue-then-throw paints observed
+destination and preserves latest queued target; newer build/paint/source ownership still passes.
+
+FINAL read-only preservation proof PASS: five immutable preimages (hashes above unchanged);
+163protected originals retain packet hashes PLUS exact ONE authorized primary contract override
+from `artifacts/u16a-comparison/primary-amendments.json`:
+`docs/dashboard/scroll-u16-contract.md` SHA256
+`16874a776d29b55442f711cf429868a6cc2cb44b54d213af95d85d28689a6f41`.
+No silent contract exclusion. Oldrefresh exact TWO-literal reversal; complete dashboardREADME
+P04+ suffix and whole rootREADME scoped reversal PASS. Whole ViewModel reconstructs exactly
+by removing ONLY evidence additions; all preexisting V.Row/Build/estimate/sort rules unchanged.
+Frozen Dashboard handoff/provenance/activeIdentity/rowProvenance/prepareContinuity/
+validateContinuity/demoteVisible/R04 bytes exact; lifecycle bodies differ ONLY private cleanup,
+StartBuild ONLY two O(1) adoption lines. preparationCurrent differs ONLY exact amended final
+request predicate; queueIndependent=true occurs ONLY on two owned Render scroll records.
+Older TASKS P04+ suffix unchanged. Inventory171 (original170 + newrunner); no extra unignored
+paths; icons/TOC/tools/othercode/tests/primaryplanning preserved. HEAD/trackingoriginmain still
+`cfb72b54b0903f9cb43a4c9be9ccd1d088d03fc2`, empty index with NUL manifest SHA256 still
+`a592a6e85f02651432b14735c75991be7a1d63ee77c77c95967092f90d4c6c99`.
+
+FINAL six delivery target SHA256/bytes (freeze):
+```text
+d70b347d8c4e5ce118b0b8c6246efa9c26ce3332e965b55573560304a7dc423b  104646  CraftArmy/Dashboard.lua
+f1e4c1825e4df6f887c2b4ba49c183dbb3b9650787a1e8edb06e4e8daf953b5b   46289  CraftArmy/ViewModel.lua
+85e7ace58c355d36767a4df6ac565b87b9abe83e0f5d2a6bc81ac9803835e57c    8345  README.md
+e14c6f87c87b0fcff5481a2c0fd3146dbc25a0c9730b085235ee3b5968d0158f  151818  docs/dashboard/README.md
+bd9e8619af7dba1a391136903a798755290d975416da51ef5ac8a72c74fa752c   60746  tests/refresh_continuity.lua
+80e96aaed93b8535f8900c7df07b09d69be95538a0efcfcd313cc44657679b6f   33353  tests/scroll_performance.lua
+```
+Full actual delivery diff (same in-memory difflib sorted-six before/PATH→after/PATH format,
+five immutable preimages + new runner empty preimage):52081bytes, SHA256
+`9f77265537ae6aa91395bba15e490ce0790474bfb99c3593ca62a0f27226269b`.
+No artifact/log/diff writes, external denial retries, Git mutations, install/copy/native asks,
+guides, children or unrelated scope. Only U16a execution bookkeeping follows source freeze.
+
+Remaining writer work/blockers: NONE. Exact next action/resume: PRIMARY create frozen review
+packet and request independent full-scope review; primary separately owns execution/profile/
+acceptance. Completion is LOCAL IMPLEMENTATION only. No native latency/speedup/processing-free
+render claim: full refresh/handoff/direct/timer validation and cheap math/native geometry/fonts
+remain declared residuals; full prepared packets/epochs/differential updates remain follow-up.
+Fullnative87/149 INCOMPLETE/allrankUNVERIFIED/estimateaccuracy unverified unchanged.
+
+**PRIMARY independent U16a review persisted2026-11-20:** verifier
+`ses_e0d090be5ffebV7zMDwmGouoeY` full-scope STATIC PASS/no confirmed findings on the complete
+894-line/52081byte actual diff, all582newrunner lines, eight-section amended contract/full
+chronology and surrounding source. Compact evidence/O(1) adoption/private bounded scroll
+permission, full refresh audit boundary, scoped same-view queue correction and regression
+coverage accepted statically; no legacy weakening. [Full review](docs/dashboard/scroll-u16a-review.md).
+Reviewer overall PARTIAL/acceptance INCOMPLETE only for independent commands/hash/reversal/
+protected/inventory/Git/end-freeze NOT RUN after prior denial, no retry/bypass/PRIMARY
+reattribution. Reported six hashes not independently recomputed. No static blocker;
+PRIMARY final serial execution/profile/freeze/acceptance next. No active writer/check job.
+
+**PRIMARY U16a scoped local acceptance2026-11-20:** independent full STATIC PASS/no findings,
+plus separately attributed PRIMARY all13approved serial terminal commands PASS on the six
+reviewed hashes: new25/2025576,Cooking12/81992,fontstring9/1338363,collection31/860393,
+refresh61/1333822,P03=15/31294,P02=12/13223,P01=16/221046 (184/400/800rows),512/all19
+(5/10/2/2)/K6=744/K7=565,diagnostics23,bothPython100Markdown/560links/8diagnostic hashes and
+whitespace. Full logs/results in ignored `artifacts/u16a-comparison/primary-final-*`.
+All6hashes unchanged across commands. Independent executable/comparison/end-freeze remains
+NOT RUN/INCOMPLETE after denial, no retry/bypass or PRIMARY evidence reattribution.
+
+PRIMARY original saved benchmark script byte-unchanged, serial same-host baseline/current
+private subprocesses, no on-disk source swaps: baseline loads ONLY Dashboard/ViewModel from
+approved immutable local preimages; same helper prefix and all other modules. Full saved
+root/fresh/rows/token/wrapper proofs PASS. Uninstrumented five-wheel CPU48rows244.488→70.726ms,
+96rows247.472→72.593ms; drag100+frame48rows47.793→18.767ms,96rows50.331→21.332ms. One-run
+synthetic host/mocks, not native timing/stable latency distribution or guaranteed speedup.
+Timer-only remains existing full-read path:48rows42.567→48.238ms/96rows54.139→45.985ms;
+variation is not attributed to a changed timer mechanism. Same setup frame counts295/589;
+five-wheel0Active/0Read/20721Check/10smallCopy/0heavy versus60Active/60Read/41522Check/
+2672Copy before; widget/clock/estimate counts unchanged. Logs/protocol/hash manifest in
+`primary-profile-{baseline,current}.log`/`primary-profile-results.json` under U16a packet.
+
+Build `0.2.0-mvp+u16a.1` LOCALLY ACCEPTED for the staged ready-scroll optimization. Full
+refresh/handoff/R04 safety preserved; cheap maths/native layout/fonts and direct/timer full
+reads remain follow-up. No whole prepared-render endpoint or native performance acceptance
+claimed. Next ONLY ordinary wheel/drag smoothness feedback, no new diagnostic/screenshot/
+marker interview, repeated accepted refresh/profession/Cooking checks or full native timing
+chase. No install/copy/Git/release/guide action; source and tests remain LOCAL UNCOMMITTED
+above already-pushed checkpointcfb72b5. Fullnative87/149/allrank/estimateaccuracy limits unchanged.
+PRIMARY ending freeze after acceptance docs PASS:6reviewed target hashes,160protected original
+paths + exact authorized contract hash override + attributed primary PLAN/AGENTS/TASKS/
+investigation updates;5immutable preimages, whole ViewModel/two-literal refresh reversals,
+frozen refresh/handoff/R04 bodies, scoped lifecycle/publication/queue-owner additions,
+README and older task histories,9icons,172path inventory,HEAD/origin tracking/index and full
+52081byte reviewed diff unchanged. Postdoc bothPython100Markdown/563links/8diagnostic hashes
+and whitespace PASS. Accepted hashes and `primary-ending-proof.json` saved in ignored packet.
+Only this primary execution bookkeeping follows ending proof; no source/test changes/jobs.
 
 ### P04 — Cooking missing-enchant warning
 

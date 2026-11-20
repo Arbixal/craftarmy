@@ -342,6 +342,93 @@ work waits for verified matching local/remote checkpoint; then finish the implem
 contract before one synchronous writer/review/acceptance. Historical no-Git labels are
 superseded only for this explicit checkpoint operation.
 
+**2026-11-20 checkpoint delivered:** existing work committed/pushed as
+`cfb72b54b0903f9cb43a4c9be9ccd1d088d03fc2`; PRIMARY verified localmain/liveoriginmain and
+tracking ref match, all53candidate hashes and clean worktree afterpush. No U16 runtime
+changes in thatcommit. Evidence TASKS U16 / ignored `artifacts/pre-u16-checkpoint/`.
+Refactor may now proceed after complete contract; subsequent changes stay local/uncommitted.
+
+**2026-11-20 U16 design gate:** read-only architecture inspection identifies source-
+certification and old-test compatibility boundaries requiring settlement. Tokens/root checks
+cannot certify arbitrary nested source mutations; changing full refresh/handoff validation
+timing must not regress accepted continuity or silently weaken integrity guarantees.
+Recommended first stage optimizes ready-list scrolling while preserving existing full
+refresh/handoff audits as declared residual cost; it is not a claim of processing-free
+rendering everywhere. Exact clock/estimate test adaptations or legitimate compatibility
+boundaries must be specified, not skipped. [Blocked contract](docs/dashboard/scroll-u16-contract.md).
+No source writer/performance implementation yet. Checkpoint delivery remains complete.
+
+**2026-11-20 staged U16a approved:** user says “Yes, that's fine” to ordinary-scrolling
+optimization first, refresh validation unchanged. PRIMARY settles the first stage in the
+[U16a contract](docs/dashboard/scroll-u16-contract.md): prepare compact eligibility/provenance
+in existing incremental row units; owned ready-scroll paints reuse it instead of expanding
+snapshot records and consolidate duplicate root checks. Full refresh/handoff/direct/timer
+validation remains; no new live source certificate or guard weakening. Preserve all old
+clocks/estimate/native-call contracts and tests (only two build expectations advance).
+Cheap projection maths/native layout/fonts remain as declared follow-up work; this is not
+the complete prepared-display endpoint. Build `0.2.0-mvp+u16a.1`, one writer/tests/review/
+primary acceptance; local/uncommitted, no further Git/install/native diagnostics authority.
+
+**2026-11-20 U16a locally accepted:** build `0.2.0-mvp+u16a.1`, scoped ready-list scroll
+expansion removal/guard consolidation implemented. Existing same-view queued-paint failure
+regression was caught by unchanged legacy tests, corrected with the narrowly authorized
+private scroll-owner flag and two rejecting additions; no old test weakening. Independent
+full STATIC PASS/no findings; independent execution/comparison NOT RUN after denial.
+PRIMARY all13serial suites (new25groups/2025576 plus all prior correctness/stress/structural
+checks) and frozen-source/protected proofs PASS. Same-host private fixture five-wheel CPU
+48rows244.488→70.726ms,96rows247.472→72.593ms; no native latency/speedup claim. Zero ready-
+scroll Active/Read calls; full refresh/handoff validation and accepted R04 behavior preserved.
+[Review](docs/dashboard/scroll-u16a-review.md), detailed evidence/run state in TASKS U16a.
+Cheap progress/estimate maths, native layout/fonts and direct/timer full reads remain declared
+follow-up. Next ordinary scrolling smoothness feedback only, not accepted retests/dumps/
+screenshots/marker interviews. New changes local/uncommitted; no more Git/install/guide work.
+
+**2026-11-20 U16a native feedback / U16b follow-up:** user reports “It is better, but still
+noticeable.” Accept improvement, NOT smooth-scrolling completion. Continue the existing
+performance objective with the next bounded stage, refresh validation unchanged. PRIMARY
+read-only48/96row census:10223widgetcalls per5wheel,7707repeat arguments; this is an opportunity
+estimate, not proof of native no-op semantics. [U16b contract](docs/dashboard/scroll-u16b-contract.md)
+settles private owner-scoped successful-setter reuse on unwrapped ready-scroll only; actual
+native calls keep full guards, normal/wrapped/direct/refresh paints still write full state,
+failures/aliases/supersession revoke caches. Old functional tests frozen except two build
+expectations. No source changes at preparation, no new Git/install/native diagnostic authority.
+
+**2026-11-20 U16b locally accepted:** build `0.2.0-mvp+u16b.1`, private owner-bound successful
+setter reuse for unwrapped ready-scroll only. F1 stale-entry and independently found F2
+lifecycle-continuation bugs corrected with rejecting tests; full static re-review PASS/no
+remaining findings. Independent execution remains NOT RUN after denial, no reattribution.
+PRIMARY all14serial suites/new29groups/3184956 and preserved512/all19/supplements/diagnostics/
+structural checks PASS. Warmed48/96five-wheel native mock calls10223→2685, checks20721→5645,
+source reads still0; normal/wrapped/direct/refresh paths and source/continuity/math unchanged.
+Same-host unwrapped synthetic CPU48rows69.150→42.952ms,96rows74.650→43.158ms; no native
+smoothness or latency claim. [Review](docs/dashboard/scroll-u16b-review.md); exact scopes/
+hashes/corrections/evidence in TASKS. Native U16b feedback pending normal scrolling only;
+full prepared packets/geometry/queries/wheel-coalescing remain follow-up. Local/uncommitted,
+no more Git/install/dumps/marker interviews/accepted retests or guide work.
+
+**2026-11-20 U16b native feedback / comparison:** user says “a lot better” but still
+noticeable; accept focused improvement, NOT completed smooth-scrolling acceptance. Asks
+whether WeeklyKnowledge's smoother scrolling is due to text rather than bars/icons.
+PRIMARY read-only public-source comparison: WeeklyKnowledge78fc9d138a02bd72daf7a47b5a9ea2c173967bae
+pins LiqUIv1.3.4; its wheel binding calls Blizzard ScrollIncrease/ScrollDecrease on existing
+content, not its full table renderer. CraftArmy still dispatches Render for each changed
+wheel offset despite reduced reads/setters. Richer visuals add work but no evidence that
+removing bars/icons is required. Native viewport/prepared-content or efficient row-virtualized
+scroll path is proposed next, not a READY task or authorized visual/dependency redesign.
+[Comparison evidence](docs/dashboard/scroll-performance-investigation.md). No source/test
+edits, new library, install/Git or diagnostic request; inspected upstream not assumed user's
+installed version, no native timing/sole-cause inference.
+
+**2026-11-20 fallback checkpoint then scroll-separation experiment approved:** user asks
+to commit current work as a fallback, THEN experiment with separating scroll movement from
+dashboard rendering. Authorize one LOCAL commit on currentmain of accepted U16a/U16b source,
+tests/docs/reviews and current planning/comparison, excluding ignored runtime/evidence/secrets.
+No push/tag/release/reset/install authority. Verify checkpoint and committed target hashes
+before any experiment code. Next U16c design must specify native movement/prepared/recycled
+row ownership, bounded memory/work and fallback, preserving accepted visual/data/refresh
+safety; no third-party library import or text-only redesign inferred. One synchronous writer
+only after complete task contract; independent review/primary acceptance remain distinct.
+
 **2026-11-18 next step:** user approves preparing a dashboard gap checklist. The
 [focused completion checklist](docs/dashboard/completion-checklist.md) separates six
 remaining normal-use checks from accepted work and explicit semantic limitations.

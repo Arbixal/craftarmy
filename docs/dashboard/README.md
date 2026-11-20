@@ -1,3 +1,65 @@
+# U16b — Owner-scoped redundant setter suppression
+
+Loaded Dashboard build: `0.2.0-mvp+u16b.1` in the existing Shift/status tooltip.
+User feedback confirms U16a improved scrolling but stalls remain noticeable; smoothness
+is NOT accepted. U16b is the next bounded stage, not a fully prepared-display endpoint.
+
+Unwrapped ordinary ready-scroll paints can reuse a private bounded ledger of successful
+scalar setter calls. Exact method/function/argument identity and mutually invalidating
+texture/visibility aliases are required. False/other return values retry; every actual
+native call keeps full before/after guards. Each paint detaches old knowledge and only a
+successful current owner publishes a fresh ledger. Private write epochs prevent an older
+native/wrapper continuation from lending stale physical state after a newer paint.
+
+Normal/direct/publication/timer-only/selection, wrapped Render, retained/pending and schema1
+paths never suppress setters. Wrapped ready scrolling still uses U16a's zero-expansion path.
+Refresh/handoff eligibility audits, R04 blank-FontString handling, observed-only sort/filter,
+predictions, snapshots, Cooking warnings and Fishing's pending enchant rule are unchanged.
+
+Residual costs remain: geometry/anchors/queries, cheap progress/estimate maths and timer/
+direct full validation still run. Full prepared display packets, dynamic estimate epochs,
+geometry reduction and wheel coalescing remain follow-up. Synthetic operation savings do
+not establish native latency or smooth-scrolling acceptance. No new marker/diagnostic
+interview, accepted profession/refresh/Cooking retests, install/copy, Git or guide authority.
+
+`lua5.1 tests/render_diff.lua` covers actual rich48/96-row callbacks, bounded successful
+setter reuse, aliases/tuples/retries, cold/wrapped fallback, full-surface equivalence and
+failure/reentry/native-continuation epoch ownership. See
+[U16b run state](../../TASKS.md#u16b--owner-scoped-redundant-setter-suppression) for implementation,
+review and acceptance gates. Full native87/149 remains INCOMPLETE; all-rank costs and
+estimate accuracy remain unverified. Earlier U16a-and-older documentation is history.
+
+# U16a — Ready-list scrolling first stage
+
+Loaded Dashboard build: `0.2.0-mvp+u16a.1` in the existing Shift/status tooltip.
+Ordinary ready schema2 scroll paints now reuse compact per-row eligibility/provenance
+prepared in the existing incremental build units, avoiding full saved-record expansion
+and consolidating duplicate source checks. Twelve visible widgets are still reused;
+wheel navigation and frame-coalesced dragging retain their normal behavior.
+
+This prepared evidence describes the **already built saved view**, not arbitrary nested
+live-source validity. Refresh and collector handoff still perform full selected-record/
+catalogue audits before lending any frozen dot/cyan continuity. Their validation remains
+unchanged, as do direct Render, timer-only, pending and schema1 paths. Unknown/stale/N/A,
+observed-only sorting/filtering, native gear/Shift diagnostics, Cooking-only warnings and
+Fishing's pending enchant eligibility are preserved. R04 refresh continuity and P04 Cooking
+warning/filter already have focused user acceptance; no repeat accepted checks requested.
+
+Residual work is explicit: cheap progress/Concentration estimate maths and native geometry/
+font dispatch remain during scroll in this FIRST stage. Full prepared display packets,
+dynamic timer epochs and changed-property/layout/font work are follow-up, not delivered
+here. No fully processing-free-render or native latency/speedup claim follows from local
+operation counters. No install/copy, Git mutation, new native diagnostics or guide authority.
+
+`lua5.1 tests/scroll_performance.lua` exercises actual rich48/96-row production callbacks,
+operation ceilings, bounded scalar metadata, clock/visual equivalence, full refresh audits,
+nested corruption rejection and failure/reentry ownership. Implementation, independent
+review and primary/native acceptance remain separate in
+[U16a run state](../../TASKS.md#u16a--ready-list-scrolling-refresh-validation-unchanged).
+Full native87/149 remains INCOMPLETE; all-rank costs and estimate accuracy unverified.
+
+Earlier P04-and-older documentation below is preserved history, not a new retest request.
+
 # P04 — Cooking missing-enchant warning
 
 Cooking Tool permanent-enchant applicability is user-confirmed from an existing

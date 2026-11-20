@@ -1,6 +1,6 @@
 local _, NS = ...
 local Dashboard, V, C, D = {}, NS.ViewModel, NS.Core, NS.Data
-local loadedDashboardBuild="0.2.0-mvp+p04.1"
+local loadedDashboardBuild="0.2.0-mvp+u16b.1"
 NS.Dashboard = Dashboard
 local I=V.index
 local S=NS.Storage
@@ -112,11 +112,60 @@ function Dashboard.New(env, collector)
     -- R02: private paint ownership, never observations or model state. Only the
     -- twelve visible widget/row pairs can lend decorations to ordinary pending work.
     local lastPaint,continuity
+    -- U16a: a completed saved-view projection, NOT a certificate of live nested
+    -- storage. Only an owned scroll dispatch can reuse its bounded row evidence.
+    local readyScroll
+    local readyScrollPermit={}
+    -- Successful addon-owned setters only; never a source/freshness certificate.
+    local setterLedger,productionRender
+    local writeEpoch=0
+    local function lifecycleEpoch(fn)
+        local function pack(...) return {n=select("#",...),...} end
+        return function(...)
+            local result=pack(pcall(fn,...))
+            writeEpoch=writeEpoch+1
+            if not result[1] then error(result[2],0) end
+            return unpack(result,2,result.n)
+        end
+    end
+    local setterGroups={SetText="SetText",SetTextColor="SetTextColor",SetFont="SetFont",
+        SetBackdropBorderColor="SetBackdropBorderColor",SetStatusBarColor="SetStatusBarColor",
+        SetEnabled="SetEnabled",SetScale="SetScale",SetColorTexture="texture",SetTexture="texture",SetAtlas="texture",
+        SetShown="visibility",Show="visibility",Hide="visibility"}
+    local function setting(method,fn,...)
+        local n=select("#",...)
+        if n>4 or type(fn)~="function" then return end
+        local entry={method=method,fn=fn,n=n,...}
+        for i=1,n do
+            local v=entry[i]; local kind=type(v)
+            if kind~="nil" and kind~="boolean" and kind~="string" and kind~="number" then return end
+            if kind=="number" and (v~=v or v<=-math.huge or v>=math.huge) then return end
+        end
+        return entry
+    end
+    local function sameSetting(a,b)
+        if not a or a.method~=b.method or a.fn~=b.fn or a.n~=b.n then return false end
+        for i=1,b.n do if a[i]~=b[i] then return false end end
+        return true
+    end
+    local function recordSetting(ledger,w,group,entry)
+        if not ledger.valid then return end
+        local values=ledger.settings[w]
+        if not values then
+            if ledger.widgets>=2048 then ledger.valid=false; return end
+            values={}; ledger.settings[w]=values; ledger.seen[w]={}; ledger.widgets=ledger.widgets+1
+        end
+        if entry and not values[group] and ledger.entries>=4096 then ledger.valid=false; return end
+        ledger.seen[w][group]=true
+        if values[group] then ledger.entries=ledger.entries-1 end
+        values[group]=entry
+        if entry then ledger.entries=ledger.entries+1 end
+    end
     local handoffBusy
     local keepPaint={}
     local function preparationCurrent(owner)
         return not owner or (owner.version==buildVersion and owner.render==renderVersion and
-            owner.hover==hoverVersion and owner.scroll==scrollRequest)
+            owner.hover==hoverVersion and (owner.queueIndependent or owner.scroll==scrollRequest))
     end
     -- A public wrapper need only forward the original method arguments. Private
     -- ownership crosses that wrapper in a scoped, one-shot dispatch, NOT ambient
@@ -135,7 +184,11 @@ function Dashboard.New(env, collector)
         local previous=dispatch[method]
         local ticket={owner=owner,permit=permit}
         dispatch[method]=ticket
-        local ok,a,b=pcall(self[method],self,...)
+        local entryFunction=self[method]
+        local ok,a,b=pcall(entryFunction,self,...)
+        if method~="Render" or entryFunction~=productionRender or not preparationCurrent(owner) then
+            writeEpoch=writeEpoch+1 -- Opaque/retired continuation may write after a newer paint.
+        end
         if dispatch[method]==ticket or dispatch[method]==nil then
             -- Restore only an unconsumed outer invocation, even if retired: its
             -- own entry must reject its stale owner, not become an unowned call.
@@ -349,6 +402,7 @@ function Dashboard.New(env, collector)
         if self.confirmPanel then self.confirmPanel:Hide() end
     end
     function self:DropCompleted()
+        readyScroll=nil; setterLedger=nil
         continuity=nil; lastPaint=nil
         pendingScroll=nil
         local version=buildVersion
@@ -360,6 +414,7 @@ function Dashboard.New(env, collector)
             w.row=nil; pcall(w.Hide,w); if version~=buildVersion then return end
         end
     end
+    self.DropCompleted=lifecycleEpoch(self.DropCompleted)
     local function demoteVisible(owner)
         local version,completed,rows,render=buildVersion,self.completed,self.rows,renderVersion
         local function owns()
@@ -447,6 +502,7 @@ function Dashboard.New(env, collector)
         local ticket=consumeDispatch("Retain")
         local owner,permit=ticket and ticket.owner,ticket and ticket.permit
         if not preparationCurrent(owner) then return false end
+        readyScroll=nil; setterLedger=nil
         if not permit or permit~=continuity then continuity=nil; lastPaint=nil end
         pendingScroll=nil
         renderVersion=renderVersion+1; estimateTick={elapsed=0}
@@ -468,6 +524,7 @@ function Dashboard.New(env, collector)
         if not owns() then return end
         if hover==hoverVersion and env.GameTooltip then pcall(env.GameTooltip.Hide,env.GameTooltip) end
     end
+    self.Retain=lifecycleEpoch(self.Retain)
     -- Failure cleanup must not call the public wrapper that just threw (nor a
     -- different throwing wrapper). Capture the production path privately.
     local productionRetain=self.Retain
@@ -829,7 +886,9 @@ function Dashboard.New(env, collector)
         local target=boundedOffset(q.rows,value)
         if target==self.offset then return end
         self.offset=target
-        if scrollCurrent(q) then self:Render() end
+        if scrollCurrent(q) then
+            ownedCall("Render",{version=buildVersion,render=renderVersion,hover=hoverVersion,scroll=scrollRequest,queueIndependent=true},readyScrollPermit)
+        end
     end
     function self:Create()
         if self.frame then return true end
@@ -896,7 +955,8 @@ function Dashboard.New(env, collector)
                     local target=boundedOffset(q.rows,q.target)
                     if target~=self.offset and scrollCurrent(q) then
                         if due then tick.elapsed=0 end
-                        self.offset=target; self:Render()
+                        self.offset=target
+                        ownedCall("Render",{version=buildVersion,render=renderVersion,hover=hoverVersion,scroll=scrollRequest,queueIndependent=true},readyScrollPermit)
                         return
                     end
                 end
@@ -1173,6 +1233,9 @@ function Dashboard.New(env, collector)
         local owner=ticket and ticket.owner
         if not self.frame then return end
         if not preparationCurrent(owner) then return false end
+        local predecessor,predecessorEpoch=setterLedger,writeEpoch
+        setterLedger=nil -- A nested paint must start cold, never inherit this candidate.
+        writeEpoch=writeEpoch+1
         if continuity and continuity.preparing and continuity.preparing~=owner then continuity=nil; lastPaint=nil end
         if not continuity and (self.retained or self.buildJob) then lastPaint=nil end
         if continuity and continuity.offset~=self.offset then
@@ -1185,12 +1248,64 @@ function Dashboard.New(env, collector)
         local version,rows=buildVersion,self.rows
         local q=continuity
         local candidate
+        local fast=ticket and ticket.permit==readyScrollPermit and readyScroll or nil
+        local function readyCurrent()
+            local ctx=fast and fast.context
+            return fast and readyScroll==fast and fast.version==buildVersion and
+                fast.completed==self.completed and fast.rows==self.rows and fast.context==self.completed.context and
+                fast.db==collector.db and fast.optionsRef==self.options and not self.retained and
+                not self.buildJob and not self.publishing and ctx.fresh==collector.fresh and
+                ctx.serial==collector.serial and ctx.revision==collector.revision
+        end
+        local function evidenceMatches(e,r)
+            return e and e.guid==r.guid and e.id==r.id and e.generation==r.generation and e.family==r.professionFamily
+        end
+        if fast then
+            if not readyCurrent() then fast=nil
+            else
+                local offset=boundedOffset(rows,self.offset)
+                for n=offset+1,math.min(#rows,offset+G.pageRows) do
+                    local r=rows[n]
+                    if not evidenceMatches(fast.evidence[r],r) then fast=nil; break end
+                end
+            end
+        end
+        local scope=readyScroll
+        local frame,widgets,completed,optionsRef=self.frame,self.widgets,self.completed,self.options
+        local publishing=self.publishing
+        local function paintCurrent()
+            local ctx=scope and scope.context
+            return preparationCurrent(owner) and buildVersion==version and renderVersion==render and
+                self.frame==frame and self.widgets==widgets and self.rows==rows and self.completed==completed and
+                scope and readyScroll==scope and scope.rows==rows and scope.completed==completed and
+                completed.context==ctx and scope.db==collector.db and self.options==optionsRef and
+                ctx.fresh==collector.fresh and ctx.serial==collector.serial and ctx.revision==collector.revision and
+                sameOptions(ctx.options,self.options) and not self.retained and not self.buildJob and
+                self.publishing==publishing and not continuity and self.Render==productionRender
+        end
+        local setters
+        if scope and paintCurrent() then
+            setters={valid=true,settings={},seen={},entries=0,widgets=0,ready=scope,frame=frame,pool=widgets,
+                completed=completed,rows=rows,context=scope.context,optionsRef=optionsRef,version=version}
+        end
+        local reuse=fast and setters and not publishing and predecessor and predecessor.valid and
+            predecessor.epoch==predecessorEpoch and predecessor.ready==scope and predecessor.frame==frame and
+            predecessor.pool==widgets and predecessor.completed==completed and predecessor.rows==rows and
+            predecessor.context==scope.context and predecessor.optionsRef==optionsRef and predecessor.version==version and predecessor
         local function guard()
             assert(preparationCurrent(owner),"Retired preparation paint")
             assert(renderVersion==render,"Retired paint")
             assert(buildVersion==version and self.rows==rows,"Retired render")
-            assert(not self.completed or validSource(self.completed.context.db),"Detached render")
-            assert(self.retained or not self.completed or matches(self.completed.context),"Superseded render")
+            if fast then
+                assert(readyCurrent(),"Retired ready scroll")
+                -- matches already includes validSource/S.Check. Preserve BOTH
+                -- sides of every native boundary; consolidate only this duplicate.
+                assert(matches(fast.context),"Superseded ready scroll")
+                assert(readyCurrent(),"Retired ready scroll")
+            else
+                assert(not self.completed or validSource(self.completed.context.db),"Detached render")
+                assert(self.retained or not self.completed or matches(self.completed.context),"Superseded render")
+            end
             assert(buildVersion==version,"Retired render")
             if q then assert(continuityCurrent(q),"Invalid pending continuity") end
             -- Continuity validation itself crosses protected/native boundaries.
@@ -1198,7 +1313,25 @@ function Dashboard.New(env, collector)
             assert(preparationCurrent(owner) and renderVersion==render and buildVersion==version and self.rows==rows,"Retired paint")
         end
         local function draw(w,method,...)
-            guard(); local result=w[method](w,...); guard(); return result
+            local group=setterGroups[method]
+            local entry=group and setters and setting(method,w[method],...)
+            if group and setters and not entry then setters.valid=false end
+            if reuse and setters.valid and entry then
+                assert(paintCurrent(),"Retired setter paint")
+                local seen=setters.seen[w]
+                local previous=seen and seen[group] and setters.settings[w][group] or
+                    not (seen and seen[group]) and predecessor.settings[w] and predecessor.settings[w][group]
+                local hit=sameSetting(previous,entry)
+                assert(paintCurrent(),"Retired setter lookup")
+                if hit then recordSetting(setters,w,group,entry); return end
+            end
+            guard(); local fn=w[method]; local result=fn(w,...); guard()
+            if group and setters then
+                local actual=setting(method,fn,...)
+                if not actual then setters.valid=false end
+                recordSetting(setters,w,group,(result==nil or result==true) and actual or nil)
+            end
+            return result
         end
         local ok=pcall(function()
         guard()
@@ -1408,18 +1541,26 @@ function Dashboard.New(env, collector)
             for _,entry in ipairs(candidate.entries) do
                 guard()
                 local token=S.Token(candidate.db,entry.row.guid,entry.row.id); guard()
-                local g=S.Active(candidate.db,entry.row.guid,entry.row.id); guard()
+                local g,e
+                if fast then
+                    e=fast.evidence[entry.row]
+                    assert(evidenceMatches(e,entry.row) and token==e.token,"Changed prepared row")
+                else g=S.Active(candidate.db,entry.row.guid,entry.row.id); guard() end
                 local after=S.Token(candidate.db,entry.row.guid,entry.row.id); guard()
                 assert(token and token==after,"Changed completed paint")
-                local cap=activeIdentity(g,entry.row)
+                if fast then assert(fast.evidence[entry.row]==e and evidenceMatches(e,entry.row) and after==e.token,
+                    "Retired prepared row") end
+                local cap=fast and e.eligible or not fast and activeIdentity(g,entry.row)
                 if not cap then entry.dot=false; entry.estimate=false end
-                local p=g and provenance(g)
-                if p and cap and cap.concentration and rowProvenance(entry.row,p) then entry.provenance=p
+                local p=fast and e.provenance or g and provenance(g)
+                local concentration=fast and e.concentration or not fast and cap and cap.concentration
+                if p and cap and concentration and rowProvenance(entry.row,p) then entry.provenance=p
                 else entry.estimate=false end
             end
             guard()
         end
         end)
+        writeEpoch=writeEpoch+1 -- Even a retired native call may have resumed physical writes.
         if scrollFeedback==feedback then scrollFeedback=nil end
         if not ok and version==buildVersion and render==renderVersion and preparationCurrent(owner) then
             local detached=self.completed and not validSource(self.completed.context.db)
@@ -1431,9 +1572,13 @@ function Dashboard.New(env, collector)
         end
         if ok and version==buildVersion and render==renderVersion and preparationCurrent(owner) and not self.retained and not self.buildJob then
             lastPaint=candidate; continuity=nil
+            if setters and setters.valid and paintCurrent() then
+                setters.seen=nil; setters.epoch=writeEpoch; setterLedger=setters
+            end
         end
         return ok
     end
+    productionRender=self.Render
     function self:Refresh()
         if not self.frame then return end
         normalizeSort()
@@ -1462,6 +1607,7 @@ function Dashboard.New(env, collector)
         local ticket=consumeDispatch("StopBuild")
         local owner,permit=ticket and ticket.owner,ticket and ticket.permit
         if not preparationCurrent(owner) then return buildVersion end
+        readyScroll=nil; setterLedger=nil
         local previous=continuity
         continuity=nil
         if permit~=keepPaint then lastPaint=nil end
@@ -1482,6 +1628,7 @@ function Dashboard.New(env, collector)
         end
         return version
     end
+    self.StopBuild=lifecycleEpoch(self.StopBuild)
     productionStopBuild=self.StopBuild
     function self:StartBuild()
         local ticket=consumeDispatch("StartBuild")
@@ -1603,6 +1750,8 @@ function Dashboard.New(env, collector)
                         if not owns() then return end
                         self.publishing=true
                         self.rows=rows; self.completed={rows=rows,context=ctx}; self.retained=false; self.presentation=nil
+                        readyScroll=job.scrollEvidence and {evidence=job.scrollEvidence,completed=self.completed,rows=rows,
+                            context=ctx,db=ctx.db,optionsRef=self.options,version=version} or nil
                         self.offset=math.max(0,math.min(self.offset,math.max(0,#rows-G.pageRows)))
                         self.selected=nil
                         for n=self.offset+1,math.min(#rows,self.offset+G.pageRows) do

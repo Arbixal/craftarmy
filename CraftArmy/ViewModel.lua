@@ -656,7 +656,7 @@ end
 -- Build above deliberately remains synchronous for actual schema1 callers.
 function V.NewBuildJob(db,sessions,options,now)
     local S=NS.Storage
-    local job={status="running",completed=false,steps=0,phase="freshness",work={rows=0,operations=0,maxOperations=0}}
+    local job={status="running",completed=false,steps=0,phase="freshness",scrollEvidence={},work={rows=0,operations=0,maxOperations=0}}
     local rows,buffer,iterator,opts,fresh,revision,busy={},{},nil,nil,nil,nil,false
     local width,left,i,j,mid,right,out=1,1
     local sourceFresh,freshCursor,verifyCursor,freshCount,verifiedCount=nil,nil,nil,0,0
@@ -669,7 +669,7 @@ function V.NewBuildJob(db,sessions,options,now)
     end
     local function stop(status,why)
         job.status=status; job.reason=why; job.completed=status=="complete"
-        if status~="complete" then job.rows=nil end
+        if status~="complete" then job.rows=nil; job.scrollEvidence=nil end
         if iterator and iterator.status=="running" then iterator:Cancel() end
         rows=nil; buffer=nil; iterator=nil; opts=nil; fresh=nil; sourceFresh=nil
         return job
@@ -693,6 +693,26 @@ function V.NewBuildJob(db,sessions,options,now)
         if not attentionMatches(row,opts.attention) then return false end
         row.isCurrentCharacter=currentGUID(opts.currentPlayerGUID)==row.guid and true or nil
         return true
+    end
+    -- Detached scalar eligibility for ready-list paints only. Refresh/handoff
+    -- still audit live selected records and their catalogues independently.
+    local function evidence(item,row)
+        local g,id=item.g,item.g.identity
+        local cap=id and D.Capabilities(id)
+        local eligible=cap and not row.archived and not g.archived and g.generation==row.generation and
+            id.skillLineID==row.id and id.profession==row.professionFamily
+        local e={guid=row.guid,id=row.id,generation=row.generation,family=row.professionFamily,
+            token=S.Token(db,row.guid,row.id),eligible=eligible==true,concentration=eligible and cap.concentration==true or false}
+        local f=g.fields and g.fields.concentration
+        local l,a=f and f.last,f and f.attempt
+        local v=l and l.value
+        if eligible and l and a and l.status=="observed" and a.status=="observed" and type(v)=="table" then
+            e.provenance={status=l.status,generation=l.generation,observedAt=l.observedAt,source=l.source,build=l.build,
+                attemptedStatus=a.status,attemptedAt=a.attemptedAt,attemptedSource=a.source,
+                id=v.id,quantity=v.quantity,maxQuantity=v.maxQuantity,
+                rechargingCycleDurationMS=v.rechargingCycleDurationMS,rechargingAmountPerCycle=v.rechargingAmountPerCycle}
+        end
+        return e
     end
     -- Same comparison rules as the schema1 Build, including unknowns last in both
     -- directions and the deterministic generation tie-break.
@@ -747,7 +767,7 @@ function V.NewBuildJob(db,sessions,options,now)
                     local session=not item.archived and fresh[item.guid..":"..item.id]
                     local row=V.Row(item.guid,item.c,item.id,item.g,session and assert(C.Copy(session)),now,item.archived)
                     self.work.rows=self.work.rows+1
-                    if include(row) then rows[#rows+1]=row end
+                    if include(row) then rows[#rows+1]=row; self.scrollEvidence[row]=evidence(item,row) end
                 end
                 if iterator.status=="complete" then self.phase="sort" end
                 return

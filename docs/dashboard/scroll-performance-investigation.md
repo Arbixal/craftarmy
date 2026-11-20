@@ -194,3 +194,122 @@ investigation/approval, not performance implementation. TASKS U16 records the sc
 main→origin/main authorization and prerequisite verification. No source writer until that
 checkpoint is remotely verified and remaining implementation mechanics are fully specified.
 No force push, release, install or subsequent refactor publication authorization inferred.
+
+## 2026-11-20 — Approved staged U16a delivery
+
+User explicitly accepts optimizing ordinary scrolling first with refresh validation unchanged.
+[U16a contract](scroll-u16-contract.md), [independent review](scroll-u16a-review.md) and TASKS
+record the staged implementation/local acceptance and exact correction/validation chronology.
+No complete processing-free-render claim: cheap progress/estimate maths/native layout/fonts
+and direct/timer full reads remain. Full refresh/handoff audits and accepted R04 behavior
+are preserved. All old functional tests remain; only two expected loaded-build literals move.
+
+PRIMARY reran the original saved benchmark byte-unchanged on same-host baseline/current
+private subprocesses. Baseline loads Dashboard/ViewModel from approved immutable preimages,
+without on-disk source swaps. Uninstrumented five-wheel48record CPU244.488→70.726ms,
+96record247.472→72.593ms; drag100+frame48record47.793→18.767ms,96record50.331→21.332ms.
+One-run synthetic CPU/mocks only, not native latency or a stable statistical distribution.
+Timer-only remains the old path and varies across runs; no changed timer mechanism inferred.
+Full saved-root/fresh/row/token proofs pass. Detailed logs/protocol/hashes live under ignored
+`artifacts/u16a-comparison/primary-profile-*`; original investigation logs remain unchanged.
+
+Ready wheel5 now has0Active/0Read/20721Checks/10smalloptions copies/0heavycopies, versus
+60Active/60Read/41522Checks/2672copies. Widget/clock/estimate work remains identical by design.
+All13PRIMARY serial commands PASS plus independent full STATIC PASS/no findings (independent
+execution/comparison remains NOT RUN after denial). Next only focused ordinary wheel/drag
+smoothness feedback, no new diagnostics or accepted refresh/profession retests. New delivery
+local/uncommitted above already-pushedcfb72b5; no installation/copy/Git/release/guide authority.
+
+## 2026-11-20 — U16a helps natively; repeated widget dispatch remains
+
+User: “It is better, but still noticeable.” This is focused improvement, not completed
+native smoothness acceptance. No marker/installation blame or repeated accepted checks.
+PRIMARY private read-only census at48AND96rows found the same10223widget calls/fivewheel:
+
+| Method | Calls | Same argument tuple since prior setter |
+| --- | ---: | ---: |
+| SetShown |2837 |2822 |
+| SetText |1760 |1091 |
+| SetTextColor |1080 |1080 |
+| SetColorTexture |907 |904 |
+| Show / Hide |300 /240 |300 /240 |
+| SetFont |180 |180 |
+| SetTexture / SetAtlas |180 /180 |180 /180 |
+| SetBackdropBorderColor |180 |180 |
+
+Total7707repeat-argument opportunities including smaller setter groups. Probe only observes;
+it suppresses NO calls. Private/native mock methods and repeat argument equality do not
+establish native API no-op safety or a timing distribution. All172project hashes and saved
+root/fresh/row/token identities unchanged; wrappers restored. Repro/log/hash manifest at
+ignored `artifacts/u16b-investigation/widget-profile*`. CPU includes added census wrappers,
+not a baseline/current optimization comparison.
+
+Next scoped follow-up: [U16b contract](scroll-u16b-contract.md). Owner-scoped successful
+native setter reuse on ready scroll, with aliases/failures/lifecycle and opaque wrappers
+handled conservatively; actual native boundaries and all refresh validation remain guarded.
+No new code at this investigation stop; no native speedup result or further Git authority.
+
+## 2026-11-20 — U16b redundant setter stage locally accepted
+
+[Contract](scroll-u16b-contract.md), [full review/F1/F2 chronology](scroll-u16b-review.md) and
+TASKS record the bounded owner-scoped ledger, conservative normal/wrapped fallbacks and
+physical-continuation epoch protections. Full refresh/handoff validation and model math
+unchanged. F1/F2 were corrected with rejecting regressions; full independent static re-review
+PASS/no findings, independent commands/reproduction/comparison still NOT RUN after denial.
+PRIMARY all14serial suites PASS, no old functional weakening.
+
+Warm48/96actual unwrapped five-wheel calls10223→2685, checks20721→5645;0ActiveRead,10small
+options copies/0heavy,5clocks/60estimates,12widgets. Normal/wrapped/direct/timer/refresh paths
+retain full native behavior. Original same-host unwrapped fixture CPU48rows69.150→42.952ms,
+96rows74.650→43.158ms; drag48rows17.051→11.668ms,96rows18.537→17.754ms. Single-run host/mocks,
+not native latency or measured world-animation smoothness. Original TRACE wraps Render and
+therefore bypasses elision; use the new runner's native-only instrumentation for optimized
+operation counts. Protocol/logs/hashes saved in ignored U16b comparison packet.
+
+U16b native outcome pending ordinary scrolling. U16a improvement was real user feedback,
+but still noticeable pauses; do not call the overall goal complete. Cheap maths, geometry/
+queries, timer/direct full reads and full prepared-display/wheel-coalescing work remain.
+No more Git/install/dumps/screenshots/marker interviews/accepted retests or guide authority.
+
+## 2026-11-20 — Public WeeklyKnowledge scrolling comparison
+
+U16b user feedback: “a lot better, but I can still notice it.” Focused native improvement,
+NOT completed smooth-scrolling acceptance. User asks whether progress bars/icons versus
+text explain the difference. No repeat version check, installation blame or native dump.
+
+PRIMARY read-only public-source inspection (upstream code NOT executed/imported):
+
+- [WeeklyKnowledge .pkgmeta](https://github.com/DennisRas/WeeklyKnowledge/blob/78fc9d138a02bd72daf7a47b5a9ea2c173967bae/.pkgmeta)
+  pins LiqUIv1.3.4. [Main/Module.lua](https://github.com/DennisRas/WeeklyKnowledge/blob/78fc9d138a02bd72daf7a47b5a9ea2c173967bae/Modules/Main/Module.lua)
+  builds rows/sets columns/data as a separate Render operation.
+- [LiqUI Table.lua](https://github.com/DennisRas/LiqUI/blob/7a0dd4a722cd3974fe12bba8fc75c692c0f7506b/Elements/Table.lua)
+  creates/retains per-data-row frames under scrollArea.content during table Render. It does
+  NOT use CraftArmy's fixed12-widget rebind-on-every-wheel design; do NOT call this inspected
+  implementation a virtualized list. It trades more retained widgets for cheap movement.
+- [LiqUI Utils.lua](https://github.com/DennisRas/LiqUI/blob/7a0dd4a722cd3974fe12bba8fc75c692c0f7506b/Utils.lua)
+  CreateScrollArea uses Blizzard WowScrollBox/CreateScrollBoxLinearView/ScrollUtil. Its
+  BindScrollBoxMouseWheel calls ScrollIncrease(1)/ScrollDecrease(1), not table Render.
+  Table layout/render hooks are data/sort/column/size paths, not that wheel binding.
+- CraftArmy's current viewport OnMouseWheel calls ScrollTo; changed offsets still synchronously
+  dispatch the full Dashboard Render loop over12visible rows, layout/geometry and display
+  calculations, albeit with U16a no expanded reads and U16b fewer actual setters. Setter
+  caching reduces actual native work but still walks/reformats/compares desired cell state.
+  Drag is frame-coalesced; wheel remains immediate and can dispatch multiple paints per frame.
+
+Bars/icons add native/widget complexity and amplify a repaint's work; no bars-disabled
+native A/B or GPU profiling has established their precise share. They are not inherently
+incompatible with smooth scrolling. The verified difference is **movement of retained content
+versus doing a dashboard paint for movement**. WoW addon Lua/UI work shares the client main
+thread, so synchronous excess can delay world animation even if the table looks simple.
+
+Recommended next direction: native viewport scrolling over prepared content, or properly
+recycled/virtualized rows that only bind/update entering or changed data, rather than more
+micro-optimizing the whole Render per wheel. Preserve the visual bars/icons, source safety
+and accepted continuity; do not blindly copy all-row allocation into an uncapped account
+dashboard. Exact native API behavior, memory/row-pool ownership, stale/failure/hover/scroll
+semantics and task/test scope still need a settled contract before implementation.
+
+This is a static architectural comparison, NOT a native trace or proof of the sole remaining
+stall cause. Upstream pin is not assumed to be the user's installed WeeklyKnowledge build.
+No runtime/test changes, third-party library/vendor import, Git mutation/install/guide work
+or new native diagnostic request performed/authorized by this comparison.

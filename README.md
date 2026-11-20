@@ -38,6 +38,25 @@ closed; collection and continuity policy are unchanged. Native-compatible regres
 reproduce the previous failure locally, not the exact client call. Implementation, review,
 primary acceptance and native follow-up are recorded in [R04 run state](TASKS.md#r04--empty-fontstring-read-incorrectly-invalidates-continuity).
 The user confirms R04 fixed both indicators; focused native continuity acceptance is complete.
+U16a is the first scrolling-performance stage: ready schema2 scroll paints reuse compact
+eligibility/provenance prepared in existing incremental row work, without expanding saved
+records, and consolidate duplicate root checks. Refresh/handoff audits are unchanged; this
+is **not** a new live-source certificate or fully processing-free rendering. Full validation
+remains on refresh/handoff, direct Render and timer-only paints. Cheap progress/estimate
+maths and native layout/font dispatch still run during scrolling; full display packets,
+timer epochs and differential native updates remain follow-up. Local operation tests are
+not native speedup evidence. See [U16a](TASKS.md#u16a--ready-list-scrolling-refresh-validation-unchanged)
+for implementation/review/acceptance gates. P04 Cooking warning/filter now has focused user
+acceptance; Fishing remains pending. No repeated accepted checks or new diagnostic asks.
+The user reports U16a is better but still noticeable; smoothness is not yet accepted.
+U16b continues with a bounded private successful-setter ledger: only unwrapped ready-scroll
+paints skip identical scalar setter calls. Real native calls retain their full guards;
+normal/direct/publication/timer/selection and wrapped Render paints still write full state.
+Alias, failure, ownership and resumed-native-write invalidation prevent stale reuse. Refresh/
+handoff validation and estimate maths remain unchanged. Geometry/queries, cheap maths,
+timer/direct full reads, full prepared display packets/estimate epochs and wheel coalescing
+remain residual or follow-up work. Local operation counts do not establish native smoothness.
+See [U16b](TASKS.md#u16b--owner-scoped-redundant-setter-suppression) for separate delivery gates.
 Profession guides, shopping calculations and Auctionator
 export are planned but **not implemented**; Inscription will be the first complete guide.
 
@@ -79,7 +98,7 @@ See the [dashboard documentation](docs/dashboard/README.md) for behavior, curren
 validation evidence and update/recovery notes. Do not reset SavedVariables to refresh data.
 
 To identify loaded Dashboard code, hold **Shift**, then hover the status line directly
-beneath the title. Expect `Loaded dashboard build: 0.2.0-mvp+p04.1`. This is not the TOC
+beneath the title. Expect `Loaded dashboard build: 0.2.0-mvp+u16b.1`. This is not the TOC
 version or verification of the whole installation. Future changed Dashboard deliveries
 must deliberately advance this identifier.
 
@@ -88,6 +107,8 @@ must deliberately advance this identifier.
 Run from the project root, using an **already-installed Lua 5.1** runtime:
 
 ```sh
+lua5.1 tests/render_diff.lua
+lua5.1 tests/scroll_performance.lua
 lua5.1 tests/cooking_enchant.lua
 lua5.1 tests/fontstring_continuity.lua
 lua5.1 tests/collection_continuity.lua
@@ -105,7 +126,7 @@ Latest dashboard validation completed 512 top-level cases, all 19 grouped U07 wo
 744 K6 and 565 K7 supplemental checks; diagnostics completed 23/23 cases. Python checks
 are structural only. Local tests do not establish native client behavior or measured
 performance. Full native suite remains INCOMPLETE87/149; all-rank costs UNVERIFIED and
-quantified offline estimate accuracy unverified. P01/P02/P03/P04/R02/R03/R04 command results and separate
+quantified offline estimate accuracy unverified. P01/P02/P03/P04/R02/R03/R04/U16a/U16b command results and separate
 review/acceptance gates are recorded in [TASKS](TASKS.md).
 
 ## Project layout

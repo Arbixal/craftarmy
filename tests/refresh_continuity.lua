@@ -926,7 +926,7 @@ case("F3 private cancellation cleanup cannot cancel a newer replacement job or s
 end)
 -- V01 additions: exercise the existing status widget and Shift selector only.
 do
-    local expected="Loaded dashboard build: 0.2.0-mvp+p04.1"
+    local expected="Loaded dashboard build: 0.2.0-mvp+u16b.1"
     local function hover(ui,e,c,st,root)
         local verify=unchanged({root,c.fresh,ui.rows,ui.title.points,ui.statusArea.points})
         local tokens={S.Token(c.db,"own",2906),S.Token(c.db,"own",2913)}
@@ -988,7 +988,7 @@ do
                 local lines=hover(ui,e,c,st,root)
                 eq(#lines,1,mode); eq(lines[1],ui:DisplayStatus(),mode)
                 eq(reads,(mode=="missing" or mode=="nonfunction") and 0 or 1)
-                check(not table.concat(lines):find("0.2.0-mvp+p04.1",1,true),"no fallback identifier")
+                check(not table.concat(lines):find("0.2.0-mvp+u16b.1",1,true),"no fallback identifier")
             end
         end
     end)

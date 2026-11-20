@@ -211,6 +211,71 @@ localmain→publicArbixal/craftarmy origin/main normalfastforward;ignoredartifac
 excluded. No force/tags/releases/install/futurerefactorcommitpush. PRIMARYcheckpointqueue
 TASKSU16;verifylocalHEAD==liveoriginmainbeforeanyU16sourcewriter. Thencompletesettledcontract/
 snapshot/onewriter/review/acceptance. HistoricalnoGitlabelsremainexceptthisscopedcheckpoint.
+LATEST checkpointCOMPLETE beforeU16sourcework:commitcfb72b54b0903f9cb43a4c9be9ccd1d088d03fc2
+pushednormalmain→origin/main;PRIMARYliveSHA/tracking/localmatch,53candidatehashes/169paths/
+cleanworktree/ignoredartifactsexcludedPASS. Evidenceartifacts/pre-u16-checkpoint/. Gitapproval
+consumed;subsequentU16planning/implementationLOCALUNCOMMITTED,noadditionalpushauthority.
+LATEST U16architectureBLOCKED:readonlyarchitectnoedits(editdenied,noretry)/nocommandstests.
+PRIMARYpersistedfindingsTASKSU16+docs/dashboard/scroll-u16-contract.md. Needsettlesource
+certificationboundary(tokens/Checkcan'tcertifynestedrawdrift)andexactclock/estimatelegacy
+adaptations. Recommendstagedready-scrolloptimizationwithfullrefresh/handoffauditspreserved
+asresidualcost,notglobalprocessing-freerenderclaim. No runtime/testedits/writerbefore
+settledcompletecontract;checkpointdone,nomoreGitapproval/nativeasks/acceptedretests.
+LATEST user APPROVESstagedU16a“Yes,that'sfine”:ordinaryreadyscrollfirst,fullrefresh/handoff
+validationUNCHANGED. PRIMARYcompleteREADYcontractdocs/dashboard/scroll-u16-contract.md,
+TASKS5serialpieces. Compact<=32scalarrowevidenceinexistingbuildunit;privatescrollpermit
+reusesprovenanceandconsolidatesduplicatereadyguards. NoActive/Readreadywheel,notnewlive
+sourcecert;prepareContinuityfullauditbytesfrozen. Direct/timer/pending/schema1oldpathsand
+cheapmath/nativegeometry/fontsremainresidual/followup;nofullrenderprocessing-freeclaim.
+SelfTests/alloldfunctionaltestsFROZEN;refreshONLYTWOversionliteralsu16a.1,newscrollrunner.
+Primarypacketartifacts/u16a-comparison/fivepreimages;onewriter/review/primaryacceptance.
+No sourceeditsatapproval;allfuturechangesLOCALUNCOMMITTED,Gitcheckpointauthconsumed.
+LATEST U16a locally ACCEPTED Nov20,build0.2.0-mvp+u16a.1;nativeordinaryscrolloutcomepending.
+IndependentfullSTATICPASS/nofindings,exec/comparisonNOTRUNafterpriordenial;PRIMARYall13serial
+25/2025576+Cooking/R04/R03/61/P03P02P01/512/all19/K6K7/23/Python/whitespace/freezePASS.
+Legacy511caughtsameviewqueuepaintfault;approvedprivatequeueIndependentcorrection+2newREDs
+restored512withoutoldtestedits. Readywheel5:0Active/Read,20721Checkvs41522,10smallcopiesvs2672,
+noheavycopies;originalsamehostsynthetic48/96CPU244.488/247.472→70.726/72.593ms,NOTnative.
+Fullrefresh/handoff/R04bodiesfrozen;cheapmath/nativegeometry/fonts/directtimerfullreadsremain
+followup. Reviewdocs/dashboard/scroll-u16a-review.md,packetartifacts/u16a-comparison/. Noactive
+writer/job;nextONLYordinarywheel/dragsmoothnessfeedback,nodiagnostic/screenshot/markerasks/
+acceptedrefreshprofessionCookingretests. NewchangesLOCALUNCOMMITTED,noadditionalGit/install/
+copy/guides;checkpointcfb72b5alreadyoriginmain. Nativeoutcome/latency/estimateaccuracyunknown.
+LATEST userreportsU16a“better,butstillnoticeable”:focusedimprovementNOTsmoothnessacceptance.
+ContinueexistingperformanceobjectiveU16b;readonly172pathcensus48/96has10223widgetcalls/
+5wheel,7707repeatargs(opportunityonly,nocallssuppressed). Contractdocs/dashboard/scroll-u16b-contract.md
+READY5serialpieces:private<=4096successfulsetterentries/scalarargs+exactmethodidentity,
+readyunwrappedRenderonly,fullnormal/wrappednativecalls,alias/failure/invalidation/newerowner
+safety;fullguardsactualnativeboundaries/refreshunchanged. ViewModel/alloldfunctionaltests
+frozenexceptrefresh2buildliteralsu16b.1;newtests/render_diff.lua,5deliverytargets.
+Primarypacketartifacts/u16b-comparison/4preimages;onewriter/review/primaryacceptance. No
+sourceeditsatpreparation/noGit/install/dumps/oldchecks;nativefullsmoothnessstillunmet.
+LATEST U16b LOCALLYACCEPTEDNov20,build0.2.0-mvp+u16b.1;nativeordinaryscrolloutcomePENDING.
+FullindependentSTATICPASS(F1/F2resolved),commands/repro/comparisonNOTRUNafterpriordenial;
+PRIMARYall14serial29/3184956+25/Cooking/R04/R03/61/P03P02P01/512/all19/K6K7/23/Python/
+whitespace/freezePASS. F1entryguardandF2lifecycleepochwrappers/opaquedispatchinvalidate
+physicalreusewithouterasingnewowner;newrejectingcasescoveractualnext-scrollrestoration.
+Warm48/96nativecalls10223→2685,Check20721→5645,0ActiveRead;unwrappedsynthetichostCPU
+69.150/74.650→42.952/43.158msper5wheel,NOTnative. Normal/wrapped/direct/refreshfullcalls
+andguardsunchanged;cheapmath/geometry/queries/directtimer/fullpackets/wheelcoalescefollowup.
+Reviewdocs/dashboard/scroll-u16b-review.md;packetartifacts/u16b-comparison/. Noactivewriter/
+job;nextONLYordinarywheel/dragsmoothnessfeedback,noacceptedrefreshprofessionCookingretests,
+diagnostic/screenshot/markerasks/installcopy/Git/guides. NewworkLOCALUNCOMMITTED;cfb72b5pushed.
+LATEST U16buserfeedback“alotbetter,butstillnoticeable”:nativeimprovementNOTfullsmoothness.
+AskswhyWeeklyKnowledge/istextvsbarsicons.PRIMARYreadonlyupstreamWK78fc9d1+LiqUIv1.3.4:
+wheelcallsnativeScrollIncrease/Decreaseonretainedcontent,notfulltableRender;WKbuildsrow
+framesseparately(notclaimedvirtualized). CraftArmystillRenderperchangedwheel. Richvisuals
+addcostbutnotprovenrootcause/needtoremove;recommendnativepreparedviewport/efficientrow
+virtualizationnext,PROPOSEDnotREADYcontract/writer. Sourcecomparisonininvestigation,not
+clienttrace/notassumedinstalledversion.No runtime/testedits/libraryimport/Git/install/
+nativeasks/acceptedretests/fullsmoothnessclaim.
+LATEST user APPROVESlocalfallbackCOMMIT currentU16a/U16bwork FIRST,thenexperimentscroll
+movement/renderseparationU16c. Checkpointscopecurrentreviewedsource/tests/docs/planning,
+ignoredevidence/runtime/secretsstaylocal;LOCALmaincommitONLY,no push/tag/reset/install.
+Verifycommit/acceptedhashes/cleantreebeforeexperimentsourcework. ThencompleteU16ccontract
+nativeprepared/recycledownership/boundedmemory+work/capabilityfallback/refreshsafety/tests,
+onewriter/review/primaryacceptance. No thirdpartylibraryimport/text-onlyredesign/newdumps/
+acceptedretests/futureexperimentcommitauthority. TASKSU16cprerequisitecurrent,nosourcewriter.
 No newer gear/spending/oldchecks/install/Git/guides; broad native sign-off not inferred.
 No reset/training/gear change or new code outside an approved task; no new Git authority.
 Preserve snapshots; do not infer N/A from missing data. No new Git
