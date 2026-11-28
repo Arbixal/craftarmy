@@ -855,6 +855,116 @@ function S.NewIterator(db,archived)
     return job
 end
 
+-- Display descriptors deliberately certify only directory/scalar ownership. A
+-- cache miss opts into the SAME selected-record/catalogue audits as NewIterator.
+function S.NewDisplayIterator(db,archived)
+    local job={status="running",steps=0,work={edges=0,maxEdges=0,items=0,records=0,catalogues=0}}
+    local h,revision,stack,busy,current,pending
+    local function stop(status,why)
+        job.status=status; job.reason=why; job.item=nil; job.record=nil
+        h=nil; stack=nil; current=nil; pending=nil; return job
+    end
+    function job:Cancel() if self.status=="running" then stop("cancelled","Display iterator cancelled") end; return self end
+    local ok=pcall(function()
+        h=state(db); revision=h.revision; stack={{kind="characters",input=h.root.characters}}
+    end)
+    if not ok then return stop("failed","Ready storage handle required") end
+    local function alive()
+        need(job.status=="running" and h and state(db)==h and h.revision==revision,"Display iterator retired/revised")
+    end
+    local function descriptor(guid,id,number)
+        local c=h.root.characters[guid]; characterOwned(h,c,guid)
+        local p=c.professions[id]; professionOwned(h,p,guid,id)
+        local g=archived and p.archives[number] or p.active
+        need(plain(g),"Missing display generation")
+        exact(g,{generation=true,identity=true,scannedAt=true,fields=true,archivedAt=true,archiveReason=true})
+        need(int(g.generation,1) and g.generation<p.nextGeneration and int(g.scannedAt) and plain(g.fields) and
+            (not archived or g.generation==number) and (archived or p.archives[g.generation]==nil),"Invalid display generation")
+        need(h.owners[g]==recordOwner(guid,id,g.generation),"Display record ownership drift")
+        identity(g.identity,id)
+        if archived then need(int(g.archivedAt) and text(g.archiveReason),"Invalid archive metadata")
+        else need(g.archivedAt==nil and g.archiveReason==nil,"Archive metadata on active generation") end
+        local token=S.Token(db,guid,id); alive(); need(token~=nil,"Missing display token")
+        -- Only this private owner may schedule a read. Public descriptor edits
+        -- (including nested metadata edits) cannot redirect RequestRecord.
+        current={guid=guid,id=id,generation=g.generation,raw=g,token=token}
+        local ident={}; for _,key in ipairs({"skillLineID","parentID","profession","expansionID","name","expansionName"}) do ident[key]=g.identity[key] end
+        job.item={guid=guid,id=id,generation=g.generation,archived=archived==true,
+            c={name=c.name,realm=c.realm,classToken=c.classToken},identity=ident,token=token}
+        job.work.items=job.work.items+1
+    end
+    function job:RequestRecord()
+        if self.status~="running" then return nil,"Display iterator retired" end
+        if busy or not current or pending then stop("failed","Invalid/duplicate display record request"); return nil,self.reason end
+        pending=current; current=nil; return true
+    end
+    function job:Step()
+        self.item=nil; self.record=nil
+        if self.status~="running" then return self end
+        if busy then return stop("failed","Reentrant display iterator") end
+        busy=true; self.steps=self.steps+1
+        local ok,why=pcall(function()
+            alive(); current=nil
+            if pending then
+                local p=pending
+                if not p.g then
+                    local g,c,_,raw=selected(h,p.guid,p.id,p.generation,archived==true,true)
+                    alive(); need(g and raw==p.raw,"Changed display selection")
+                    local dependencies,seen={},{}
+                    for key,f in pairs(g.fields) do
+                        local v=f.last and f.last.value
+                        if (treeKey(key) or key=="professionDetails") and v~=nil then
+                            need(plain(v) and int(v.catalog,1),"Invalid catalogue reference")
+                            if not seen[v.catalog] then dependencies[#dependencies+1]=v.catalog; seen[v.catalog]=true end
+                        end
+                    end
+                    p.g=g; p.c=c; p.dependencies=dependencies; p.registry={}; p.cursor=1; return
+                end
+                local id=p.dependencies[p.cursor]
+                if id~=nil then
+                    local cat=h.root.catalogs[id]; need(cat,"Missing catalogue reference")
+                    need(h.owners[cat]=="c"..id,"Catalogue ownership drift")
+                    audit(h.owners,cat,"c"..id); alive()
+                    local owned=copy(cat); alive(); local paths=catalogue(owned); alive()
+                    need(canonical(owned)==h.contents[id],"Immutable catalogue content drift"); alive()
+                    p.registry[id]={cat=owned,paths=paths}; p.cursor=p.cursor+1
+                    self.work.catalogues=self.work.catalogues+1; return
+                end
+                local g=generation(h.root,p.g,p.id,archived==true,nil,p.registry)
+                alive(); need(S.Token(db,p.guid,p.id)==p.token,"Changed display token"); alive()
+                self.record={guid=p.guid,c=p.c,id=p.id,g=g,archived=archived==true}
+                self.work.records=self.work.records+1; pending=nil; return
+            end
+            local edges=0
+            while edges<128 do
+                local d=stack[#stack]
+                if not d then self.status="complete"; stack=nil; h=nil; break end
+                local key,v=next(d.input,d.cursor)
+                if key==nil then stack[#stack]=nil
+                else
+                    d.cursor=key; edges=edges+1
+                    if d.kind=="characters" then
+                        need(guidKey(key),"Invalid character key"); characterOwned(h,v,key)
+                        stack[#stack+1]={kind="professions",input=v.professions,guid=key}
+                    elseif d.kind=="professions" then
+                        need(int(key,1),"Invalid profession key"); professionOwned(h,v,d.guid,key)
+                        if archived then stack[#stack+1]={kind="archives",input=v.archives,guid=d.guid,id=key}
+                        elseif v.active then descriptor(d.guid,key,nil); break end
+                    else
+                        need(int(key,1),"Invalid archive key"); descriptor(d.guid,d.id,key); break
+                    end
+                end
+            end
+            self.work.edges=self.work.edges+edges; self.work.maxEdges=math.max(self.work.maxEdges,edges)
+        end)
+        busy=false
+        if not ok and self.status=="running" then return stop("failed","Display iterator rejected: "..tostring(why):sub(1,256)) end
+        if self.status=="failed" or self.status=="cancelled" then return stop(self.status,self.reason) end
+        return self
+    end
+    return job
+end
+
 -- A frame budget is an observed boundary BETWEEN indivisible job units, not
 -- preemption or a promise that a native callback finishes within two milliseconds.
 function S.NewFrameBatch(env)

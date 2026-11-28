@@ -100,3 +100,53 @@ These are reusable safeguards extracted during the approved2026-11-18task cleanu
 not new implementation tasks, proof for the five pending professions or repeat native
 test requests. Current artifact inventories remain in the dashboard/diagnostic READMEs
 and packaged icon manifest; scripts/assets were not moved.
+
+## Callback, cache and native-widget lessons (P01–U17b)
+
+Extracted from completed delivery history during the approved2026-11-22 TASKS cleanup.
+These are engineering lessons, not a new runtime queue, native retest or universal validation
+policy. Current requirements/approval boundaries remain in PLAN/TASKS.
+
+- Native empty FontStrings can successfully return nil after SetText(""). Distinguish that
+  normal blank from a thrown read or invalid non-string value; ownership qualification still
+  precedes normalization. Test doubles must reproduce permitted API results, not only the
+  convenient empty-string case. [R04 evidence](../tasks/archive/R04.md).
+- A faster incremental job may finish inside a formerly in-flight fixture's single frame.
+  Give an in-flight/coalescing test a realistic controllable budget; preserve all assertions
+  and actual driver behavior. Separately prove the fast path still finishes quickly. Do not
+  slow production or change scheduler limits merely to satisfy an obsolete timing assumption.
+- Callback-returned projections may alias the model inputs even when the projection itself
+  is later copied. A retained callback argument or nested returned payload must not mutate a
+  private retained observation. Establish ownership before invoking extensible preparation,
+  and test mutation after callback return followed by later-time preparation and a hot hit.
+- Recheck ownership after every relevant callback-capable accounting/setup boundary, especially
+  the LAST one before cache mutation. Test newer jobs both completed and still pending. A
+  check after an obsolete constructor has already rotated a shared epoch is too late.
+  Cleanup may release an old operation's own locals, never a newer owner's selection or state.
+- Admission budgets include unavoidable cache/list/signature/selection metadata. Test the exact
+  usable limit and just-over-limit with empty and populated caches. Impossible admission must
+  bypass caching without losing rows or evicting from an empty list. Bounded display retention
+  is not a cap on saved professions, account result membership or exact process heap.
+- Keep source/write authority separate from a read-mostly display cache. Supported source
+  tokens, character metadata, session contents, clock and presentation context have different
+  invalidation scopes. Unsignalled nested raw edits need not become passive-live invalidation
+  under the approved performance policy; strict stored-data/action APIs remain independent.
+  Predictions never become observations, sort keys or attention membership.
+- Share only opaque token identity, not token contents; give public row/evidence/descriptor
+  tables independent ownership. A public descriptor must not redirect a privately retained
+  source request. Preserve incremental directory, catalogue, preparation and emission bounds;
+  a single expensive unit remains indivisible even under a small frame budget.
+- Separate cold cache creation/invalidation/eviction, changed-time preparation, hot reuse,
+  full refresh/handoff audits, timers and actual wheel movement. Include requested/coalesced
+  work and all relevant phases. Bare timings and instrumented counts are separate evidence;
+  mock setters are not native GPU/widget/FPS measurements. Faster rebuilds do not prove smoother
+  steady scrolling, and cache priming can cost more. Negative retained-heap deltas may reflect
+  collected setup garbage, not negative allocations or a smaller cache.
+- An exact inventory check should stop on an unfamiliar concurrent file, then inspect and
+  preserve it. Do not delete it to recover an expected count or attribute another task's
+  proposal/config work to the delivery being accepted. Re-freeze the precise reviewed scope.
+
+Details and chronology: [U17b review](../dashboard/performance-u17b-review.md),
+[profile](../dashboard/performance-profile-2026-11-21.md) and
+[task extraction map](../tasks/README.md#2026-11-22-extraction-map). Existing artifact inventories
+and comparison packets stay in place; their historical contents are not rewritten by cleanup.

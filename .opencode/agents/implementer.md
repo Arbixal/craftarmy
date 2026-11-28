@@ -30,6 +30,21 @@ Inherit the parent session's model. Execute only the authorized active task in
    Validation, Blockers or open questions, and Next action. Leave no important
    execution state solely in the chat response.
 
+## Checkpoint reporting
+
+Follow AGENTS.md's user-visible execution-progress rules and the primary's numbered,
+category-labelled queue and totals. Treat the dispatched checkpoint as a stopping
+boundary even when later authorized pieces remain: persist task statuses/run state
+and return to the primary instead of silently continuing the whole queue. Report
+PARTIAL when work remains, identifying a normal checkpoint pause separately from a
+blocker; use COMPLETE only when the entire task's implementation contract is satisfied.
+
+Each return includes completed/total tasks, completed task IDs/categories, current
+activity, blockers and exact next step. During testing include checks passed/total
+and identify failed, incomplete or unrun checks. Do not invent progress or silently
+change totals; leave user-facing updates and resumption to the primary. Checkpoints
+do not reduce required coverage or grant review, acceptance or release authority.
+
 Do not edit settled planning decisions, conduct live WoW testing, choose new
 architecture, add unrelated features, or perform commits, pushes, releases, or
 deployments without explicit scoped approval. Escalate design and review needs to

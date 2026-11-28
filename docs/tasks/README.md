@@ -4,6 +4,49 @@
 decisions. Open either first. These archives preserve historical contracts and reports,
 not permission to resume superseded instructions.
 
+## 2026-11-22 extraction map
+
+User approved the fifteen-file manifest before mutation. Pre-cleanup TASKS contained
+5619lines/42119words/440743bytes. After lifting live conditions,5346lines(95.1%) were cooled
+execution/report narrative; U17b's handoff, pending native feedback and all genuine open gates
+remain hot. Current TASKS is297lines/2675words/27729bytes, including compatibility navigation.
+
+All destinations below were new; no existing archive was overwritten. U17b is a full original
+snapshot, not retirement of its pending native-performance gate. Its current handoff remains
+in TASKS. Local completion never implies native acceptance; R02/R03 failures remain recorded.
+
+| Archive | Original TASKS lines | Dates | Scope / retained limits |
+| --- | --- | --- | --- |
+| [U17b](archive/U17b.md) | 71–650 | Nov21–22 | Cache/scalar timer, REDs, corrections/review/acceptance; native feedback remains hot |
+| [U17a](archive/U17a.md) | 651–919 | Nov21 | Coarse ready-scroll guards/setter reuse; functional feedback, no smoothness sign-off |
+| [U16 investigation/checkpoint](archive/U16.md) | 920–1033 | Nov20–21 | Profiling/source boundaries and consumed pushed checkpoint |
+| [U16c](archive/U16c.md) | 1034–2116 | Nov20–21 | Native recycled viewport/correction rounds; native performance not accepted |
+| [U16b](archive/U16b.md) | 2117–2582 | Nov20–21 | Redundant setter suppression; native improvement, not smoothness acceptance |
+| [U16a](archive/U16a.md) | 2583–2912 | Nov20–21 | Ready-scroll optimization; focused improvement, not smoothness acceptance |
+| [P04](archive/P04.md) | 2913–3221 | Nov20 | Cooking-only enchant warning/filter; focused native accepted, Fishing pending |
+| [R04](archive/R04.md) | 3222–3490 | Nov20 | Empty FontString normalization; focused native continuity accepted |
+| [R03](archive/R03.md) | 3491–3737 | Nov20 | Collector handoff; local acceptance followed by native failure before R04 |
+| [V01](archive/V01.md) | 3738–3918 | Nov20 | Loaded Dashboard identifier; not whole-install verification |
+| [R02](archive/R02.md) | 3919–4624 | Nov19–20 | Safe pending-refresh continuity; original native symptom persisted |
+| [P03](archive/P03.md) | 4625–4848 | Nov19 | Secondary N/A, gathering colours/Deftness/enchant warnings; focused native accepted |
+| [P02](archive/P02.md) | 4849–5115 | Nov19 | Verified gathering activation; numeric agreement, broader evidence limits |
+| [P01](archive/P01.md) | 5116–5505 | Nov19 | Thirteen-family foundation/read-only capture and later evidence gates |
+| [Prior status/housekeeping](archive/dashboard-status-2026-11-22.md) | 1–70 and5506–5619 | Nov22 snapshot | Old status/open/deferred/index text, including superseded instructions |
+
+All5619original lines reconstruct exactly from the fifteen archives after reversing ONLY65
+relative Markdown target substitutions. All181original heading/explicit anchors remain in
+current TASKS; old task links lead to the corresponding archive pointer, while U17b leads to
+the current handoff. Existing earlier index rows/anchors remain. No question history was rewritten.
+
+Stale active summaries were removed from the hot layer, not erased from history: Cooking is
+accepted (only Fishing remains pending), profession expansion is implemented, and R04 continuity
+is fixed. Old capture/version/flicker instructions are not reactivated. Native87/149INCOMPLETE,
+all-rank/accuracy uncertainty, independent-execution denial and consumed Git approvals stay hot.
+New reusable lessons are in [validation/recovery](../references/validation-and-recovery.md#callback-cache-and-native-widget-lessons-p01u17b).
+Current script inventory is in TASKS and module/root READMEs; no source/test/script was moved.
+Backup, inverse comparisons and unchanged-source evidence: ignored
+`artifacts/tasks-cleanup-2026-11-22/`; see the [maintenance ledger](../rebalance-log.md).
+
 ## 2026-11-18 extraction map
 
 User approved the twelve-queue archive manifest plus a prior status/housekeeping snapshot.
@@ -73,7 +116,7 @@ Its T01-R1 result remains in the complete T01 history and diagnostic evidence.
 - [S01 review](../dashboard/s01-review.md) — exact reviewed source/check hashes and limits.
 - [Dashboard evidence](../dashboard/evidence.md) — actual outcomes, failures and provenance.
 - [Profession expansion audit](../dashboard/profession-expansion.md) — current five-profession
-  capability gaps, proposed display rules and next read-only native identity query.
+  capability evidence, accepted expansion boundaries and remaining unverified fields.
 - [Icon asset manifest](../../CraftArmy/Media/Icons/README.md) — packaged assets, original
   preservation and exact hashes; no new artifact inventory is hidden only in the archives.
 - [Diagnostic guide](../diagnostics/README.md) and

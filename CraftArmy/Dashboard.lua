@@ -1,6 +1,6 @@
 local _, NS = ...
 local Dashboard, V, C, D = {}, NS.ViewModel, NS.Core, NS.Data
-local loadedDashboardBuild="0.2.0-mvp+u16b.1"
+local loadedDashboardBuild="0.2.0-mvp+u22.1"
 NS.Dashboard = Dashboard
 local I=V.index
 local S=NS.Storage
@@ -42,17 +42,22 @@ local function moxieRGB(row,retained)
     if row.moxie<=600 then return 1,1,1 end
     return .20,.78,.30
 end
-local function classRGB(env,token)
+local function classRGB(env,token,guard)
     -- Protect both native lookup/ColorMixin access and scalar validation. No
     -- runtime color objects or RGB values cross the saved-data boundary.
     local ok,r,g,b=pcall(function()
         if not C.ValidClassToken(token) then return end
         local api=env.C_ClassColor
         if not api or type(api.GetClassColor)~="function" then return end
+        if guard then guard() end
         local color=api.GetClassColor(token)
+        if guard then guard() end
         if not color then return end
         local red,green,blue
-        if type(color.GetRGB)=="function" then red,green,blue=color:GetRGB()
+        if type(color.GetRGB)=="function" then
+            if guard then guard() end
+            red,green,blue=color:GetRGB()
+            if guard then guard() end
         else red,green,blue=color.r,color.g,color.b end
         for _,v in ipairs({red,green,blue}) do
             if not C.Finite(v) or v<0 or v>1 then return end
@@ -103,10 +108,11 @@ end
 
 function Dashboard.New(env, collector)
     local self={env=env,collector=collector,options={},selected=nil,offset=0,widgets={}}
+    local displayCache=V.NewDisplayCache()
     local buildVersion,hoverVersion,renderVersion=0,0,0
     local estimateTick={elapsed=0}
     local scrollFeedback
-    local pendingScroll,updateBusy
+    local pendingScroll,updateBusy,enteredScroll
     local scrollRequest=0
     local guidQueryVersion=0
     -- R02: private paint ownership, never observations or model state. Only the
@@ -119,6 +125,28 @@ function Dashboard.New(env, collector)
     -- Successful addon-owned setters only; never a source/freshness certificate.
     local setterLedger,productionRender
     local writeEpoch=0
+    -- U16c is private UI state, never a live-source certificate. The pool is
+    -- bounded independently of the number of prepared account rows.
+    local startupRecovery, startupRecoveryTick, productionRefresh, productionStartBuild
+    local native, nativeMove, nativeReconcile, nativeTick, nativeInvalidate, nativeFallback, nativeLeave, nativeRepair
+    local nativeBusy=false
+    local function nativeDispatch()
+        return native and (not native.disabled or native.pendingMigration or native.physicalDirty or native.migrating or native.request)
+    end
+    local function nativeMember(w,generation)
+        if nativeBusy then return false end
+        if not native then return true end
+        if native.pendingMigration or native.physicalDirty or native.migrating or native.unsafe then return false end
+        if native.disabled then
+            if not w or not w.nativeSlot or not w.nativeSlot.legacy then return false end
+            for _,visible in ipairs(self.widgets) do if visible==w then return true end end
+            return false
+        end
+        if not w or not w.nativeSlot or w.nativeSlot.generation~=generation then return false end
+        local slot=w.nativeSlot
+        return slot.widget==w and slot.visibleOrdinal and self.widgets[slot.visibleOrdinal]==w and
+            slot.generation==slot.committedGeneration and w.row~=nil and w.row==slot.row and w.row==slot.committedRow
+    end
     local function lifecycleEpoch(fn)
         local function pack(...) return {n=select("#",...),...} end
         return function(...)
@@ -147,6 +175,19 @@ function Dashboard.New(env, collector)
         if not a or a.method~=b.method or a.fn~=b.fn or a.n~=b.n then return false end
         for i=1,b.n do if a[i]~=b[i] then return false end end
         return true
+    end
+    local function matchingSetting(previous,method,fn,...)
+        local n=select("#",...)
+        if n>4 or type(fn)~="function" then return false,false end
+        local valid=true
+        local hit=not not previous and previous.method==method and previous.fn==fn and previous.n==n
+        for i=1,n do
+            local v=select(i,...); local kind=type(v)
+            if kind~="nil" and kind~="boolean" and kind~="string" and kind~="number" then valid=false end
+            if kind=="number" and (v~=v or v<=-math.huge or v>=math.huge) then valid=false end
+            if hit and previous[i]~=v then hit=false end
+        end
+        return valid,valid and hit
     end
     local function recordSetting(ledger,w,group,entry)
         if not ledger.valid then return end
@@ -182,9 +223,9 @@ function Dashboard.New(env, collector)
     local function ownedCall(method,owner,permit,...)
         if not preparationCurrent(owner) then return false end
         local previous=dispatch[method]
-        local ticket={owner=owner,permit=permit}
+        local ticket={owner=owner,permit=permit,entryFunction=self[method]}
         dispatch[method]=ticket
-        local entryFunction=self[method]
+        local entryFunction=ticket.entryFunction
         local ok,a,b=pcall(entryFunction,self,...)
         if method~="Render" or entryFunction~=productionRender or not preparationCurrent(owner) then
             writeEpoch=writeEpoch+1 -- Opaque/retired continuation may write after a newer paint.
@@ -402,6 +443,8 @@ function Dashboard.New(env, collector)
         if self.confirmPanel then self.confirmPanel:Hide() end
     end
     function self:DropCompleted()
+        startupRecovery=nil
+        if nativeInvalidate then nativeInvalidate(true) end
         readyScroll=nil; setterLedger=nil
         continuity=nil; lastPaint=nil
         pendingScroll=nil
@@ -502,6 +545,8 @@ function Dashboard.New(env, collector)
         local ticket=consumeDispatch("Retain")
         local owner,permit=ticket and ticket.owner,ticket and ticket.permit
         if not preparationCurrent(owner) then return false end
+        startupRecovery=nil
+        if nativeInvalidate then nativeInvalidate() end
         readyScroll=nil; setterLedger=nil
         if not permit or permit~=continuity then continuity=nil; lastPaint=nil end
         pendingScroll=nil
@@ -563,11 +608,16 @@ function Dashboard.New(env, collector)
         return ok and preparationCurrent(owner)
     end
     function self:DisplayStatus()
+        if native and (native.unsafe or native.pendingMigration or native.physicalDirty or native.migrating) then
+            return historical.."viewport unavailable; leave combat and Refresh to retry"
+        end
         if self.retained then return historical..(self.presentation or "updating")..
             ". Requested filters, View and order may not yet match these rows." end
         return self.presentation or Dashboard.StatusText(collector.reason,collector.blockReason)
     end
     function self:ActionsReady()
+        if nativeBusy then return false end
+        if native and (native.unsafe or native.pendingMigration or native.physicalDirty or native.migrating) then return false end
         if self.completed and not validSource(self.completed.context.db) then self:Refresh(); return false end
         if self.retained or self.publishing or collector.db==nil then return false end
         if self.completed and not matches(self.completed.context) then self:Refresh(); return false end
@@ -577,11 +627,14 @@ function Dashboard.New(env, collector)
     local function beginHover(widget,rowWidget,bar)
         hoverVersion=hoverVersion+1
         -- Capture BEFORE ActionsReady, Shift or any widget/native lookup can reenter.
-        return {invocation=hoverVersion,version=buildVersion,completed=self.completed,rows=self.rows,
-            db=collector.db,widget=widget,host=rowWidget,row=rowWidget.row,bar=bar,tree=bar and bar.tree}
+        local origin={invocation=hoverVersion,version=buildVersion,completed=self.completed,rows=self.rows,
+            db=collector.db,widget=widget,host=rowWidget,row=rowWidget.row,bar=bar,tree=bar and bar.tree,
+            binding=rowWidget.nativeSlot and rowWidget.nativeSlot.generation}
+        if native and not native.disabled then native.hover=origin end
+        return origin
     end
     local function hoverCurrent(h)
-        return h.invocation==hoverVersion and h.version==buildVersion and h.completed==self.completed and
+        return nativeMember(h.host,h.binding) and h.invocation==hoverVersion and h.version==buildVersion and h.completed==self.completed and
             h.rows==self.rows and h.db==collector.db and h.host.row==h.row and (not h.bar or h.bar.tree==h.tree)
     end
     local function hoverReady(h)
@@ -772,7 +825,15 @@ function Dashboard.New(env, collector)
         if not setup then unavailable("SetupMenu failed: "..tostring(why)); return end
         if self.professionAvailable then placeholder:Hide() end
     end
-    function self:Layout(draw)
+    function self:Layout(draw,nativeGuard)
+        -- Native physical recovery crosses self-only public wrappers with a
+        -- one-shot private adapter; it never swaps the public viewport early.
+        local ticket=consumeDispatch("Layout")
+        if ticket then
+            if not preparationCurrent(ticket.owner) then return false end
+            draw,nativeGuard=ticket.permit.draw,ticket.permit.guard
+            nativeGuard()
+        end
         draw=draw or function(w,method,...) return w[method](w,...) end
         local count=#(self.rows or {})
         self.visibleRows=math.min(G.pageRows,math.max(1,count))
@@ -787,7 +848,9 @@ function Dashboard.New(env, collector)
         for _,dimension in ipairs({{method="GetWidth",size=G.outerWidth},{method="GetHeight",size=height}}) do
             local parent=env.UIParent
             if parent and type(parent[dimension.method])=="function" then
+                if nativeGuard then nativeGuard() end
                 local ok,size=pcall(parent[dimension.method],parent)
+                if nativeGuard then nativeGuard() end
                 -- A missing/invalid dimension or nonpositive space after the
                 -- requested margin supplies no usable fit constraint; keep a safe
                 -- positive default (or the other valid dimension's constraint).
@@ -865,30 +928,47 @@ function Dashboard.New(env, collector)
     local function boundedOffset(rows,value)
         return math.max(0,math.min(math.max(0,#(rows or {})-G.pageRows),math.floor(value+.5)))
     end
-    function self:QueueScroll(value)
-        if scrollFeedback or not C.Finite(value) then return end
+    local function queueScroll(value,wheel)
+        if nativeDispatch() then return nativeMove(value,wheel==true,wheel~=true) end
+        if scrollFeedback then return end
         scrollRequest=scrollRequest+1; local request=scrollRequest
+        local finite=C.Finite(value)
+        if request~=scrollRequest or not finite or wheel and value==0 then return end
+        local previous=pendingScroll
+        -- A valid wheel revokes a drag even if visibility qualification fails.
+        if wheel and previous and not previous.wheel then pendingScroll=nil; previous=nil end
         local q=scrollOwner()
         local ok,ready=pcall(scrollVisible,q)
-        if request~=scrollRequest or not ok or not ready or not scrollCurrent(q) then return end
+        if request~=scrollRequest or not ok or not ready then return end
+        local base=self.offset
+        if wheel and previous and pendingScroll==previous and previous.wheel and scrollCurrent(previous) then base=previous.target end
+        local target=boundedOffset(q.rows,wheel and base-value*3 or value)
+        local current=scrollCurrent(q)
+        if request~=scrollRequest or not current then return end
         if #(q.rows or {})<=G.pageRows then return end
-        q.target=boundedOffset(q.rows,value)
-        pendingScroll=q.target~=self.offset and q or nil
+        q.target=target; q.wheel=wheel
+        pendingScroll=(target~=self.offset or enteredScroll) and q or nil
+    end
+    function self:QueueScroll(value)
+        return queueScroll(value,false)
     end
     function self:ScrollTo(value)
+        if nativeDispatch() then return nativeMove(value,false,false) end
         if scrollFeedback then return end
-        if not C.Finite(value) then return end
         scrollRequest=scrollRequest+1; local request=scrollRequest
+        local finite=C.Finite(value)
+        if request~=scrollRequest or not finite then return end
         pendingScroll=nil -- Cancel drag even if the following native visibility query fails.
+        local entering={}; enteredScroll=entering
         local q=scrollOwner()
         local ok,ready=pcall(scrollVisible,q)
-        if request~=scrollRequest or not ok or not ready or not scrollCurrent(q) then return end
-        local target=boundedOffset(q.rows,value)
+        local target=ok and ready and boundedOffset(q.rows,value)
+        local current=target and scrollCurrent(q)
+        if enteredScroll==entering then enteredScroll=nil end
+        if request~=scrollRequest or not ok or not ready or not current then return end
         if target==self.offset then return end
         self.offset=target
-        if scrollCurrent(q) then
-            ownedCall("Render",{version=buildVersion,render=renderVersion,hover=hoverVersion,scroll=scrollRequest,queueIndependent=true},readyScrollPermit)
-        end
+        ownedCall("Render",{version=buildVersion,render=renderVersion,hover=hoverVersion,scroll=scrollRequest,queueIndependent=true},readyScrollPermit)
     end
     function self:Create()
         if self.frame then return true end
@@ -921,6 +1001,15 @@ function Dashboard.New(env, collector)
         init(frame,"SetScript","OnUpdate",function(_,elapsed)
             if updateBusy then return end
             updateBusy=true
+            if startupRecovery and startupRecoveryTick() then
+                updateBusy=nil
+                return
+            end
+            if nativeDispatch() then
+                local ok=pcall(nativeTick,elapsed)
+                updateBusy=nil
+                return
+            end
             validateContinuity()
             local tick,version,render,rows,completed=estimateTick,buildVersion,renderVersion,self.rows,self.completed
             local function current()
@@ -951,9 +1040,14 @@ function Dashboard.New(env, collector)
                     end
                 end
                 if scrolling and queued() then
-                    pendingScroll=nil
+                    local request=scrollRequest
+                    enteredScroll=q
                     local target=boundedOffset(q.rows,q.target)
-                    if target~=self.offset and scrollCurrent(q) then
+                    local current=scrollCurrent(q)
+                    if enteredScroll==q then enteredScroll=nil end
+                    if request~=scrollRequest or pendingScroll~=q then return end
+                    pendingScroll=nil
+                    if target~=self.offset and current then
                         if due then tick.elapsed=0 end
                         self.offset=target
                         ownedCall("Render",{version=buildVersion,render=renderVersion,hover=hoverVersion,scroll=scrollRequest,queueIndependent=true},readyScrollPermit)
@@ -964,6 +1058,7 @@ function Dashboard.New(env, collector)
                 tick.elapsed=0
                 self:Render()
             end)
+            if enteredScroll==q then enteredScroll=nil end
             if pendingScroll==q then pendingScroll=nil end -- Never clear a replacement queue.
             updateBusy=nil
         end)
@@ -993,6 +1088,7 @@ function Dashboard.New(env, collector)
             self:ActionsReady()
             local lines={self:DisplayStatus(),"Raw status: "..(collector.reason==nil and "" or tostring(collector.reason))}
             if collector.blockReason~=nil then lines[#lines+1]="Blocked: "..tostring(collector.blockReason) end
+            if native and not native.disabled then lines[#lines+1]="Scroll path: native recycled viewport" end
             lines[#lines+1]="Loaded dashboard build: "..loadedDashboardBuild
             focusedTooltip(w,{self:DisplayStatus()},lines)
         end)
@@ -1047,10 +1143,42 @@ function Dashboard.New(env, collector)
             if hidden then header:Hide(); l:Hide(); header.direction:Hide() end
             x=x+widths[i]
         end
-        self.viewport=env.CreateFrame("Frame",nil,frame); self.viewport:SetSize(G.contentWidth,G.rowHeight)
+        local viewport,canvas
+        if S.IsHandle(collector.db) then
+            local probe
+            local ok=pcall(function()
+                creating(); probe=env.CreateFrame("ScrollFrame",nil,frame); creating()
+                for _,method in ipairs({"SetScrollChild","GetScrollChild","SetVerticalScroll","GetVerticalScroll",
+                    "GetVerticalScrollRange","UpdateScrollChildRect"}) do
+                    assert(type(probe[method])=="function","ScrollFrame capability unavailable")
+                end
+                init(probe,"SetSize",G.contentWidth,G.rowHeight)
+                creating(); canvas=env.CreateFrame("Frame",nil,probe); creating()
+                init(canvas,"SetSize",G.contentWidth,G.rowHeight)
+                init(probe,"SetScrollChild",canvas)
+                assert(init(probe,"GetScrollChild")==canvas,"ScrollFrame attachment unavailable")
+                assert(init(canvas,"GetParent")==probe,"ScrollFrame parent unavailable")
+                init(probe,"UpdateScrollChildRect"); init(probe,"SetVerticalScroll",0)
+                assert(init(probe,"GetVerticalScroll")==0,"ScrollFrame offset unavailable")
+                local range=init(probe,"GetVerticalScrollRange")
+                assert(C.Finite(range) and range==0,"ScrollFrame range unavailable")
+                viewport=probe
+            end)
+            if not ok then
+                creating()
+                if probe then pcall(probe.Hide,probe); creating() end
+                canvas=nil
+            end
+        end
+        if viewport then
+            native={viewport=viewport,canvas=canvas,pool={},base=0,lru=0,generation=0,methods={},geometry=0}
+            for _,method in ipairs({"SetScrollChild","GetScrollChild","SetVerticalScroll","GetVerticalScroll",
+                "GetVerticalScrollRange","UpdateScrollChildRect"}) do native.methods[method]=viewport[method] end
+        end
+        self.viewport=viewport or env.CreateFrame("Frame",nil,frame); self.viewport:SetSize(G.contentWidth,G.rowHeight)
         self.viewport:SetPoint("TOPLEFT",G.margin,-G.viewportTop); self.viewport:EnableMouseWheel(true)
         self.viewport:SetScript("OnMouseWheel",function(_,delta)
-            if C.Finite(delta) then self:ScrollTo(self.offset-delta*3) end
+            queueScroll(delta,true)
         end)
         creating(); local slider=env.CreateFrame("Slider",nil,frame); creating()
         self.scrollbar=slider
@@ -1061,9 +1189,10 @@ function Dashboard.New(env, collector)
         init(slider,"SetThumbTexture","Interface\\Buttons\\WHITE8X8"); self.scrollThumb=init(slider,"GetThumbTexture")
         init(self.scrollThumb,"SetColorTexture",.45,.50,.58,1)
         init(slider,"SetScript","OnValueChanged",function(_,value) self:QueueScroll(value) end)
-        -- Reuse 12 row widgets regardless of record count; wheel + native drag.
-        for i=1,G.pageRows do
-            local w=env.CreateFrame("Button",nil,self.viewport)
+        -- The same rich row factory serves the genuine legacy path and bounded
+        -- recycled native pool. Child controls and handlers are shared verbatim.
+        local function makeRow(parent,i)
+            local w=env.CreateFrame("Button",nil,parent)
             w:SetSize(G.contentWidth,G.rowHeight); w:SetPoint("TOPLEFT",0,-(i-1)*G.rowHeight)
             w.bg=w:CreateTexture(nil,"BACKGROUND"); w.bg:SetAllPoints()
             w.bg:SetColorTexture(1,1,1,i%2==0 and 0.045 or 0.015)
@@ -1079,6 +1208,7 @@ function Dashboard.New(env, collector)
                     local b=env.CreateFrame("StatusBar",nil,cell); cell.bar=b
                     b:SetSize(barWidth,14); b:SetPoint("CENTER",0,0)
                     b:SetStatusBarTexture("Interface\\Buttons\\WHITE8X8"); b:SetMinMaxValues(0,1)
+                    if native then cell.nativeTexture=init(b,"GetStatusBarTexture") end
                     b.background=b:CreateTexture(nil,"BACKGROUND"); b.background:SetAllPoints()
                     b.background:SetColorTexture(.15,.15,.15,1); b:EnableMouse(false)
                     if col==I.Concentration then
@@ -1121,8 +1251,10 @@ function Dashboard.New(env, collector)
                     border:Hide(); cell.itemIcon:Hide(); quality:Hide(); cell.qualityIcon:Hide(); cell.qualityDigit:Hide()
                     cell.statBacking:Hide(); cell.statLetter:Hide(); badge:Hide()
                 end
-                cell:SetScript("OnEnter",function(widget)
+                local function enterCell(widget)
+                    if not nativeMember(w,w.nativeSlot and w.nativeSlot.generation) then return end
                     local origin=beginHover(widget,w)
+                    if native and not native.disabled then cell.nativeHover=origin end
                     if retainedTooltip(widget,origin) then return end
                     if not hoverReady(origin) then abortHover(widget,origin); return end
                     local r=origin.row; if not r then return end
@@ -1157,13 +1289,24 @@ function Dashboard.New(env, collector)
                         if built and type(fresh)=="table" then summary=fresh end
                     end
                     focusedTooltip(widget,summary,lines,role and gear.link,down,nil,origin)
+                end
+                cell:SetScript("OnEnter",enterCell)
+                if native then cell.nativeEnter=enterCell end
+                cell:SetScript("OnLeave",function()
+                    if native and not native.disabled then return nativeLeave(cell) end
+                    if w.nativeSlot and not nativeMember(w,w.nativeSlot.generation) then return end
+                    if native and not native.disabled and (not cell.nativeHover or not hoverCurrent(cell.nativeHover)) then return end
+                    if env.GameTooltip then env.GameTooltip:Hide() end
                 end)
-                cell:SetScript("OnLeave",function() if env.GameTooltip then env.GameTooltip:Hide() end end)
                 -- Propagate selection without intercepting tooltip hover.
                 cell:SetScript("OnMouseDown",function(_,mouse)
+                    local binding=w.nativeSlot and w.nativeSlot.generation
+                    if not nativeMember(w,binding) then return end
                     if not self:ActionsReady() then return end
+                    if not nativeMember(w,binding) then return end
                     local version=buildVersion
                     self.selected=w.row; self:Render()
+                    if not nativeMember(w,binding) then return end
                     if version~=buildVersion or not self:ActionsReady() then return end
                     if col==I.Profession and mouse=="LeftButton" and w.row then
                         if combat() then return end
@@ -1186,20 +1329,38 @@ function Dashboard.New(env, collector)
                 local b=env.CreateFrame("StatusBar",nil,w.cells[I.Knowledge])
                 b:SetStatusBarTexture("Interface\\Buttons\\WHITE8X8")
                 b:SetStatusBarColor(0.2,0.65,0.95); b:SetMinMaxValues(0,1); b:SetSize(widths[I.Knowledge]-6,14)
+                if native then b.nativeTexture=init(b,"GetStatusBarTexture") end
                 b.background=b:CreateTexture(nil,"BACKGROUND"); b.background:SetAllPoints(); b.background:SetColorTexture(0.15,0.15,0.15,1)
                 b.label=text(b,widths[I.Knowledge]-6); b.label:SetAllPoints(); b.label:SetJustifyH("CENTER")
                 b:EnableMouse(true)
-                b:SetScript("OnEnter",function(widget)
+                local function enterTree(widget)
+                    if not nativeMember(w,w.nativeSlot and w.nativeSlot.generation) then return end
                     local origin=beginHover(widget,w,b)
+                    if native and not native.disabled then b.nativeHover=origin end
                     if retainedTooltip(widget,origin) then return end
                     if not hoverReady(origin) then abortHover(widget,origin); return end
                     local tree=origin.tree
                     if tree then focusedTooltip(widget,tree.summaryTooltip,tree.tooltip,nil,nil,true,origin) end
+                end
+                b:SetScript("OnEnter",enterTree)
+                if native then b.nativeEnter=enterTree end
+                b:SetScript("OnLeave",function()
+                    if native and not native.disabled then return nativeLeave(b) end
+                    if w.nativeSlot and not nativeMember(w,w.nativeSlot.generation) then return end
+                    if native and not native.disabled and (not b.nativeHover or not hoverCurrent(b.nativeHover)) then return end
+                    if env.GameTooltip then env.GameTooltip:Hide() end
                 end)
-                b:SetScript("OnLeave",function() if env.GameTooltip then env.GameTooltip:Hide() end end)
                 w.bars[n]=b
             end
-            self.widgets[i]=w
+            return w
+        end
+        for i=1,native and 16 or G.pageRows do
+            local w=makeRow(native and native.canvas or self.viewport,i)
+            if native then
+                local slot={widget=w,index=i,generation=0,used=0}
+                w.nativeSlot=slot; native.pool[i]=slot
+                init(w,"Hide")
+            else self.widgets[i]=w end
         end
         self.empty=text(self.viewport,G.contentWidth-8); self.empty:SetPoint("TOPLEFT",4,-4)
         self.empty:SetText("No snapshot. Log into each alt and open its own supported Midnight profession; /ca scan to refresh. No snapshot does not mean no profession.")
@@ -1228,11 +1389,1095 @@ function Dashboard.New(env, collector)
         self.confirmPanel:Hide(); frame:Hide()
         return true
     end
+    -- Native movement consumes only detached prepared rows. Full source audits
+    -- remain on direct reconciliation, publication and the due timer.
+    local function flatOptions(options)
+        local ok,result=pcall(function()
+        if type(options)~="table" or getmetatable(options) then return end
+        local out,n={},0
+        for k,v in next,options do
+            n=n+1
+            if n>16 or (type(k)~="string" and type(k)~="number") or (type(k)=="number" and not C.Finite(k)) or
+                (type(v)~="string" and type(v)~="number" and type(v)~="boolean") or
+                (type(v)=="number" and not C.Finite(v)) then return end
+            out[k]=v
+        end
+        return out
+        end)
+        return ok and result or nil
+    end
+    local function flatEqual(options,values)
+        local ok,result=pcall(function()
+        if type(options)~="table" or getmetatable(options) then return false end
+        local count=0
+        for k,v in next,options do
+            count=count+1
+            if count>16 or values[k]~=v then return false end
+        end
+        for k,v in next,values do if rawget(options,k)~=v then return false end end
+        return true
+        end)
+        return ok and result
+    end
+    local function nativeOwner()
+        local o={native=native,version=buildVersion,render=renderVersion,rows=self.rows,completed=self.completed,
+            context=self.completed and self.completed.context,db=collector.db,fresh=collector.fresh,
+            serial=collector.serial,revision=collector.revision,storeRevision=S.Revision(collector.db),
+            options=self.options,frame=self.frame,roster=self.widgets,retained=self.retained,
+            publishing=self.publishing,job=self.buildJob,pool=native.pool,canvas=native.canvas,viewport=self.viewport,
+            movement=native.movement,rosterGeneration=native.rosterGeneration,hover=hoverVersion}
+        o.values=flatOptions(o.options)
+        if native.disabled then o.retiring=true end
+        return o
+    end
+    local function sameNativeSource(a,b)
+        return a and b and a.native==b.native and a.version==b.version and a.render==b.render and
+            a.rows==b.rows and a.completed==b.completed and a.context==b.context and a.db==b.db and
+            a.fresh==b.fresh and a.serial==b.serial and a.revision==b.revision and a.storeRevision==b.storeRevision and
+            a.options==b.options and ((a.values and b.values and flatEqual(a.values,b.values)) or
+                (a.values==nil and b.values==nil)) and
+            a.frame==b.frame and a.retained==b.retained and a.publishing==b.publishing and a.job==b.job and
+            a.viewport==b.viewport and a.pool==b.pool and a.canvas==b.canvas
+    end
+    local function nativeOwned(o)
+        return o and native==o.native and (not native.disabled or o.retiring) and buildVersion==o.version and renderVersion==o.render and
+            self.rows==o.rows and self.completed==o.completed and self.frame==o.frame and self.widgets==o.roster and
+            collector.db==o.db and collector.fresh==o.fresh and collector.serial==o.serial and collector.revision==o.revision and
+            self.options==o.options and (not o.values or flatEqual(self.options,o.values)) and self.retained==o.retained and
+            self.publishing==o.publishing and self.buildJob==o.job and native.pool==o.pool and native.canvas==o.canvas and
+            self.viewport==o.viewport and native.movement==o.movement and native.rosterGeneration==o.rosterGeneration and
+            (o.ignoreHover or hoverVersion==o.hover) and
+            (o.retiring or self.viewport==native.viewport) and
+            (not o.operation or native.operation==o.operation and nativeBusy==o.operation)
+    end
+    local function nativeScope(o)
+        return o and native==o.native and not native.disabled and buildVersion==o.version and renderVersion==o.render and
+            self.rows==o.rows and self.completed==o.completed and self.frame==o.frame and self.widgets==o.roster and
+            native.pool==o.pool and native.canvas==o.canvas and native.movement==o.movement and
+            native.rosterGeneration==o.rosterGeneration and hoverVersion==o.hover
+    end
+    local function nativeGuard(o)
+        if o and o.scrollPermit then
+            -- Passive ready movement is certified at entry and publication, not
+            -- around each font/colour write. This permit belongs to ONE captured
+            -- operation; it is never inherited by a new owner or full paint.
+            assert(o.scrollPermit==o.operation and native==o.native and not native.disabled and
+                native.operation==o.operation and nativeBusy==o.operation and
+                buildVersion==o.version and renderVersion==o.render and collector.db==o.db and
+                self.frame==o.frame and self.rows==o.rows and self.completed==o.completed and
+                self.widgets==o.roster and self.buildJob==o.job and self.retained==o.retained and
+                self.publishing==o.publishing and native.movement==o.movement and
+                native.rosterGeneration==o.rosterGeneration and hoverVersion==o.hover,
+                "Retired ready movement")
+            return
+        end
+        assert(nativeOwned(o),"Retired native owner")
+        if o.retiring and not S.IsHandle(o.db) then assert(S.Check(o.db)==o.db,"Rejected legacy migration source")
+        elseif not o.retained and o.completed then assert(matches(o.context),"Changed native context")
+        else assert(validSource(o.db),"Rejected native source") end
+        assert(nativeOwned(o),"Retired native validation")
+        assert(S.Revision(o.db)==o.storeRevision,"Changed native revision")
+        assert(nativeOwned(o),"Retired native revision")
+    end
+    local apiFailure={}
+    local function capability(ok) if not ok then error(apiFailure,0) end end
+    local function nativeEqual(o,value,expected,numeric)
+        nativeGuard(o)
+        local ok,equal=pcall(function() return (not numeric or C.Finite(value)) and value==expected end)
+        nativeGuard(o)
+        capability(ok and equal)
+    end
+    local nativeGroups={SetValue="value",SetSize="size",SetWidth="size",SetHeight="size"}
+    local function nativeCall(o,w,method,...)
+        nativeGuard(o)
+        if o.paintSlot then
+            assert(o.paintSlot.widget.row==o.paintRow and o.paintSlot.generation==o.paintGeneration,"Changed native binding")
+        end
+        if w==o.native.viewport and o.native.methods[method] then
+            capability(w[method]==o.native.methods[method])
+        end
+        local fn=w[method]
+        capability(type(fn)=="function")
+        local group=setterGroups[method] or nativeGroups[method]
+        local entry=group and o.paintDisplay and setting(method,fn,...)
+        local values=o.paintDisplay and o.paintDisplay[w]
+        if entry and o.reuseDisplay and values and sameSetting(values[group],entry) then return end
+        local previous=o.native.boundary
+        o.native.boundary=o
+        local hover=hoverVersion
+        local ok,result=pcall(fn,w,...)
+        if o.native.boundary==o then o.native.boundary=previous end
+        if w==env.GameTooltip and method=="Hide" and not nativeOwned(o) then
+            local newer=o.native.hover
+            if newer and newer.invocation>hover and hoverCurrent(newer) and
+                type(newer.widget.nativeEnter)=="function" then
+                -- An older native Hide may resume AFTER a newer tooltip was
+                -- published. Replay only that exact still-current owned hover
+                -- through its existing fully guarded handler, never old content.
+                pcall(newer.widget.nativeEnter,newer.widget)
+            end
+        end
+        nativeGuard(o)
+        if o.paintSlot then
+            assert(o.paintSlot.widget.row==o.paintRow and o.paintSlot.generation==o.paintGeneration,"Changed native binding")
+        end
+        capability(ok)
+        if o.native.fault then error(apiFailure,0) end
+        if group and o.paintDisplay then
+            if not values then values={}; o.paintDisplay[w]=values end
+            values[group]=(result==nil or result==true) and entry or nil
+        end
+        return result
+    end
+    nativeLeave=function(widget)
+        local h=widget.nativeHover
+        if not h or not hoverCurrent(h) then return end
+        local o=nativeOwner()
+        if env.GameTooltip then pcall(nativeCall,o,env.GameTooltip,"Hide") end
+    end
+    nativeFallback=function(o,reason,preparing)
+        if not preparationCurrent(preparing) then return false end
+        if not nativeOwned(o) then return false end
+        local n=o.native
+        if n.migrating then return false end
+        local lifecycleOwner=preparing or {version=buildVersion,render=renderVersion,hover=hoverVersion,scroll=scrollRequest}
+        -- Capability retirement is not physical migration. Publish only private
+        -- pending state before the FIRST callback, so a newer view cannot enter
+        -- legacy-ready interaction while its rows still belong to the canvas.
+        n.pendingMigration=true; n.physicalDirty=true
+        n.capabilityRetired=reason==nil; n.declineReason=reason
+        n.disabled=true; o.retiring=true
+        n.request=nil; n.expected=nil; n.fault=nil
+        continuity=nil; lastPaint=nil; readyScroll=nil; setterLedger=nil
+        o.paintSlot=nil; o.paintDisplay=nil; o.reuseDisplay=nil
+        local operation={}; n.operation=operation; nativeBusy=operation; o.operation=operation
+        n.migrating=operation
+        local returned,result=pcall(function()
+        local ok=pcall(function()
+            nativeGuard(o)
+            local blocked=combat(); nativeGuard(o); capability(not blocked)
+            nativeCall(o,n.canvas,"Hide")
+            nativeCall(o,n.viewport,"Hide")
+            nativeGuard(o)
+            local viewport=n.fallbackViewport or env.CreateFrame("Frame",nil,self.frame)
+            nativeGuard(o)
+            n.fallbackViewport=viewport
+            nativeCall(o,viewport,"SetSize",G.contentWidth,math.min(12,math.max(1,#(o.rows or {})))*28)
+            nativeCall(o,viewport,"SetPoint","TOPLEFT",G.margin,-G.viewportTop)
+            nativeCall(o,viewport,"EnableMouseWheel",true)
+            nativeCall(o,viewport,"SetScript","OnMouseWheel",function(_,delta)
+                queueScroll(delta,true)
+            end)
+            local roster={}
+            for i,slot in ipairs(n.pool) do
+                nativeCall(o,slot.widget,"Hide")
+                if i<=12 then
+                    nativeCall(o,slot.widget,"SetParent",viewport)
+                    capability(nativeCall(o,slot.widget,"GetParent")==viewport)
+                    nativeCall(o,slot.widget,"ClearAllPoints")
+                    nativeCall(o,slot.widget,"SetPoint","TOPLEFT",0,-(i-1)*28)
+                    roster[i]=slot.widget
+                end
+            end
+            nativeCall(o,self.scrollbar,"ClearAllPoints")
+            nativeCall(o,self.scrollbar,"SetPoint","TOPLEFT",viewport,"TOPRIGHT",4,0)
+            nativeCall(o,self.empty,"SetParent",viewport)
+            nativeCall(o,viewport,"Show")
+            capability(nativeCall(o,viewport,"GetParent")==self.frame)
+            capability(nativeCall(o,viewport,"IsShown")==true)
+            nativeGuard(o)
+            self.viewport=viewport; self.widgets=roster; n.unsafe=nil
+            for i,slot in ipairs(n.pool) do slot.legacy=i<=12 end
+        end)
+        writeEpoch=writeEpoch+1
+        if n.operation~=operation then return false end
+        if not ok then
+            -- Keep the original pool AND roster until containment finishes. A
+            -- failed ancestor Hide must not prevent independent safe attempts on
+            -- the other ancestors or partially reparented physical rows.
+            local function current()
+                return n.operation==operation and nativeBusy==operation and nativeOwned(o) and preparationCurrent(preparing)
+            end
+            local function effect(widget,method,...)
+                if not current() then return end
+                pcall(nativeCall,o,widget,method,...)
+                -- nativeCall validates the exact owner/root before AND after
+                -- even a throwing effect. Never continue over a newer owner.
+                return current()
+            end
+            local function hidden(widget)
+                local seen={}
+                for depth=1,8 do
+                    if not current() or seen[widget] then return false end
+                    seen[widget]=true
+                    local success,shown=pcall(nativeCall,o,widget,"IsShown")
+                    if not current() or not success or type(shown)~="boolean" then return false end
+                    if not shown then return true end
+                    local success,parent=pcall(nativeCall,o,widget,"GetParent")
+                    if not current() or not success or parent==nil then return false end
+                    widget=parent
+                end
+                return false
+            end
+            if current() then
+                n.unsafe=true; n.containing=operation
+                effect(n.canvas,"Hide")
+                effect(n.viewport,"Hide")
+                if n.fallbackViewport then effect(n.fallbackViewport,"Hide") end
+                for _,slot in ipairs(n.pool) do
+                    if not current() then break end
+                    local w=slot.widget
+                    effect(w,"Hide")
+                    effect(w.cells[I.Name].currentDot,"SetShown",false)
+                    effect(w.cells[I.Concentration].estimate,"SetShown",false)
+                    local label=slot.row and slot.row.cells[I.Concentration]
+                    label=type(label)=="string" and label:gsub("|cffffbb00!|r","|cff999999!|r") or "?"
+                    effect(w.cells[I.Concentration].label,"SetText",label)
+                end
+                local contained=true
+                for _,slot in ipairs(n.pool) do
+                    if not current() then contained=false; break end
+                    if not hidden(slot.widget) then contained=false end
+                end
+                if not contained and current() then effect(self.frame,"Hide") end
+            end
+            local retained=current()
+            if n.containing==operation then n.containing=nil end
+            if n.operation==operation then n.operation=nil; o.operation=nil end
+            if nativeBusy==operation then nativeBusy=false end
+            if retained and nativeOwned(o) then
+                local cleanupOwner=preparing or {version=buildVersion,render=renderVersion,hover=hoverVersion,scroll=scrollRequest}
+                ownedCall("Retain",cleanupOwner,nil,"viewport unavailable; leave combat and Refresh to retry")
+            end
+            -- Never discard ownership just because containment APIs failed. The
+            -- unsafe flag disables actions/painting and permits an explicit retry.
+            return false
+        end
+        n.operation=nil; o.operation=nil
+        if nativeBusy==operation then nativeBusy=false end
+        n.migrated=true; n.pendingMigration=false; n.physicalDirty=false
+        if n.migrating==operation then n.migrating=nil end
+        if not preparationCurrent(lifecycleOwner) then return false end
+        ownedCall("Retain",lifecycleOwner,nil,reason or "native viewport unavailable; showing last observed values")
+        if not preparationCurrent(lifecycleOwner) then return false end
+        return ownedCall("Render",lifecycleOwner)
+        end)
+        writeEpoch=writeEpoch+1
+        -- An old continuation may resume native effects after a newer source
+        -- publication. Invalidate PHYSICAL reuse only; never retire that view or
+        -- erase its selection, status, context or newly qualified input.
+        if not returned or result~=true or not preparationCurrent(lifecycleOwner) or self.rows~=o.rows or self.completed~=o.completed or
+            collector.db~=o.db or collector.fresh~=o.fresh or collector.serial~=o.serial or collector.revision~=o.revision or
+            self.options~=o.options or (o.values and not flatEqual(self.options,o.values)) then
+            n.pendingMigration=true; n.physicalDirty=true
+        end
+        if n.migrating==operation then n.migrating=nil end
+        if n.operation==operation then n.operation=nil; o.operation=nil end
+        if n.containing==operation then n.containing=nil end
+        if nativeBusy==operation then nativeBusy=false end
+        if not returned then error(result,0) end
+        return result
+    end
+    local function nativeEvidence(o,r,full)
+        nativeGuard(o)
+        local token=S.Token(o.db,r.guid,r.id)
+        nativeGuard(o)
+        local e=readyScroll and readyScroll.evidence[r]
+        if full then
+            local g,why=S.Active(o.db,r.guid,r.id)
+            nativeGuard(o)
+            assert(not (type(why)=="string" and why:find("Storage rejected:",1,true)),"Invalid native active row")
+            local cap=activeIdentity(g,r)
+            local p=g and provenance(g)
+            e={guid=r.guid,id=r.id,generation=r.generation,family=r.professionFamily,token=token,
+                eligible=cap and true or false,concentration=cap and cap.concentration,
+                provenance=cap and p and rowProvenance(r,p) and p or nil}
+        end
+        assert(e and e.guid==r.guid and e.id==r.id and e.generation==r.generation and
+            e.family==r.professionFamily and e.token==token and token,"Changed native row evidence")
+        return e
+    end
+    local function nativeConcentration(r,now,retained,kept)
+        local replacement=kept and kept.cell
+        local value=replacement and replacement.value or r.concentrationValue
+        local ratio,red,green,blue=Dashboard.ConcentrationProgress(value)
+        local label=type(value)=="table" and C.Integer(value.quantity,0) and
+            (tostring(value.quantity).."/"..(C.Integer(value.maxQuantity,1) and tostring(value.maxQuantity) or "?")) or "?"
+        if r.notApplicableColumns[I.Concentration] then label="—" end
+        local gain
+        if replacement and replacement.ready then
+            ratio,red,green,blue=replacement.ratio,replacement.red,replacement.green,replacement.blue
+            label=replacement.label; gain=kept.estimate and replacement.gain or nil
+        elseif replacement or not retained and not r.archived and not r.notApplicableColumns[I.Concentration] then
+            local at=replacement and replacement.provenance.observedAt or r.concentrationState.observedAt
+            local estimate=V.ConcentrationEstimate(value,at,now)
+            if estimate and estimate.quantity>value.quantity and ratio then
+                gain=math.min(1-ratio,(estimate.quantity-value.quantity)/value.maxQuantity)
+                if gain>0 then label="~"..estimate.quantity.."/"..estimate.maxQuantity else gain=nil end
+            end
+        end
+        if kept and kept.estimate then
+            local at=replacement and replacement.provenance.observedAt or kept.paint.provenance and kept.paint.provenance.observedAt
+            if not C.Integer(now,0) or not C.Integer(at,0) or now<at then
+                kept.estimate=false; kept.paint.estimate=false; gain=nil
+                label=tostring(value.quantity).."/"..tostring(value.maxQuantity)
+                if replacement then replacement.painted=nil end
+            end
+        end
+        if replacement then
+            replacement.ratio,replacement.red,replacement.green,replacement.blue=ratio,red,green,blue
+            replacement.label=label; replacement.gain=gain; replacement.ready=true; kept.estimate=gain~=nil
+        end
+        return {ratio=ratio,red=red,green=green,blue=blue,label=label,gain=gain}
+    end
+    local function nativeCell(o,slot,cell)
+        local previous=slot.cell
+        if o.reuseDisplay and previous and previous.ratio==cell.ratio and previous.red==cell.red and
+            previous.green==cell.green and previous.blue==cell.blue and previous.label==cell.label and previous.gain==cell.gain then return end
+        local w=slot.widget.cells[I.Concentration]
+        nativeCall(o,w.label,"SetText",cell.label)
+        nativeCall(o,w.label,"SetShown",true)
+        nativeCall(o,w.bar,"SetStatusBarColor",cell.red,cell.green,cell.blue)
+        nativeCall(o,w.bar,"SetValue",cell.ratio or 0)
+        nativeCall(o,w.nativeTexture,"SetShown",cell.ratio~=nil)
+        if cell.gain then
+            nativeCall(o,w.estimate,"ClearAllPoints")
+            nativeCall(o,w.estimate,"SetPoint","LEFT",w.bar,"LEFT",cell.ratio*92,0)
+            nativeCall(o,w.estimate,"SetSize",cell.gain*92,14)
+            nativeCall(o,w.estimate,"SetColorTexture",.10,.90,1,1)
+        else
+            nativeCall(o,w.estimate,"ClearAllPoints")
+        end
+        nativeCall(o,w.estimate,"SetShown",cell.gain~=nil)
+    end
+    local function nativePaint(o,slot,r,e,now,kept,cellOnly)
+        local w=slot.widget
+        local cellState=nativeConcentration(r,now,o.retained or o.job~=nil,kept)
+        nativeGuard(o)
+        local painted={widget=w,row=r,guid=r.guid,id=r.id,generation=r.generation,family=r.professionFamily,
+            provenance=e.provenance}
+        if cellOnly then
+            nativeCell(o,slot,cellState)
+            painted.dot=slot.paint and slot.paint.dot
+            painted.dotLeft=slot.paint and slot.paint.dotLeft
+            painted.nameWidth=slot.paint and slot.paint.nameWidth
+            painted.dotWidth=8; painted.dotHeight=14
+        else
+            for col,cell in ipairs(w.cells) do
+                local value=r.cells[col] or ""
+                if col==I.Skill then
+                    local ratio,red,green,blue=Dashboard.SkillProgress(r.skill)
+                    if ratio==nil then value=(value:match("^(|c%x+!|r%s*)") or "").."?" end
+                    nativeCall(o,cell.bar,"SetStatusBarColor",red,green,blue)
+                    nativeCall(o,cell.bar,"SetValue",ratio or 0)
+                    nativeCall(o,cell.nativeTexture,"SetShown",ratio~=nil)
+                end
+                if col==I.Name then value=clean(value) end
+                if o.retained then value=value:gsub("|cffffbb00!|r","|cff999999!|r") end
+                if col~=I.Concentration then nativeCall(o,cell.label,"SetText",value) end
+                nativeCall(o,cell.label,"SetShown",not cell.hiddenColumn)
+                if col==I.Moxie then nativeCall(o,cell.label,"SetTextColor",moxieRGB(r,o.retained))
+                elseif col==I.Name then nativeCall(o,cell.label,"SetTextColor",classRGB(env,r.classToken,function() nativeGuard(o) end))
+                else nativeCall(o,cell.label,"SetTextColor",1,1,1) end
+                nativeCall(o,cell.fill,"SetColorTexture",0,0,0,0)
+                if col==I.Name then
+                    if kept and kept.dot then
+                        for _,key in ipairs({"dot","dotLeft","nameWidth","dotWidth","dotHeight"}) do painted[key]=kept.paint[key] end
+                    else
+                    -- Ready-view identity matches the legacy renderer, including
+                    -- archived rows belonging to the current GUID. This is NOT
+                    -- freshness: only eligible active generations may LEND it.
+                    local marked=not o.retained and not o.job and r.isCurrentCharacter==true and
+                        r.guid==o.values.currentPlayerGUID
+                    local width=96
+                    nativeCall(o,cell.label,"SetWidth",marked and 96 or 106)
+                    if marked then
+                        nativeGuard(o)
+                        local ok,result=pcall(cell.label.GetStringWidth,cell.label)
+                        nativeGuard(o)
+                        if ok and C.Finite(result) then width=math.max(0,math.min(96,result)) end
+                    end
+                    nativeCall(o,cell.currentDot,"SetText",marked and "•" or "")
+                    nativeCall(o,cell.currentDot,"ClearAllPoints")
+                    nativeCall(o,cell.currentDot,"SetPoint","LEFT",cell.label,"LEFT",marked and width+2 or 2,0)
+                    nativeCall(o,cell.currentDot,"SetShown",marked)
+                    painted.dot=marked and e.eligible or false; painted.dotLeft=marked and width+2 or 2
+                    painted.nameWidth=marked and 96 or 106; painted.dotWidth=8; painted.dotHeight=14
+                    end
+                end
+                local role=roleColumns[col]; local gear=role and r.gear[role]
+                if gear then
+                    local exists=gear.exists==true
+                    local icon=exists and C.Integer(gear.icon,1)
+                    nativeCall(o,cell.label,"SetText",gear.notApplicable and "—" or gear.empty and "" or icon and "" or "?")
+                    nativeCall(o,cell.itemBorder,"SetShown",exists)
+                    local color=gear.borderColor or gear.rarityColor or {.45,.50,.58}
+                    nativeCall(o,cell.itemBorder,"SetBackdropBorderColor",color[1],color[2],color[3],1)
+                    nativeCall(o,cell.itemIcon,"SetTexture",icon and gear.icon or "")
+                    nativeCall(o,cell.itemIcon,"SetShown",icon==true)
+                    local atlas=exists and gear.qualityAtlas
+                    if atlas then nativeCall(o,cell.qualityIcon,"SetAtlas",atlas)
+                    else nativeCall(o,cell.qualityIcon,"SetTexture","") end
+                    nativeCall(o,cell.qualityIcon,"SetShown",atlas~=nil and atlas~=false)
+                    local rank=exists and C.Integer(gear.rank,1) and gear.rank<=5
+                    nativeCall(o,cell.qualityDigit,"SetText",rank and tostring(gear.rank) or "")
+                    nativeCall(o,cell.qualityDigit,"SetShown",rank==true and not atlas)
+                    nativeCall(o,cell.qualityFrame,"SetShown",exists and (rank==true or (atlas~=nil and atlas~=false)))
+                    local letter=role=="tool" and exists and gear.toolLetter or nil
+                    nativeCall(o,cell.statLetter,"SetFont",env.STANDARD_TEXT_FONT or "Fonts\\FRIZQT__.TTF",14,"OUTLINE")
+                    nativeCall(o,cell.statLetter,"SetText",letter or "")
+                    nativeCall(o,cell.statLetter,"SetTextColor",1,1,1)
+                    nativeCall(o,cell.statLetter,"SetShown",letter~=nil)
+                    nativeCall(o,cell.statBacking,"SetShown",letter~=nil)
+                    nativeCall(o,cell.enchantBadge,"SetShown",exists and gear.enchanted==true)
+                end
+            end
+            for n,b in ipairs(w.bars) do
+                local t=r.trees[n]; b.tree=t
+                if t then
+                    nativeCall(o,b,"SetStatusBarColor",D.TreeRGB(r.id,t.id))
+                    local width=(widths[I.Knowledge]-4)/math.max(1,#r.trees)-2
+                    if not o.reuseDisplay or slot.treeCount~=#r.trees then
+                        nativeCall(o,b,"ClearAllPoints"); nativeCall(o,b,"SetPoint","LEFT",(n-1)*(width+2),0)
+                        nativeCall(o,b,"SetWidth",width); nativeCall(o,b.label,"SetWidth",width)
+                    end
+                    nativeCall(o,b,"SetValue",t.ratio or 0)
+                    nativeCall(o,b.nativeTexture,"SetShown",t.ratio~=nil)
+                    nativeCall(o,b.label,"SetText",t.purchased and (t.purchased.."/"..t.capacity) or "?")
+                    nativeCall(o,b,"Show")
+                else nativeCall(o,b,"Hide") end
+            end
+            if kept and kept.estimate and not kept.cell then
+                -- The accepted retained paint owns these physical decorations.
+                cellState=slot.cell
+            elseif not (kept and kept.cell and kept.cell.painted) then nativeCell(o,slot,cellState) end
+            if kept and kept.cell then kept.cell.painted=true end
+        end
+        if cellState and cellState.gain then
+            painted.estimate=true; painted.label=cellState.label
+            painted.estimateLeft=cellState.ratio*92; painted.estimateWidth=cellState.gain*92; painted.estimateHeight=14
+        end
+        return painted,cellState
+    end
+    nativeRepair=function(target,owner)
+        local n=native
+        if not n or not n.disabled or n.migrating or nativeBusy or not preparationCurrent(owner) then return false end
+        local o=nativeOwner()
+        -- Recovery is not publication or lifecycle retirement. A current complete
+        -- source must pass the same full audits; pending/hidden views stay gated.
+        if not o.completed or o.retained or o.job then return false end
+        local operation={}; n.migrating=operation; n.operation=operation; nativeBusy=operation; o.operation=operation
+        n.pendingMigration=true; n.physicalDirty=true
+        local ok=pcall(function()
+            nativeGuard(o)
+            local shown=nativeCall(o,self.frame,"IsShown")
+            local blocked=combat(); nativeGuard(o)
+            assert(shown and not blocked,"Physical reconciliation deferred")
+            local clockOK,clock=pcall(collector.Now,collector); nativeGuard(o)
+            local numeric,valid=pcall(C.Integer,clock,0); nativeGuard(o)
+            assert(clockOK and numeric and valid,"Invalid recovery clock")
+            hoverVersion=hoverVersion+1; o.hover=hoverVersion
+            if owner then owner.hover=hoverVersion end
+            if env.GameTooltip then nativeCall(o,env.GameTooltip,"Hide") end
+            local function optionalHide(w)
+                pcall(nativeCall,o,w,"Hide")
+                nativeGuard(o) -- a broken retired ancestor is not a data certificate
+            end
+            optionalHide(n.canvas); optionalHide(n.viewport)
+            local viewport=n.fallbackViewport
+            if not viewport then
+                viewport=env.CreateFrame("Frame",nil,self.frame); nativeGuard(o)
+                n.fallbackViewport=viewport
+            end
+            nativeCall(o,viewport,"SetParent",self.frame)
+            capability(nativeCall(o,viewport,"GetParent")==self.frame)
+            nativeCall(o,viewport,"ClearAllPoints")
+            nativeCall(o,viewport,"SetPoint","TOPLEFT",G.margin,-G.viewportTop)
+            local function guard() nativeGuard(o); assert(preparationCurrent(owner),"Retired recovery layout") end
+            local function draw(w,method,...)
+                if w==o.viewport then w=viewport end
+                return nativeCall(o,w,method,...)
+            end
+            local previous=dispatch.Layout
+            local layoutOwner={version=buildVersion,render=renderVersion,hover=hoverVersion,scroll=scrollRequest,queueIndependent=true}
+            local ticket={owner=layoutOwner,permit={draw=draw,guard=guard}}
+            dispatch.Layout=ticket
+            local laidOut,result=pcall(self.Layout,self,draw,guard)
+            writeEpoch=writeEpoch+1 -- An opaque wrapper may have resumed physical writes.
+            if dispatch.Layout==ticket or dispatch.Layout==nil then
+                dispatch.Layout=previous and not previous.consumed and previous or nil
+            end
+            guard(); assert(laidOut and ticket.consumed and result~=false,"Incomplete recovery layout")
+            for column,header in ipairs(self.headers) do
+                nativeCall(o,header.direction,"SetText",self.options.sortColumn==column and
+                    (self.options.sortDescending and "v" or "^") or "")
+            end
+            nativeCall(o,viewport,"EnableMouseWheel",true)
+            nativeCall(o,viewport,"SetScript","OnMouseWheel",function(_,delta)
+                queueScroll(delta,true)
+            end)
+            local roster={}
+            local targetOffset=boundedOffset(o.rows,target or self.offset)
+            local binding={}
+            assert(o.values,"Unsupported recovery options")
+            local candidate={db=o.db,completed=o.completed,rows=o.rows,options=o.values,entries={}}
+            for i,slot in ipairs(n.pool) do
+                local w=slot.widget
+                nativeCall(o,w,"Hide")
+                if i<=12 then
+                    nativeCall(o,w,"SetParent",viewport)
+                    capability(nativeCall(o,w,"GetParent")==viewport)
+                    nativeCall(o,w,"ClearAllPoints")
+                    nativeCall(o,w,"SetPoint","TOPLEFT",0,-(i-1)*28)
+                    roster[i]=w
+                    local r=o.rows[targetOffset+i]
+                    slot.generation=slot.generation+1; slot.row=r; w.row=r
+                    slot.display=nil; slot.epoch=nil; slot.paint=nil; slot.cell=nil
+                    if r then
+                        o.paintSlot=slot; o.paintRow=r; o.paintGeneration=slot.generation
+                        local e=nativeEvidence(o,r,true)
+                        local paint,cell=nativePaint(o,slot,r,e,clock)
+                        o.paintSlot=nil
+                        binding[i]={slot=slot,row=r,generation=slot.generation,paint=paint,cell=cell}
+                        nativeCall(o,w.bg,"SetColorTexture",1,1,1,
+                            self.selected and self.selected.key==r.key and .16 or i%2==0 and .045 or .015)
+                        nativeCall(o,w,"Show")
+                        capability(nativeCall(o,w,"IsShown")==true)
+                    end
+                else
+                    capability(nativeCall(o,w,"IsShown")==false)
+                end
+            end
+            nativeCall(o,self.scrollbar,"ClearAllPoints")
+            nativeCall(o,self.scrollbar,"SetPoint","TOPLEFT",viewport,"TOPRIGHT",4,0)
+            nativeCall(o,self.empty,"SetParent",viewport)
+            nativeCall(o,self.empty,"SetShown",#o.rows==0)
+            scrollFeedback=operation
+            nativeCall(o,self.scrollbar,"SetMinMaxValues",0,math.max(0,#o.rows-12))
+            nativeCall(o,self.scrollbar,"SetValueStep",1)
+            nativeCall(o,self.scrollbar,"SetObeyStepOnDrag",true)
+            nativeCall(o,self.scrollbar,"SetValue",targetOffset)
+            local viewportHeight=G.rowHeight*self.visibleRows
+            nativeCall(o,self.scrollThumb,"SetSize",12,math.max(18,math.min(viewportHeight,
+                viewportHeight*G.pageRows/math.max(G.pageRows,#o.rows))))
+            nativeCall(o,self.scrollbar,"SetEnabled",#o.rows>12)
+            nativeCall(o,self.scrollbar,"SetShown",#o.rows>12)
+            if scrollFeedback==operation then scrollFeedback=nil end
+            nativeCall(o,self.rowRange,"SetText",#o.rows==0 and "No matching rows" or
+                ("Rows "..(targetOffset+1).."–"..math.min(#o.rows,targetOffset+G.pageRows).." of "..#o.rows))
+            local selectionFull=self.selected and ("Selected: "..self.selected.name.." / "..self.selected.profession..
+                " / generation "..self.selected.generation) or "Click a row to select a lifecycle scope; all actions require confirmation."
+            nativeCall(o,self.selection,"SetText",clean(selectionFull))
+            for i=1,3 do
+                local b=self.footer[i]
+                if type(b.SetEnabled)=="function" then nativeCall(o,b,"SetEnabled",not o.retained and not o.publishing) end
+            end
+            nativeCall(o,viewport,"Show")
+            capability(nativeCall(o,viewport,"IsShown")==true)
+            capability(nativeCall(o,viewport,"GetParent")==self.frame)
+            -- Recheck all physical parents after every callback-capable paint.
+            for i,w in ipairs(roster) do
+                capability(nativeCall(o,w,"GetParent")==viewport)
+                capability(nativeCall(o,w,"IsShown")== (o.rows[targetOffset+i]~=nil))
+                local b=binding[i]
+                if b then
+                    local e=nativeEvidence(o,b.row,true)
+                    local token=S.Token(o.db,b.row.guid,b.row.id); nativeGuard(o)
+                    assert(token and token==e.token,"Changed recovery paint token")
+                    assert(b.slot.generation==b.generation and b.slot.row==b.row and w.row==b.row and
+                        o.rows[targetOffset+i]==b.row,"Changed physical recovery binding")
+                    local paint=b.paint
+                    if not e.eligible then paint.dot=false; paint.estimate=false end
+                    if e.eligible and e.concentration and e.provenance and rowProvenance(b.row,e.provenance) and
+                        not b.row.notApplicableColumns[I.Concentration] and C.Integer(e.provenance.observedAt,0) and
+                        clock>=e.provenance.observedAt then
+                        paint.provenance=e.provenance
+                    else paint.provenance=nil; paint.estimate=false end
+                    candidate.entries[#candidate.entries+1]=paint
+                end
+            end
+            shown=nativeCall(o,self.frame,"IsShown")
+            blocked=combat(); nativeGuard(o)
+            assert(shown and not blocked and preparationCurrent(owner),"Retired physical reconciliation")
+            nativeGuard(o) -- LASTcallback before request adoption and publication
+            local queued=n.request
+            local q=queued and queued.owner
+            local adopt=queued and queued.input==n.input and sameNativeSource(q,o) and
+                q.roster==o.roster and q.movement==o.movement and q.rosterGeneration==o.rosterGeneration
+            self.viewport=viewport; self.widgets=roster; self.offset=targetOffset
+            self.selectionFull=selectionFull
+            n.movement=n.movement+1; n.rosterGeneration=n.rosterGeneration+1
+            for i,slot in ipairs(n.pool) do
+                slot.legacy=i<=12
+                local b=binding[i]
+                if b then slot.paint=b.paint; slot.cell=b.cell end
+            end
+            lastPaint=candidate
+            n.now=clock; n.migrated=true; n.unsafe=nil; n.pendingMigration=false; n.physicalDirty=false
+            if adopt then
+                q.viewport=viewport; q.roster=roster; q.movement=n.movement; q.rosterGeneration=n.rosterGeneration
+                q.operation=nil; queued.parent=nil
+            end
+        end)
+        writeEpoch=writeEpoch+1
+        if scrollFeedback==operation then scrollFeedback=nil end
+        if not ok then
+            n.pendingMigration=true; n.physicalDirty=true
+            o.paintSlot=nil; o.paintDisplay=nil; o.reuseDisplay=nil
+            -- No lifecycle Retain belongs to recovery of a newer publication.
+            -- Independently contain each existing physical ancestor/row while
+            -- still owned. A throwing Hide cannot skip the remaining attempts,
+            -- and a newer owner ends cleanup before its next effect.
+            local function hide(w)
+                if not nativeOwned(o) or not preparationCurrent(owner) then return end
+                pcall(nativeCall,o,w,"Hide")
+            end
+            hide(n.canvas); hide(n.viewport)
+            if n.fallbackViewport then hide(n.fallbackViewport) end
+            for _,slot in ipairs(n.pool) do hide(slot.widget) end
+            -- Keep Dashboard visibility/source/status/selection untouched. The
+            -- persistent pending state explicitly disables all interactions and
+            -- retries under the current owner on the next actual callback.
+        end
+        if n.migrating==operation then n.migrating=nil end
+        if n.operation==operation then n.operation=nil end
+        if nativeBusy==operation then nativeBusy=false end
+        return ok
+    end
+    nativeInvalidate=function(all)
+        if not native or native.disabled then return end
+        for _,slot in ipairs(native.pool) do
+            local visible=false
+            for _,w in ipairs(self.widgets) do if w==slot.widget then visible=true; break end end
+            if all or not visible then
+                slot.row=nil; slot.paint=nil; slot.cell=nil; slot.display=nil; slot.epoch=nil; slot.widget.row=nil
+                slot.generation=slot.generation+1
+            end
+        end
+    end
+    local function nativeFail(o,why)
+        if not nativeOwned(o) then
+            if not nativeScope(o) then return end
+            o=nativeOwner(); why="source changed during native operation"
+        end
+        if why==apiFailure then return nativeFallback(o) end
+        -- Data rejection is never evidence of a broken ScrollFrame capability.
+        local owner={version=buildVersion,render=renderVersion,hover=hoverVersion,scroll=scrollRequest}
+        ownedCall("Retain",owner,nil,"native viewport rejected unsafe state; Refresh to retry")
+        if not preparationCurrent(owner) or native~=o.native then return end
+        local rejected=nativeOwner()
+        for _,slot in ipairs(native.pool) do
+            -- Visibility-only fail-closed cleanup, including a malformed roster.
+            -- Validate the root even when its rejection is WHY we must hide; no
+            -- rejected source is used to paint values or certify a replacement.
+            if not preparationCurrent(owner) or not nativeOwned(rejected) then return end
+            pcall(validSource,rejected.db)
+            if not preparationCurrent(owner) or not nativeOwned(rejected) then return end
+            pcall(slot.widget.Hide,slot.widget)
+            pcall(validSource,rejected.db)
+            if not preparationCurrent(owner) or not nativeOwned(rejected) then return end
+        end
+    end
+    local function nativeCallback(n,offset,xrange,yrange)
+        if n.boundary and not nativeOwned(n.boundary) then return end
+        local staging=n.boundary and n.boundary.reconciling
+        local o=n.operation and n.owner or staging and n.boundary or nativeOwner()
+        if native~=n or n.disabled or not o or not nativeOwned(o) then return end
+        local ok,why=pcall(function()
+            nativeGuard(o)
+            local expected=n.expected
+            for method,fn in pairs(n.methods) do capability(n.viewport[method]==fn) end
+            nativeGuard(o)
+            if offset~=nil then
+                nativeEqual(o,offset,offset,true)
+            else
+                nativeEqual(o,xrange,xrange,true); nativeEqual(o,yrange,yrange,true)
+            end
+            if n.operation or staging then
+                -- A synchronous layout acknowledgement can precede the final
+                -- target geometry. Only its exact guarded boundary owns it;
+                -- final mandatory readbacks still certify the transaction.
+                capability(n.boundary==o and (not n.operation or o.operation==n.operation))
+            else
+                -- Payload is a hint. Delayed messages must not retire a healthy
+                -- current viewport; neither can a plausible hint certify drift.
+                capability(expected~=nil)
+                nativeEqual(o,nativeCall(o,n.viewport,"GetVerticalScroll"),expected.vertical,true)
+                nativeEqual(o,nativeCall(o,n.viewport,"GetVerticalScrollRange"),expected.range,true)
+            end
+            nativeGuard(o)
+        end)
+        if not ok and nativeOwned(o) then
+            if why~=apiFailure then nativeFail(o,why)
+            elseif n.operation then n.fault=true
+            else nativeFallback(o) end
+        end
+    end
+    local function nativeTransaction(target,full,due,owner)
+        if not native or native.disabled or not preparationCurrent(owner) then return false end
+        local o=nativeOwner()
+        if not o then return false end
+        if not o.values or not S.IsHandle(o.db) then return nativeFallback(o,"native options unavailable; showing saved values",owner) end
+        local qualified,reason=pcall(function()
+            nativeGuard(o)
+            for method,fn in pairs(native.methods) do capability(native.viewport[method]==fn) end
+            nativeGuard(o)
+        end)
+        if not qualified then nativeFail(o,reason); return false end
+        if not nativeOwned(o) then return false end
+        local previousMovement,previousRosterGeneration,previousRoster=o.movement,o.rosterGeneration,o.roster
+        local operation={}; nativeBusy=operation
+        local n=o.native
+        local scalarTimer=due and not full and n.epoch==writeEpoch and not n.physicalDirty and
+            not n.pendingMigration and not n.migrating and not n.unsafe and
+            o.completed and not o.retained and not o.job and not o.publishing and
+            readyScroll and readyScroll.completed==o.completed and readyScroll.rows==o.rows and
+            readyScroll.context==o.context and readyScroll.db==o.db and
+            readyScroll.optionsRef==self.options and readyScroll.version==o.version
+        n.movement=(n.movement or 0)+1; o.movement=n.movement
+        n.operation=operation
+        o.operation=operation; n.owner=o; n.fault=nil
+        if not full and not due and n.epoch==writeEpoch and not n.physicalDirty and
+            o.completed and not o.retained and not o.job and not o.publishing and
+            readyScroll and readyScroll.completed==o.completed and readyScroll.rows==o.rows and
+            readyScroll.version==o.version then
+            o.scrollPermit=operation
+        end
+        local function guard()
+            nativeGuard(o)
+            assert(n.operation==operation and nativeBusy==operation,"Retired native transaction")
+        end
+        local epoch=writeEpoch
+        writeEpoch=writeEpoch+1
+        local committed=false
+        local ok,why=pcall(function()
+            guard()
+            local shown=nativeCall(o,self.frame,"IsShown")
+            local blocked=combat(); guard()
+            assert(shown and not blocked,"Native movement deferred")
+            local rows=o.rows or {}
+            target=boundedOffset(rows,target)
+            local clock=n.now
+            if full or due then
+                guard(); local clockOK,now=pcall(collector.Now,collector); guard()
+                local numeric,valid=pcall(C.Integer,now,0); guard()
+                clock=clockOK and numeric and valid and now or nil
+            end
+            local clockEpoch=(n.clockEpoch or 0)+((full or due) and 1 or 0)
+            local base=n.base
+            local length=math.min(16,#rows)
+            if target<base or math.min(#rows,target+12)>base+length then
+                base=math.max(0,math.min(math.max(0,#rows-length),target-2))
+            end
+            local slots,roster,used,entries={}, {}, {}, {}
+            local wanted,unbound,evict={}, {}, {}
+            for j=target+1,math.min(#rows,target+12) do
+                local r=rows[j]
+                local item={row=r,j=j}; slots[#slots+1]=item; wanted[r]=item
+            end
+            -- Exactly one physical-pool scan. LRU order is retained between
+            -- transactions, so no account-sized map, sorting or nested search.
+            if not n.order then n.order={}; for i,slot in ipairs(n.pool) do n.order[i]=slot end end
+            for _,slot in ipairs(n.order) do
+                if not full and slot.visibleOrdinal then
+                    assert(o.roster[slot.visibleOrdinal]==slot.widget and slot.widget.row==slot.row and
+                        slot.generation==slot.committedGeneration,"Changed native committed roster")
+                    local paint=slot.paint; local row=slot.row
+                    assert(paint and row and paint.guid==row.guid and paint.id==row.id and
+                        paint.generation==row.generation and paint.family==row.professionFamily,"Changed native committed identity")
+                end
+                local item=slot.row and slot.completed==o.completed and wanted[slot.row]
+                if item then item.slot=slot; used[slot]=item
+                elseif not slot.row then unbound[#unbound+1]=slot
+                else evict[#evict+1]=slot end
+            end
+            local u,v=1,1
+            for _,item in ipairs(slots) do
+                if not item.slot then
+                    local slot=unbound[u]
+                    if slot then u=u+1 else slot=evict[v]; v=v+1 end
+                    assert(slot,"Native pool exhausted"); item.slot=slot; used[slot]=item
+                end
+            end
+            -- Revoke the old tooltip before changing any row/tree/binding.
+            hoverVersion=hoverVersion+1
+            o.hover=hoverVersion
+            if owner then owner.hover=hoverVersion end
+            if env.GameTooltip then nativeCall(o,env.GameTooltip,"Hide") end
+            for _,item in ipairs(slots) do
+                local slot=item.slot; local r=item.row
+                local e
+                if o.retained or o.job then
+                    e={guid=r.guid,id=r.id,generation=r.generation,family=r.professionFamily,eligible=false}
+                else e=nativeEvidence(o,r,full or (due and not scalarTimer)) end
+                local physical=slot.epoch==epoch and slot.completed==o.completed
+                local dirty=not physical or slot.row~=r
+                local epochDirty=slot.clockEpoch~=clockEpoch
+                local w=slot.widget
+                if slot.row~=r then
+                    nativeCall(o,w,"Hide")
+                    slot.generation=slot.generation+1; w.row=r
+                    slot.row=r; slot.completed=o.completed
+                end
+                local kept=continuity and target==self.offset and preserved(continuity,w,r)
+                guard()
+                local paint,cell=slot.paint,slot.cell
+                if full or dirty or due or epochDirty then
+                    o.paintSlot=slot; o.paintRow=r; o.paintGeneration=slot.generation
+                    local reuse=not dirty or (o.scrollPermit==operation and physical)
+                    o.paintDisplay=reuse and slot.display or {}
+                    o.reuseDisplay=reuse
+                    paint,cell=nativePaint(o,slot,r,e,clock,kept,not dirty and not full)
+                    guard()
+                    item.display=o.paintDisplay
+                    o.paintSlot=nil; o.paintDisplay=nil; o.reuseDisplay=nil
+                end
+                item.evidence=e; item.paint=paint; item.cell=cell; item.clockEpoch=clockEpoch; item.generation=slot.generation
+                roster[#roster+1]=w; entries[#entries+1]=paint
+            end
+            local height=math.max(1,length)*28
+            local vertical=(target-base)*28
+            n.expected={operation=operation,vertical=vertical,range=height-math.min(12,math.max(1,#rows))*28}
+            if full or n.base~=base then
+                nativeCall(o,n.canvas,"SetSize",G.contentWidth,height)
+                for _,slot in ipairs(n.pool) do
+                    local item=used[slot]
+                    local index=item and item.j or slot.modelIndex
+                    if index and index>base and index<=base+length then
+                        nativeCall(o,slot.widget,"ClearAllPoints")
+                        nativeCall(o,slot.widget,"SetPoint","TOPLEFT",0,-(index-base-1)*28)
+                    end
+                end
+            else
+                for _,item in ipairs(slots) do
+                    if item.slot.modelIndex~=item.j then
+                        nativeCall(o,item.slot.widget,"ClearAllPoints")
+                        nativeCall(o,item.slot.widget,"SetPoint","TOPLEFT",0,-(item.j-base-1)*28)
+                    end
+                end
+            end
+            for i=u,#unbound do nativeCall(o,unbound[i].widget,"Hide") end
+            for i=v,#evict do nativeCall(o,evict[i].widget,"Hide") end
+            for i,item in ipairs(slots) do
+                nativeCall(o,item.slot.widget.bg,"SetColorTexture",1,1,1,
+                    self.selected and self.selected.key==item.row.key and .16 or i%2==0 and .045 or .015)
+                nativeCall(o,item.slot.widget,"Show")
+            end
+            nativeCall(o,n.viewport,"UpdateScrollChildRect")
+            nativeCall(o,n.viewport,"SetVerticalScroll",vertical)
+            nativeEqual(o,nativeCall(o,n.viewport,"GetScrollChild"),n.canvas)
+            nativeEqual(o,nativeCall(o,n.canvas,"GetParent"),n.viewport)
+            nativeEqual(o,nativeCall(o,n.viewport,"GetVerticalScroll"),vertical,true)
+            nativeEqual(o,nativeCall(o,n.viewport,"GetVerticalScrollRange"),n.expected.range,true)
+            for _,item in ipairs(slots) do
+                if not o.retained and not o.job then
+                    guard(); local token=S.Token(o.db,item.row.guid,item.row.id); guard()
+                    assert(token and token==item.evidence.token,"Changed native destination token")
+                end
+                assert(item.slot.widget.row==item.row and item.slot.row==item.row and
+                    item.slot.widget.nativeSlot==item.slot and item.slot.generation==item.generation and
+                    item.row==rows[item.j] and item.evidence.guid==item.row.guid and item.evidence.id==item.row.id and
+                    item.evidence.generation==item.row.generation and item.evidence.family==item.row.professionFamily,
+                    "Changed native destination binding")
+                assert(not item.evidence.provenance or rowProvenance(item.row,item.evidence.provenance),"Changed native provenance")
+            end
+            scrollFeedback=operation
+            nativeCall(o,self.scrollbar,"SetValue",target)
+            if scrollFeedback==operation then scrollFeedback=nil end
+            nativeCall(o,self.rowRange,"SetText",#rows==0 and "No matching rows" or
+                ("Rows "..(target+1).."–"..math.min(#rows,target+12).." of "..#rows))
+            guard()
+            local finalShown=nativeCall(o,self.frame,"IsShown")
+            blocked=combat(); guard(); assert(finalShown and not blocked,"Native final visibility rejected")
+            o.scrollPermit=nil
+            guard() -- FULL LAST reentrant validation precedes the latest input snapshot.
+            local queued=n.request
+            local requestOwner=queued and queued.owner
+            local adopt=requestOwner and queued.input==n.input and
+                ((queued.parent==operation and requestOwner.movement==n.movement) or
+                 (queued.parent==nil and requestOwner.movement==previousMovement)) and
+                requestOwner.roster==previousRoster and requestOwner.rosterGeneration==previousRosterGeneration and
+                requestOwner.native==o.native and requestOwner.version==o.version and requestOwner.render==o.render and
+                requestOwner.rows==o.rows and requestOwner.completed==o.completed and requestOwner.context==o.context and
+                requestOwner.db==o.db and requestOwner.fresh==o.fresh and requestOwner.serial==o.serial and
+                requestOwner.revision==o.revision and requestOwner.storeRevision==o.storeRevision and
+                requestOwner.options==o.options and requestOwner.values and flatEqual(requestOwner.values,o.values) and
+                requestOwner.frame==o.frame and requestOwner.retained==o.retained and requestOwner.publishing==o.publishing and
+                requestOwner.job==o.job and requestOwner.viewport==o.viewport and requestOwner.pool==o.pool and requestOwner.canvas==o.canvas
+            n.base=base; n.now=clock; n.offset=target; n.clockEpoch=clockEpoch
+            self.offset=target; self.widgets=roster; o.roster=roster
+            n.rosterGeneration=(n.rosterGeneration or 0)+1; o.rosterGeneration=n.rosterGeneration
+            if adopt and n.request==queued then
+                queued.owner.roster=roster; queued.owner.movement=n.movement; queued.owner.rosterGeneration=n.rosterGeneration
+                queued.parent=nil
+            end
+            local order={}
+            for i=u,#unbound do order[#order+1]=unbound[i] end
+            for i=v,#evict do order[#order+1]=evict[i] end
+            for ordinal,item in ipairs(slots) do
+                local slot=item.slot
+                n.lru=n.lru+1; slot.used=n.lru; slot.modelIndex=item.j; slot.evidence=item.evidence
+                slot.paint=item.paint; slot.cell=item.cell; slot.display=item.display or slot.display
+                slot.clockEpoch=item.clockEpoch; slot.treeCount=#item.row.trees
+                slot.visibleOrdinal=ordinal; slot.committedGeneration=slot.generation; slot.committedRow=slot.row
+                order[#order+1]=slot
+            end
+            -- Non-target cached slots have no action or continuity membership.
+            for i=u,#unbound do unbound[i].visibleOrdinal=nil end
+            for i=v,#evict do evict[i].visibleOrdinal=nil end
+            n.order=order
+            if not o.retained and not o.job then
+                lastPaint={db=o.db,completed=o.completed,rows=o.rows,options=o.values,entries=entries}
+                continuity=nil
+            end
+            committed=true
+        end)
+        o.scrollPermit=nil -- Retire only this owner, including error/supersession exits.
+        writeEpoch=writeEpoch+1
+        if scrollFeedback==operation then scrollFeedback=nil end
+        if n.operation==operation then
+            n.operation=nil; o.operation=nil
+            if nativeBusy==operation then nativeBusy=false end
+            if committed then
+                for _,slot in ipairs(n.pool) do
+                    if slot.epoch==epoch then slot.epoch=writeEpoch end
+                end
+                for _,w in ipairs(self.widgets) do w.nativeSlot.epoch=writeEpoch end
+                n.epoch=writeEpoch
+            elseif nativeScope(o) then nativeFail(o,why) end
+        end
+        return ok and committed
+    end
+    nativeMove=function(value,wheel,drag)
+        if scrollFeedback or not nativeDispatch() then return end
+        local n=native
+        n.input=(n.input or 0)+1; local input=n.input
+        if not C.Finite(value) or native~=n or n.input~=input then return end
+        local target=wheel and ((n.request and n.request.wheel and n.request.target or self.offset)-value*3) or value
+        target=boundedOffset(self.rows,target)
+        -- An old committed offset is idle only outside a dequeued frame or an
+        -- entered movement/repair. Inside that interval it is a NEW destination
+        -- and must qualify/rebase like any other superseding request.
+        if target==self.offset and not updateBusy and not nativeBusy and not n.operation and not n.migrating then
+            n.request=nil; return
+        end
+        local o=nativeOwner()
+        if native~=n or n.input~=input then return end
+        if not o.values or not S.IsHandle(o.db) then
+            if n.disabled then return end
+            return nativeFallback(o,"native options unavailable; showing saved values")
+        end
+        local ok,why=pcall(nativeGuard,o)
+        if native~=n or n.input~=input then return end
+        if not ok then if not n.disabled then nativeFail(o,why) end; return end
+        if not nativeOwned(o) then return end
+        o.ignoreHover=true -- Hover changes do not cancel an already-qualified input request.
+        n.request={target=target,owner=o,wheel=wheel,parent=n.operation,input=input}
+    end
+    nativeReconcile=function(owner)
+        if not preparationCurrent(owner) then return false end
+        local n=native
+        local o=nativeOwner()
+        o.reconciling=true
+        if not o.values or not S.IsHandle(o.db) then return nativeFallback(o,"native options unavailable; showing saved values",owner) end
+        local ok,why=pcall(function()
+            nativeGuard(o)
+            if not n.callbacks then
+                n.owner=o
+                nativeCall(o,n.viewport,"SetScript","OnVerticalScroll",function(_,offset) nativeCallback(n,offset) end)
+                nativeCall(o,n.viewport,"SetScript","OnScrollRangeChanged",function(_,x,y) nativeCallback(n,nil,x,y) end)
+                n.callbacks=true
+            end
+            nativeGuard(o)
+            self:Layout(function(w,method,...) return nativeCall(o,w,method,...) end,function() nativeGuard(o) end)
+            nativeGuard(o)
+            for column,header in ipairs(self.headers) do
+                nativeCall(o,header.direction,"SetText",self.options.sortColumn==column and
+                    (self.options.sortDescending and "v" or "^") or "")
+            end
+            local count=#(self.rows or {})
+            scrollFeedback=o
+            nativeCall(o,self.scrollbar,"SetMinMaxValues",0,math.max(0,count-12))
+            nativeCall(o,self.scrollThumb,"SetSize",12,math.max(18,math.min(self.visibleRows*28,self.visibleRows*28*12/math.max(12,count))))
+            nativeCall(o,self.scrollbar,"SetEnabled",count>12); nativeCall(o,self.scrollbar,"SetShown",count>12)
+            if scrollFeedback==o then scrollFeedback=nil end
+            nativeCall(o,self.empty,"SetShown",count==0)
+            self.selectionFull=self.retained and self:DisplayStatus() or (self.selected and
+                ("Selected: "..self.selected.name.." / "..self.selected.profession.." / generation "..self.selected.generation) or
+                "Click a row to select a lifecycle scope; all actions require confirmation.")
+            nativeCall(o,self.selection,"SetText",clean(self.selectionFull))
+            for _,b in ipairs(self.footer) do nativeCall(o,b,"SetEnabled",not self.retained and not self.publishing) end
+        end)
+        if scrollFeedback==o then scrollFeedback=nil end
+        if not ok then nativeFail(o,why); return false end
+        if not nativeOwned(o) then return false end
+        return nativeTransaction(self.offset,true,false,owner)
+    end
+    nativeTick=function(elapsed)
+        local n=native
+        if not n then return end
+        if n.disabled then
+            if n.migrating or nativeBusy then return end
+            local request=n.request
+            local target=self.offset
+            if request and nativeOwned(request.owner) then target=request.target end
+            if nativeRepair(target) and n.request==request then n.request=nil end
+            return
+        end
+        local request=n.request; n.request=nil
+        validateContinuity()
+        if native~=n or n.disabled then return end
+        local due=false
+        if not self.retained and not self.buildJob and not self.publishing and C.Finite(elapsed) and elapsed>=0 then
+            local o=nativeOwner()
+            local ok,allowed=pcall(function()
+                nativeGuard(o)
+                local shown=nativeCall(o,self.frame,"IsShown")
+                local blocked=combat(); nativeGuard(o)
+                return shown and not blocked
+            end)
+            if not ok then nativeFail(o,allowed); return end
+            if not allowed then return end
+            estimateTick.elapsed=math.min(30,estimateTick.elapsed+math.min(30,elapsed))
+            due=estimateTick.elapsed>=30
+        end
+        local target=self.offset
+        if request and nativeOwned(request.owner) then target=request.target end
+        if due or target~=self.offset then
+            if due then estimateTick.elapsed=0 end
+            if target~=self.offset and (self.retained or self.buildJob) then
+                self:Retain("scroll destination has no completed pending paint; showing last observed values")
+            end
+            nativeTransaction(target,false,due)
+        end
+    end
     function self:Render()
         local ticket=consumeDispatch("Render")
         local owner=ticket and ticket.owner
         if not self.frame then return end
         if not preparationCurrent(owner) then return false end
+        if native and (native.pendingMigration or native.physicalDirty or native.migrating) then
+            if native.migrating or nativeBusy then return false end
+            return nativeRepair(self.offset,owner)
+        end
+        if native and native.unsafe then
+            if native.containing then return false end
+            local o=nativeOwner(); o.retiring=true
+            return nativeFallback(o)
+        end
+        if native and not native.disabled then
+            local n=native
+            writeEpoch=writeEpoch+1
+            local ok,result=pcall(nativeReconcile,owner)
+            local previous=writeEpoch
+            writeEpoch=writeEpoch+1
+            if ok and result==true and native==n and n.epoch==previous and n.owner and nativeOwned(n.owner) then
+                for _,slot in ipairs(n.pool) do if slot.epoch==previous then slot.epoch=writeEpoch end end
+                n.epoch=writeEpoch
+            end
+            if not ok then return false end
+            return result
+        end
         local predecessor,predecessorEpoch=setterLedger,writeEpoch
         setterLedger=nil -- A nested paint must start cold, never inherit this candidate.
         writeEpoch=writeEpoch+1
@@ -1273,7 +2518,26 @@ function Dashboard.New(env, collector)
         local scope=readyScroll
         local frame,widgets,completed,optionsRef=self.frame,self.widgets,self.completed,self.options
         local publishing=self.publishing
+        local viewport,contextRef=self.viewport,scope and scope.context
+        local hover,epoch,nativeRef=hoverVersion,writeEpoch,native
+        local admitted
+        -- This invocation alone may exchange full boundary certification for
+        -- reference/generation/physical-owner checks between passive effects.
+        local function cheapCurrent()
+            local ctx=contextRef
+            return preparationCurrent(owner) and buildVersion==version and renderVersion==render and
+                hoverVersion==hover and writeEpoch==epoch and self.frame==frame and self.viewport==viewport and
+                self.widgets==widgets and self.rows==rows and self.completed==completed and
+                scope and readyScroll==scope and scope.context==ctx and scope.rows==rows and scope.completed==completed and
+                completed.context==ctx and scope.db==collector.db and self.options==optionsRef and
+                ctx.fresh==collector.fresh and ctx.serial==collector.serial and ctx.revision==collector.revision and
+                not self.retained and not self.buildJob and not self.publishing and not continuity and
+                self.Render==productionRender and native==nativeRef and
+                (not native or native.disabled and not native.pendingMigration and not native.physicalDirty and
+                    not native.migrating and not native.unsafe and not native.repairing)
+        end
         local function paintCurrent()
+            if admitted then return cheapCurrent() end
             local ctx=scope and scope.context
             return preparationCurrent(owner) and buildVersion==version and renderVersion==render and
                 self.frame==frame and self.widgets==widgets and self.rows==rows and self.completed==completed and
@@ -1288,11 +2552,12 @@ function Dashboard.New(env, collector)
             setters={valid=true,settings={},seen={},entries=0,widgets=0,ready=scope,frame=frame,pool=widgets,
                 completed=completed,rows=rows,context=scope.context,optionsRef=optionsRef,version=version}
         end
-        local reuse=fast and setters and not publishing and predecessor and predecessor.valid and
+        local reuse=fast and ticket.entryFunction==productionRender and setters and not publishing and predecessor and predecessor.valid and
             predecessor.epoch==predecessorEpoch and predecessor.ready==scope and predecessor.frame==frame and
             predecessor.pool==widgets and predecessor.completed==completed and predecessor.rows==rows and
             predecessor.context==scope.context and predecessor.optionsRef==optionsRef and predecessor.version==version and predecessor
         local function guard()
+            if admitted then assert(cheapCurrent(),"Retired ready paint transaction"); return end
             assert(preparationCurrent(owner),"Retired preparation paint")
             assert(renderVersion==render,"Retired paint")
             assert(buildVersion==version and self.rows==rows,"Retired render")
@@ -1313,17 +2578,33 @@ function Dashboard.New(env, collector)
             assert(preparationCurrent(owner) and renderVersion==render and buildVersion==version and self.rows==rows,"Retired paint")
         end
         local function draw(w,method,...)
+            if admitted then guard() end
             local group=setterGroups[method]
-            local entry=group and setters and setting(method,w[method],...)
-            if group and setters and not entry then setters.valid=false end
-            if reuse and setters.valid and entry then
-                assert(paintCurrent(),"Retired setter paint")
-                local seen=setters.seen[w]
-                local previous=seen and seen[group] and setters.settings[w][group] or
-                    not (seen and seen[group]) and predecessor.settings[w] and predecessor.settings[w][group]
-                local hit=sameSetting(previous,entry)
-                assert(paintCurrent(),"Retired setter lookup")
-                if hit then recordSetting(setters,w,group,entry); return end
+            if admitted and reuse and group and setters then
+                local fn=w[method]
+                local valid=matchingSetting(nil,method,fn,...)
+                if not valid then setters.valid=false end
+                if valid and setters.valid then
+                    assert(paintCurrent(),"Retired setter paint")
+                    local seen=setters.seen[w]
+                    local previous=seen and seen[group] and setters.settings[w][group] or
+                        not (seen and seen[group]) and predecessor.settings[w] and predecessor.settings[w][group]
+                    local _,hit=matchingSetting(previous,method,fn,...)
+                    assert(paintCurrent(),"Retired setter lookup")
+                    if hit then recordSetting(setters,w,group,previous); return end
+                end
+            else
+                local entry=group and setters and setting(method,w[method],...)
+                if group and setters and not entry then setters.valid=false end
+                if reuse and setters.valid and entry then
+                    assert(paintCurrent(),"Retired setter paint")
+                    local seen=setters.seen[w]
+                    local previous=seen and seen[group] and setters.settings[w][group] or
+                        not (seen and seen[group]) and predecessor.settings[w] and predecessor.settings[w][group]
+                    local hit=sameSetting(previous,entry)
+                    assert(paintCurrent(),"Retired setter lookup")
+                    if hit then recordSetting(setters,w,group,entry); return end
+                end
             end
             guard(); local fn=w[method]; local result=fn(w,...); guard()
             if group and setters then
@@ -1335,6 +2616,18 @@ function Dashboard.New(env, collector)
         end
         local ok=pcall(function()
         guard()
+        if fast and ticket.entryFunction==productionRender and self.Render==productionRender and
+            setters and not publishing and not q and
+            (not predecessor or predecessor.epoch==predecessorEpoch) and cheapCurrent() then
+            local values=flatOptions(optionsRef)
+            guard()
+            if values and flatEqual(optionsRef,contextRef.options) then
+                guard()
+                assert(cheapCurrent(),"Retired ready paint entry")
+                admitted=values
+            end
+        end
+        local readyEntries=admitted and {} or nil
         local clockOK,now=pcall(collector.Now,collector)
         guard()
         if q then
@@ -1378,7 +2671,7 @@ function Dashboard.New(env, collector)
                 candidate={db=collector.db,completed=self.completed,rows=rows,options=assert(C.Copy(self.options)),entries={}}
             end
         end
-        self:Layout(draw); guard()
+        self:Layout(draw,admitted and guard or nil); guard()
         for column,header in ipairs(self.headers) do
             draw(header.direction,"SetText",self.options.sortColumn==column and (self.options.sortDescending and "v" or "^") or "")
         end
@@ -1395,6 +2688,7 @@ function Dashboard.New(env, collector)
         draw(self.rowRange,"SetText",count==0 and "No matching rows" or
             ("Rows "..(self.offset+1).."–"..math.min(count,self.offset+G.pageRows).." of "..count))
         for i,w in ipairs(self.widgets) do
+            if admitted then guard() end
             local r=self.rows and self.rows[self.offset+i]; w.row=r
             if r then
                 local kept=preserved(q,w,r)
@@ -1454,7 +2748,7 @@ function Dashboard.New(env, collector)
                     draw(cell.label,"SetShown",not cell.hiddenColumn) -- Restore only visible labels.
                     if col==I.Moxie then draw(cell.label,"SetTextColor",moxieRGB(r,self.retained))
                     else draw(cell.label,"SetTextColor",1,1,1) end
-                    if col==I.Name then draw(cell.label,"SetTextColor",classRGB(env,r.classToken)) end
+                    if col==I.Name then draw(cell.label,"SetTextColor",classRGB(env,r.classToken,admitted and guard or nil)) end
                     if col==I.Name and not (kept and kept.dot) then
                         local marked=not self.retained and r.isCurrentCharacter==true and r.guid==self.options.currentPlayerGUID
                         local marker=cell.currentDot
@@ -1509,8 +2803,10 @@ function Dashboard.New(env, collector)
                     end
                 end
                 if candidate then candidate.entries[#candidate.entries+1]=painted end
+                if readyEntries then readyEntries[#readyEntries+1]=painted end
                 draw(w.bg,"SetColorTexture",1,1,1,self.selected and self.selected.key==r.key and 0.16 or (i%2==0 and 0.045 or 0.015))
                 for n,b in ipairs(w.bars) do
+                    if admitted then guard() end
                     local t=r.trees[n]; b.tree=t
                     if t then
                         draw(b,"SetStatusBarColor",D.TreeRGB(r.id,t.id))
@@ -1536,17 +2832,19 @@ function Dashboard.New(env, collector)
         for n=1,3 do local b=self.footer[n]
             if type(b.SetEnabled)=="function" then draw(b,"SetEnabled",not self.retained and not self.publishing) end
         end
-        if candidate then
+        local entries=candidate and candidate.entries or readyEntries
+        if entries then
             -- Validate only visible projections; never traverse the account graph.
-            for _,entry in ipairs(candidate.entries) do
+            local db=candidate and candidate.db or scope.db
+            for _,entry in ipairs(entries) do
                 guard()
-                local token=S.Token(candidate.db,entry.row.guid,entry.row.id); guard()
+                local token=S.Token(db,entry.row.guid,entry.row.id); guard()
                 local g,e
                 if fast then
                     e=fast.evidence[entry.row]
                     assert(evidenceMatches(e,entry.row) and token==e.token,"Changed prepared row")
-                else g=S.Active(candidate.db,entry.row.guid,entry.row.id); guard() end
-                local after=S.Token(candidate.db,entry.row.guid,entry.row.id); guard()
+                else g=S.Active(db,entry.row.guid,entry.row.id); guard() end
+                local after=S.Token(db,entry.row.guid,entry.row.id); guard()
                 assert(token and token==after,"Changed completed paint")
                 if fast then assert(fast.evidence[entry.row]==e and evidenceMatches(e,entry.row) and after==e.token,
                     "Retired prepared row") end
@@ -1559,6 +2857,19 @@ function Dashboard.New(env, collector)
             end
             guard()
         end
+        if admitted then
+            -- ALWAYS certify the full boundary, even with no clock/candidate.
+            -- These calls may reenter: the cheap owner check must follow them.
+            assert(validSource(contextRef.db) and matches(contextRef),"Changed ready paint source")
+            assert(flatEqual(optionsRef,admitted) and flatEqual(optionsRef,contextRef.options),"Changed ready paint options")
+            guard()
+        end
+        if version==buildVersion and render==renderVersion and preparationCurrent(owner) and not self.retained and not self.buildJob then
+            lastPaint=candidate; continuity=nil
+            if setters and setters.valid and paintCurrent() then
+                setters.seen=nil; setters.epoch=writeEpoch+1; setterLedger=setters
+            end
+        end
         end)
         writeEpoch=writeEpoch+1 -- Even a retired native call may have resumed physical writes.
         if scrollFeedback==feedback then scrollFeedback=nil end
@@ -1570,16 +2881,11 @@ function Dashboard.New(env, collector)
             if version==buildVersion then pcall(self.reason.SetText,self.reason,clean(self:DisplayStatus())) end
             return false
         end
-        if ok and version==buildVersion and render==renderVersion and preparationCurrent(owner) and not self.retained and not self.buildJob then
-            lastPaint=candidate; continuity=nil
-            if setters and setters.valid and paintCurrent() then
-                setters.seen=nil; setters.epoch=writeEpoch; setterLedger=setters
-            end
-        end
         return ok
     end
     productionRender=self.Render
     function self:Refresh()
+        startupRecovery=nil
         if not self.frame then return end
         normalizeSort()
         if S.IsHandle(self.collector.db) then return self:StartBuild() end
@@ -1603,10 +2909,13 @@ function Dashboard.New(env, collector)
         self:Render()
         if self.details then self.details:Refresh() end
     end
+    productionRefresh=self.Refresh
     function self:StopBuild()
         local ticket=consumeDispatch("StopBuild")
         local owner,permit=ticket and ticket.owner,ticket and ticket.permit
         if not preparationCurrent(owner) then return buildVersion end
+        startupRecovery=nil
+        if nativeInvalidate then nativeInvalidate() end
         readyScroll=nil; setterLedger=nil
         local previous=continuity
         continuity=nil
@@ -1697,7 +3006,16 @@ function Dashboard.New(env, collector)
         local setup=pcall(function()
             if not ctx then ctx=context() end
             if not owns() or not sameContext() then return end
-            job=V.NewBuildJob(ctx.db,ctx.fresh,ctx.options,self.collector:Now())
+            local locale
+            if env.GetLocale~=nil then
+                assert(type(env.GetLocale)=="function","Invalid locale query")
+                locale=env.GetLocale()
+                if not owns() or not sameContext() then return end
+                assert(type(locale)=="string" and #locale>0 and #locale<=4096,"Invalid presentation locale")
+            end
+            local now=self.collector:Now()
+            if not owns() or not sameContext() then return end
+            job=V.NewBuildJob(ctx.db,ctx.fresh,ctx.options,now,displayCache,locale)
             if not owns() or not sameContext() then return end
             assert(type(job)=="table" and type(job.Step)=="function" and type(job.Cancel)=="function","Invalid build job")
             batch=S.NewFrameBatch(env)
@@ -1764,10 +3082,47 @@ function Dashboard.New(env, collector)
                         self.reason:SetText(clean(Dashboard.StatusText(self.collector.reason,self.collector.blockReason)))
                         if not owns() then return end
                         if not sameContext() then self.publishing=false; paint("refresh superseded; Refresh to retry"); return end
+                        local startupNative=self.Render==productionRender and native and not native.disabled and native
+                        local startupCompleted=self.completed
                         local rendered=self:Render()
                         if not owns() then return end
                         self.publishing=false
                         if not sameContext() then paint("refresh superseded; Refresh to retry"); return end
+                        if startupNative and native==startupNative and rendered==false and
+                            self.completed==startupCompleted and self.rows==rows and self.completed.context==ctx and
+                            self.retained and self.presentation=="native viewport unavailable; showing last observed values" and
+                            native.disabled and native.capabilityRetired and native.migrated and
+                            not native.pendingMigration and not native.physicalDirty and not native.migrating and
+                            not native.unsafe and not native.operation and not nativeBusy then
+                            -- A failed physical native publication is not made ready here.
+                            -- Only a subsequent, fully audited ordinary saved-view build may
+                            -- replace the retained presentation. This transition occurs once:
+                            -- replacement legacy publications cannot capture an enabled native.
+                            local q={version=buildVersion,render=renderVersion,epoch=writeEpoch,scroll=scrollRequest,offset=self.offset,
+                                native=native,frame=self.frame,viewport=self.viewport,roster=self.widgets,
+                                completed=self.completed,rows=rows,context=ctx,contextOptions=ctx.options,options=self.options,
+                                db=collector.db,fresh=collector.fresh,serial=collector.serial,revision=collector.revision,
+                                sourceRevision=ctx.storeRevision,revisionReader=S.Revision,refresh=productionRefresh,start=productionStartBuild}
+                            local function current()
+                                return buildVersion==q.version and renderVersion==q.render and writeEpoch==q.epoch and
+                                    scrollRequest==q.scroll and self.offset==q.offset and native==q.native and
+                                    self.frame==q.frame and self.viewport==q.viewport and self.widgets==q.roster and
+                                    self.completed==q.completed and self.rows==q.rows and self.completed.context==q.context and
+                                    ctx.options==q.contextOptions and self.options==q.options and collector.db==q.db and
+                                    collector.fresh==q.fresh and collector.serial==q.serial and collector.revision==q.revision and
+                                    S.Revision==q.revisionReader and self.Refresh==q.refresh and self.StartBuild==q.start and self.Render==productionRender and
+                                    self.retained and not self.publishing and not self.buildJob and
+                                    self.presentation=="native viewport unavailable; showing last observed values" and
+                                    native.disabled and native.capabilityRetired and native.migrated and not native.pendingMigration and
+                                    not native.physicalDirty and not native.migrating and not native.unsafe and not native.operation and not nativeBusy
+                            end
+                            pcall(function()
+                                q.values=flatOptions(q.options)
+                                if not current() or not q.values then return end
+                                local valid=matches(q.context)
+                                if current() and valid then startupRecovery=q end
+                            end)
+                        end
                         if rendered~=false and not self.retained then
                             for n=1,3 do local b=self.footer[n]
                                 if type(b.SetEnabled)=="function" then b:SetEnabled(true) end
@@ -1799,6 +3154,79 @@ function Dashboard.New(env, collector)
         elseif job and self.buildJob~=job then
             pcall(job.Cancel,job)
         end
+    end
+    productionStartBuild=self.StartBuild
+    startupRecoveryTick=function()
+        local q=startupRecovery
+        if not q then return false end
+        startupRecovery=nil -- Consume BEFORE every callback, including rejection/throw.
+        local hover=hoverVersion -- Ordinary earlier hovers do not cancel this ticket.
+        local entered=false
+        pcall(function()
+            local function ownerCurrent()
+                return startupRecovery==nil and buildVersion==q.version and renderVersion==q.render and writeEpoch==q.epoch and
+                    hoverVersion==hover and scrollRequest==q.scroll and self.offset==q.offset and native==q.native and
+                    self.frame==q.frame and self.viewport==q.viewport and self.widgets==q.roster and
+                    self.completed==q.completed and self.rows==q.rows and self.completed.context==q.context and
+                    q.context.options==q.contextOptions and self.options==q.options and collector.db==q.db and
+                    collector.fresh==q.fresh and collector.serial==q.serial and collector.revision==q.revision and
+                    q.context.db==q.db and q.context.fresh==q.fresh and q.context.serial==q.serial and
+                    q.context.revision==q.revision and q.context.storeRevision==q.sourceRevision and
+                    S.Revision==q.revisionReader and self.Refresh==q.refresh and q.refresh==productionRefresh and
+                    self.StartBuild==q.start and q.start==productionStartBuild and
+                    self.retained and not self.publishing and not self.buildJob and
+                    self.presentation=="native viewport unavailable; showing last observed values" and
+                    native.disabled and native.capabilityRetired and native.migrated and not native.pendingMigration and
+                    not native.physicalDirty and not native.migrating and not native.unsafe and not native.operation and not nativeBusy
+            end
+            local function current()
+                if not ownerCurrent() then return false end
+                local revision=q.revisionReader(q.db) -- Captured pure private-handle accessor, never a replacement.
+                if not ownerCurrent() or revision~=q.sourceRevision then return false end
+                -- Finish with bounded primitive-only comparisons, not callback-capable
+                -- options helpers. In-place late changes must not inherit old admission.
+                if type(q.values)~="table" or getmetatable(q.values)~=nil then return false end
+                for i=1,2 do
+                    local options=i==1 and q.options or q.contextOptions
+                    if type(options)~="table" or getmetatable(options)~=nil then return false end
+                    local count=0
+                    for k,v in next,options do
+                        count=count+1
+                        if count>16 or (type(k)~="string" and type(k)~="number") or
+                            (type(v)~="string" and type(v)~="number" and type(v)~="boolean") or
+                            rawget(q.values,k)~=v then return false end
+                    end
+                    count=0
+                    for k,v in next,q.values do
+                        count=count+1
+                        if count>16 or rawget(options,k)~=v then return false end
+                    end
+                end
+                return ownerCurrent()
+            end
+            if not current() then return end
+            local valid=flatEqual(q.options,q.values)
+            if not current() or not valid then return end
+            valid=flatEqual(q.contextOptions,q.values)
+            if not current() or not valid then return end
+            local revision=q.revisionReader(q.db)
+            if not current() or revision~=q.sourceRevision then return end
+            valid=matches(q.context)
+            if not current() or not valid then return end
+            local shown=q.frame:IsShown()
+            if not current() or shown~=true then return end
+            local blocked=combat()
+            if not current() or blocked then return end
+            local clockOK,now=pcall(collector.Now,collector)
+            if not current() or not clockOK then return end
+            local checked,clockValid=pcall(C.Integer,now,0)
+            if not current() or not checked or not clockValid then return end
+            entered=true
+            self:Refresh() -- Exact original identities only; never bypass a wrapper.
+        end)
+        -- No cleanup/retry can demote a newer owner. Once the normal rebuild is
+        -- entered, even a failure belongs to its existing guarded lifecycle.
+        return entered
     end
     function self:Toggle()
         if combat() then self.wantOpen=true; self.collector.reason="Dashboard deferred until out of combat."; return end

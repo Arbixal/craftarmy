@@ -58,7 +58,7 @@ case('U16b actual warmed48/96 wheel5 rejects redundant native widget workload',f
         local s=measure(ui,e,c,true,function(total)
             for n=1,5 do
                 local before={}; for k,v in pairs(total) do if type(v)=='number' then before[k]=v end end
-                wheel(ui)
+                wheel(ui); ui.frame.scripts.OnUpdate(ui.frame,0)
                 local d={}; for k,v in pairs(total) do if type(v)=='number' then d[k]=v-before[k] end end
                 deltas[#deltas+1]=d
             end
@@ -74,7 +74,7 @@ case('U16b actual warmed48/96 wheel5 rejects redundant native widget workload',f
 end)
 case('U16b actual warmed native Check workload rejects U16a independently',function()
     local ui,e,c=rich(48)
-    local s=measure(ui,e,c,true,function() for n=1,5 do wheel(ui) end end)
+    local s=measure(ui,e,c,true,function() for n=1,5 do wheel(ui); ui.frame.scripts.OnUpdate(ui.frame,0) end end)
     check(s.Check<=13000,'root-check ceiling rejects U16a: '..s.Check)
 end)
 local function up(fn,name)
@@ -229,7 +229,7 @@ case('U16b ledger stays flat bounded and independent of rows and scroll mileage'
 end)
 case('U16b cold full direct wrapped publication timer and selection paths never elide',function()
     local ui,e,c=rich(48)
-    local cold=measure(ui,e,c,false,function() wheel(ui) end)
+    local cold=measure(ui,e,c,false,function() wheel(ui); ui.frame.scripts.OnUpdate(ui.frame,0) end)
     check(cold.widget>1500,'changed native identities cold paint writes all')
     local direct=measure(ui,e,c,true,function() ui:Render() end)
     check(direct.Active==12 and direct.widget>1500)
@@ -240,7 +240,7 @@ case('U16b cold full direct wrapped publication timer and selection paths never 
     end)
     check(selection.Active==12 and selection.widget>1500)
     withHook(ui,'Render',function(old) return function(self) return old(self) end end,function()
-        local wrapped=measure(ui,e,c,true,function() for n=1,5 do wheel(ui) end end)
+        local wrapped=measure(ui,e,c,true,function() for n=1,5 do wheel(ui); ui.frame.scripts.OnUpdate(ui.frame,0) end end)
         eq(wrapped.Active,0,'transparent wrapper retains U16a eligibility path')
         check(wrapped.widget>9000,'opaque wrapper conservatively writes full native state')
     end)

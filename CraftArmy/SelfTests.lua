@@ -1857,7 +1857,7 @@ U14 ORIGINAL END]===========]
 --[===========[U14 ORIGINAL BEGIN
                 ui.viewport.scripts.OnMouseWheel(ui.viewport,-1); eq(ui.offset,math.min(4,count-12)); eq(slider.value,ui.offset)
 U14 ORIGINAL END]===========]
-                ui.viewport.scripts.OnMouseWheel(ui.viewport,-1); eq(ui.offset,math.min(4,count-12))
+                ui.viewport.scripts.OnMouseWheel(ui.viewport,-1); ui.frame.scripts.OnUpdate(ui.frame,0); eq(ui.offset,math.min(4,count-12))
                 eq(slider.value,count==13 and .6 or ui.offset) -- Native mock substep stays put when integer offset unchanged.
                 -- U14 ADAPT WHEEL_NORMALIZATION END
                 for _,bad in ipairs({0/0,math.huge,-math.huge,false,"3"}) do
@@ -2658,9 +2658,9 @@ U11 ORIGINAL END]======]
     pause(checkpoint,"K3a character filter growth")
     ui.offset=999; ui:Refresh(); eq(ui.offset,25,"refresh clamps old offset")
     pause(checkpoint,"K3a Refresh clamps offset")
-    ui.viewport.scripts.OnMouseWheel(ui.viewport,100); eq(ui.offset,0)
+    ui.viewport.scripts.OnMouseWheel(ui.viewport,100); ui.frame.scripts.OnUpdate(ui.frame,0); eq(ui.offset,0)
     pause(checkpoint,"K3a mousewheel first page")
-    ui.viewport.scripts.OnMouseWheel(ui.viewport,-100); eq(ui.offset,25)
+    ui.viewport.scripts.OnMouseWheel(ui.viewport,-100); ui.frame.scripts.OnUpdate(ui.frame,0); eq(ui.offset,25)
     pause(checkpoint,"K3a mousewheel last page")
     -- U13 ADAPT PAGE_PREVIOUS BEGIN
 --[==========[U13 ORIGINAL BEGIN
@@ -12924,6 +12924,7 @@ case("R01 completed eight-row Commands close retains visible surface until repla
 end)
 case("R01 identical in-flight requests coalesce and every real input supersedes without writes",function(checkpoint)
     local ui,env,_,cmd=redrawFixture(checkpoint); local c=cmd.collector
+    local budgetClock=0; env.debugprofilestop=function() budgetClock=budgetClock+1; return budgetClock end
     local verify=frozen(env.CraftArmyDB); local rows=ui.rows
     ui:Refresh(); local job=ui.buildJob; ui.buildDriver.scripts.OnUpdate(); local steps=job.steps
     for _=1,4 do ui:Refresh(); eq(ui.buildJob,job); eq(job.steps,steps); eq(ui.rows,rows) end
@@ -13328,7 +13329,7 @@ case("R01 lifecycle native enable state recovers and retained renders coalescenc
         callback(view.frame,0); eq(paints,0,"U14 subrow/repeat no paint")
         slider:SetValue(10); slider:SetValue(25); callback(view.frame,0)
         eq(paints,0,"U14 reverse to displayed cancels queue")
-        slider:SetValue(10); view.viewport.scripts.OnMouseWheel(view.viewport,1)
+        slider:SetValue(10); view.viewport.scripts.OnMouseWheel(view.viewport,1); view.frame.scripts.OnUpdate(view.frame,0)
         eq(view.offset,22); eq(paints,1); callback(view.frame,0); eq(paints,1,"U14 wheel cancels drag")
         slider:SetValue(4); view:ScrollTo(22); callback(view.frame,0); eq(paints,1,"U14 unchanged wheel/direct cancels too")
         local guard=u13NoAcquisition(state); local guid=state.u13GUIDReads
@@ -13493,7 +13494,7 @@ case("R01 lifecycle native enable state recovers and retained renders coalescenc
             eq(view.widgets[1].row,first); eq(view.rowRange:GetText(),text); eq(view.offset,1); eq(calls,1)
             view.frame.scripts.OnUpdate(view.frame,30); eq(calls,2)
             eq(view.widgets[1].row,view.rows[26]); eq(view.offset,25)
-            view.viewport.scripts.OnMouseWheel(view.viewport,1); eq(calls,3); eq(view.offset,22)
+            view.viewport.scripts.OnMouseWheel(view.viewport,1); view.frame.scripts.OnUpdate(view.frame,0); eq(calls,3); eq(view.offset,22)
             eq(#view.widgets,12); eq(state.u13GUIDReads,guid); guard(); verify(); c.Now=clock
         end)
         V.Build=build; V.NewBuildJob=newBuild; V.Row=row; table.sort=sort

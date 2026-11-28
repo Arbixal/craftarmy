@@ -1,3 +1,95 @@
+# U17b — Cached display preparation and scalar timer
+
+Loaded Dashboard build: `0.2.0-mvp+u17b.1`. Private display-only expansions and prepared rows
+are bounded to 128 entries/16MiB deterministic accounting, with one exact-time template and
+one completed selection. Outputs are detached; supported source tokens, metadata, session
+contents, locale and time invalidate reuse. Later-second reopening reuses expansion but
+reprepares age text. Oversize/large accounts still render completely without cache truncation.
+Qualified ready native timers consume existing scalar evidence, preserving the shared clock
+and estimate semantics. Full refresh/handoff/direct/repair and strict saved-data/action checks
+remain independent; unsignalled nested raw drift is not a passive cache invalidation signal.
+
+Run `lua5.1 tests/display_cache.lua` for local cache/timer coverage. Local mocks/counts/CPU are
+not native FPS proof. Cold entering-row painting and idle guards remain residual costs; no
+native smoothness acceptance, installation, Git operation or repeated accepted check implied.
+
+# U17a — Transaction-level ready scrolling
+
+Loaded Dashboard build: `0.2.0-mvp+u17a.1`. This first performance-policy stage removes
+repeated source/options certification around individual ready-scroll widget effects.
+Only one qualified private operation may use cheap scalar retirement guards, with full
+entry and final source/context validation before publication and latest-input adoption.
+Temporary passive pixels are not action authority; saved-data and confirmation safety
+remain strict. Source changes can be rejected at the final boundary rather than at each
+font/colour effect. No new live-source certificate is claimed.
+
+Successful per-slot settings can survive a new row binding in the same completed view
+and valid physical epoch. New labels/icons/letters/bars still replace old content, including
+unknown/empty/N/A clearing. Failed or resumed writes invalidate physical reuse. Sixteen
+slots/twelve whole visible rows remain bounded; warm cached rows still skip the painter.
+Full refresh/handoff/direct/timer/repair, pending and legacy audits remain unchanged here.
+Expanded/prepared/view caches, scalar timers and lazy diagnostics are subsequent stages.
+Run `lua5.1 tests/render_transactions.lua` for the new local corpus; mocks do not prove
+native FPS, smoothness or API timing. No new dump, marker interview or accepted retest is
+requested. Implementation/review/primary gates: [U17a](../../TASKS.md#u17a--transaction-level-ready-scroll-validation-and-physical-setting-reuse).
+
+---
+
+# U16c — Native recycled viewport experiment
+
+Loaded Dashboard build: `0.2.0-mvp+u16c.1`. In native mode the existing Shift/status
+tooltip additionally shows `Scroll path: native recycled viewport`, before the exact build
+line. Legacy diagnostics retain their existing content/order/count. No marker interview,
+new dump or repeat accepted refresh/profession/Cooking checks is requested.
+
+Supported schema2 views use a template-free native ScrollFrame, sixteen recycled rich rows,
+at most twelve whole visible rows and a canvas no taller than448units. Wheel notches and
+drag requests accumulate/coalesce to one transaction per frame. Overlapping rows keep their
+physical bindings; recently exited slots are inert cache, not extra visible rows or lenders
+of refresh continuity. Warm cached movement performs no Dashboard Render, saved-record
+expansion, account building/sorting, clock read or static row calculation. New bindings use
+bounded detached-row projection with a shared publication/30-second Concentration epoch.
+
+Full source/selected-record/catalogue audits remain on refresh, actual collector handoff,
+direct reconciliation and due timers. R04 successful-nil FontString handling, observed-only
+sort/filter/save values, guarded frozen dot/cyan and coherent renewed Concentration cells
+are preserved. A zero-gain renewal can legitimately be observed-blue-only. No new mutable
+source certificate or audit relaxation is introduced. Genuine API/geometry failure retires
+native mode and migrates twelve existing frames to legacy; unsafe migration hides content
+with retry status. Failure containment retains the original pool/roster, independently tries
+alternative ancestors and every physical row, and uses Dashboard Hide as a last resort without
+discarding a newer publication. Delayed finite callback payloads cannot retire healthy current
+geometry: guarded actual offset/range readbacks remain authoritative. New input received during
+qualification, pretransaction or last publication checks survives only exact compatible owner
+rebasing to the next frame. A disabled native capability is not proof of physical migration:
+persistent pending/dirty gates defer newer rendering and interactions while an older retirement
+is busy. Current-owner bounded recovery reuses the same pool and regular fallback ancestor,
+audits/paints its twelve selected rows, and restores physical visibility/ownership without
+retiring newer source/selection/status or reopening an explicitly hidden Dashboard. This fault
+recovery also reconciles current outer geometry/scale, headers, selection/footer and canonical
+slider/range controls via the guarded existing Layout semantics, privately targeting the regular
+replacement viewport until publication. Only complete current-owner visible paint metadata with
+final eligibility/provenance/token checks is sealed for an immediate ordinary refresh; offscreen
+or ineligible estimates cannot lend. Self-only Layout wrappers retain the guarded private adapter;
+retired continuations force another safe recovery, never partial readiness/cache publication.
+Returning to the old committed offset during a dequeued/entered move or repair remains new
+qualified input for the following callback; true idle requests still cancel an ordinary
+not-yet-dequeued move without paint, source reads or clock work.
+This is residual work, not warm-scroll cost. Poisoned renewed estimates clear their physical cyan/approximate label immediately,
+independently of the dot. Schema1 and unsupported options decline safely to the old guarded path.
+
+Cold entering-row math, atomic jumps and full refresh/handoff/timer source audits remain
+explicit residual work. Synthetic counts are not client clipping/API/timing or smoothness
+acceptance. `lua5.1 tests/native_viewport.lua` exercises the actual native path with private
+ScrollFrame geometry/callback models, full surfaces, real collector event orders, faults,
+reentry/physical restoration and bounded48/96-row work. Old runners remain genuine legacy
+fallback coverage, not substitute native evidence. See
+[U16c run state](../../TASKS.md#u16c--separate-scroll-movement-from-dashboard-rendering) for
+separate implementation, independent review and primary acceptance gates. The experiment
+is local/uncommitted; no install/copy, Git, guide or native-success authority follows.
+Full native87/149 stays INCOMPLETE; all-rank costs and estimate accuracy remain unverified.
+The whole U16b-and-older content below is preserved history.
+
 # U16b — Owner-scoped redundant setter suppression
 
 Loaded Dashboard build: `0.2.0-mvp+u16b.1` in the existing Shift/status tooltip.

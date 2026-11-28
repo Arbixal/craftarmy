@@ -295,7 +295,7 @@ case("ready ticker wheel coalesced drag and reused uncached widgets",function()
     st.at=300; ui.frame.scripts.OnUpdate(ui.frame,29); eq(label.text,"~510/1000")
     ui.frame.scripts.OnUpdate(ui.frame,1); eq(label.text,"~520/1000"); eq(st.guidReads,reads)
     ui:Refresh(); local q=ui.buildJob
-    ui.viewport.scripts.OnMouseWheel(ui.viewport,-1); eq(ui.offset,3); eq(ui.buildJob,q)
+    ui.viewport.scripts.OnMouseWheel(ui.viewport,-1); ui.frame.scripts.OnUpdate(ui.frame,0); eq(ui.offset,3); eq(ui.buildJob,q)
     for _,w in ipairs(ui.widgets) do eq(w.cells[V.index.Name].currentDot.shown,false,"reused alt has no dot") end
     ui:QueueScroll(34); ui:QueueScroll(33); ui:QueueScroll(34); eq(ui.offset,3)
     ui.frame.scripts.OnUpdate(ui.frame,.016); eq(ui.offset,34); eq(ui.rowRange.text,"Rows 35–46 of 46")
@@ -926,7 +926,7 @@ case("F3 private cancellation cleanup cannot cancel a newer replacement job or s
 end)
 -- V01 additions: exercise the existing status widget and Shift selector only.
 do
-    local expected="Loaded dashboard build: 0.2.0-mvp+u16b.1"
+    local expected="Loaded dashboard build: 0.2.0-mvp+u22.1"
     local function hover(ui,e,c,st,root)
         local verify=unchanged({root,c.fresh,ui.rows,ui.title.points,ui.statusArea.points})
         local tokens={S.Token(c.db,"own",2906),S.Token(c.db,"own",2913)}
@@ -988,7 +988,7 @@ do
                 local lines=hover(ui,e,c,st,root)
                 eq(#lines,1,mode); eq(lines[1],ui:DisplayStatus(),mode)
                 eq(reads,(mode=="missing" or mode=="nonfunction") and 0 or 1)
-                check(not table.concat(lines):find("0.2.0-mvp+u16b.1",1,true),"no fallback identifier")
+                check(not table.concat(lines):find("0.2.0-mvp+u22.1",1,true),"no fallback identifier")
             end
         end
     end)

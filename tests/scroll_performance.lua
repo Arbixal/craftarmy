@@ -104,7 +104,7 @@ case('U16a rich48/96 five actual wheel paints reject old expansion and duplicate
         local s=observe(ui,e,c,function(total)
             for n=1,5 do
                 local before={}; for k,v in pairs(total) do before[k]=v end
-                wheel(ui)
+                wheel(ui); ui.frame.scripts.OnUpdate(ui.frame,0)
                 local delta={}; for k,v in pairs(total) do delta[k]=v-before[k] end
                 deltas[#deltas+1]=delta
             end
@@ -120,12 +120,12 @@ case('U16a rich48/96 five actual wheel paints reject old expansion and duplicate
 end)
 case('U16a actual wheel rejects heavy generation copies independently',function()
     local ui,e,c=rich(48)
-    local s=observe(ui,e,c,function() for n=1,5 do wheel(ui) end end)
+    local s=observe(ui,e,c,function() for n=1,5 do wheel(ui); ui.frame.scripts.OnUpdate(ui.frame,0) end end)
     eq(s.heavy,0,'no heavy generation copies')
 end)
 case('U16a actual wheel rejects duplicate check workload independently',function()
     local ui,e,c=rich(48)
-    local s=observe(ui,e,c,function() for n=1,5 do wheel(ui) end end)
+    local s=observe(ui,e,c,function() for n=1,5 do wheel(ui); ui.frame.scripts.OnUpdate(ui.frame,0) end end)
     check(s.Check<=24000,'old duplicate check workload rejected: '..s.Check)
     check(s.Check<=2*s.widget+1280,'per-boundary check ceiling')
 end)
@@ -318,14 +318,14 @@ end)
 case('U16a transparent self-only wrapper keeps permit but nested public Render never inherits',function()
     local ui,e,c,st,root=rich(48); local verify=uiProof(ui,c,root)
     local original=ui.Render; ui.Render=function(self) return original(self) end
-    local s=observe(ui,e,c,function() wheel(ui) end); assertReadyStats(s,1)
+    local s=observe(ui,e,c,function() wheel(ui); ui.frame.scripts.OnUpdate(ui.frame,0) end); assertReadyStats(s,1)
     local fired=false
     local label=ui.widgets[1].cells[V.index.Skill].label
     withHook(label,'SetText',function(old) return function(w,...)
         if not fired then fired=true; check(ui:Render(),'nested unowned direct Render') end
         return old(w,...)
     end end,function()
-        s=observe(ui,e,c,function() wheel(ui) end)
+        s=observe(ui,e,c,function() wheel(ui); ui.frame.scripts.OnUpdate(ui.frame,0) end)
     end)
     check(fired); eq(s.Render,2); eq(s.Active,12,'only nested direct paint expands records')
     check(not ui.retained); verify()

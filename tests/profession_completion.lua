@@ -406,7 +406,7 @@ case("real mixed46character old and new rows filters sorting scrolling read-only
     for n=2,#ui.rows do local v=ui.rows[n].moxie
         if v==nil then unknown=true else check(not unknown); check(v<=last); last=v end
     end
-    ui.viewport.scripts.OnMouseWheel(ui.viewport,-1); eq(ui.offset,3)
+    ui.viewport.scripts.OnMouseWheel(ui.viewport,-1); ui.frame.scripts.OnUpdate(ui.frame,0); eq(ui.offset,3)
     ui:QueueScroll(34); ui.frame.scripts.OnUpdate(ui.frame,.016); eq(ui.offset,34); eq(ui.rowRange:GetText(),"Rows 35–46 of 46")
     ui.options.attention="Moxie"; ui:Refresh()
     local expected=0; for n=31,46 do local family=all[(n-1)%#all+1][3]; if family~=5 and family~=10 then expected=expected+1 end end

@@ -586,7 +586,7 @@ case("mixed UI scrolling/filter/current grouping remains observation-only",funct
     local verify=unchanged(db); local r=NS.Collectors.New(e,db); local ui=NS.Dashboard.New(e,r); ui:Toggle()
     eq(#ui.rows,24); eq(#ui.widgets,12); eq(ui.rows[1].guid,"PRIVATE-GUID"); eq(ui.widgets[1].cells[V.index.Name].currentDot.shown,true)
     eq(ui.rowRange:GetText(),"Rows 1–12 of 24")
-    ui.viewport.scripts.OnMouseWheel(ui.viewport,-1); eq(ui.offset,3); eq(ui.rowRange:GetText(),"Rows 4–15 of 24")
+    ui.viewport.scripts.OnMouseWheel(ui.viewport,-1); ui.frame.scripts.OnUpdate(ui.frame,0); eq(ui.offset,3); eq(ui.rowRange:GetText(),"Rows 4–15 of 24")
     ui:QueueScroll(12); eq(ui.offset,3); ui.frame.scripts.OnUpdate(ui.frame,.016); eq(ui.offset,12)
     eq(ui.rowRange:GetText(),"Rows 13–24 of 24")
     for _,radio in ipairs(ui.professionDropdown.radios) do if radio.data==5 then radio:Click() end end

@@ -6,7 +6,11 @@
 - task_doc: TASKS.md
 - conductor: AGENTS.md
 - agent_definition: .opencode/agents/implementer.md
-- threshold_words: 15000
+- threshold_words: 5000
+- threshold_bytes: 40960
+- task_threshold_words: 5000
+- task_threshold_bytes: 49152
+- task_completed_percent: 60
 - recency_keep_sessions: 3
 
 ## Rules
@@ -336,3 +340,226 @@ No automatic cooling rules promoted yet.
   offline estimate accuracy and independent-execution limits remain unchanged.
 - No addon/tests/tools/media edits, new writer/delegation, dependency/game installation,
   private SavedVariables access, gameplay/reset actions, commit/push/publication or release.
+
+### 2026-11-22 — approved agent-instruction maintenance (item 1)
+
+- User approved lower per-project PLAN/TASKS warnings, stable-only AGENTS.md and an
+  approval gate, then explicitly confirmed the exact five-part maintenance manifest.
+- PLAN warning: >5000 words OR >40960 bytes; TASKS: >5000 words OR >49152 bytes OR
+  >60% completed-history lines. Retain 3 concise sessions. Warnings propose maintenance
+  through living-plan; they are not hard caps, background monitoring or relocation approval.
+- Global living-plan instructions now recognize these optional byte/task keys while
+  preserving prior defaults for other projects. Routine conductor updates are prohibited;
+  only explicitly approved instruction-maintenance edits may change AGENTS.md/CLAUDE.md.
+- Preserved the entire 487-line pre-cleanup AGENTS.md in
+  [historical snapshot](references/archive/AGENTS-2026-11-22.md), with only an outer
+  historical wrapper. Root AGENTS.md is now 121 lines of enduring rules/navigation,
+  including stable-only policy, evidence/write safety and pointers to current TASKS state.
+- Added project .opencode/opencode.jsonc approval-gated edits for AGENTS.md; existing
+  agent-specific child denials remain. No global agent or MCP configuration changes.
+  Existing /.opencode/* ignore policy makes this configuration local-only; no ignore
+  rules or Git tracking were changed. Global skill edits also live outside the repo.
+- Baseline backup/186-project-path inventory and five global skill preimages:
+  `/tmp/opencode/craftarmy-agent-maintenance-w8gbf__h/manifest.json`.
+  Original AGENTS SHA256: `9eb79a1001055ef0c106361ab62f680571ef4472667af4773ca9f8b2aa79938a`.
+- PRIMARY scoped validation PASS: fenced archive body exactly reconstructs the original
+  41406 bytes; historical ledger retained apart from approved Config changes and this
+  appended entry; JSONC parses; documented warning boundaries and ordered permission
+  rules simulated, including all five existing child denials; 17 relative Markdown
+  links/anchors resolve. No inbound AGENTS.md# links found. This is structural/reference
+  validation, NOT a live OpenCode approval-prompt or executable skill-engine test.
+- All 183 nonassigned baseline project paths unchanged, including PLAN/TASKS/addon/tests;
+  global agents/MCP unchanged; HEAD/index unchanged. Exactly 3 existing project files,
+  2 new project files (one ignored local config), and 5 global skill files in scope.
+  Evidence: `verification.json` and `verify.py` alongside the baseline manifest. Initial
+  scope-check expectation omitted the ignored config; corrected the validator inventory,
+  not the ignore policy or product files, then scoped validation PASS.
+- No addon suite, native check, staging, commit, push or installation performed by this
+  maintenance. No live prompt was triggered merely to test the new approval gate. Use
+  Allow once for future deliberate maintenance; saved broad approvals can bypass an ask
+  prompt, and shell is not sandboxed, so stable-only/no-bypass instructions remain essential.
+- PLAN.md/TASKS.md and dashboard README are deliberately not rebalanced in this pass;
+  their next living-plan invocation uses the new warnings and still needs its own manifest.
+
+### 2026-11-22 — approved TASKS history eviction (5619 → 297 lines)
+
+- User requested `cleanup TASKS.md`, then explicitly answered Yes to the fifteen-file
+  archive manifest before mutation. No active implementation writer/reviewer/check job;
+  U17b was locally accepted with native-performance feedback pending. That gate stays hot.
+- Config inspected first: TASKS42119words/440743bytes exceeded5000words/49152bytes; after
+  lifting live conditions,5346/5619lines(95.1%) were eligible cooled narrative. PLAN9793words/
+  90859bytes also exceeds its warning settings but was outside this approved cleanup and
+  remains byte-exact. No warning threshold or automatic cooling rule was changed.
+- Fifteen NEW archives and exact source ranges are in the
+  [2026-11-22 extraction map](tasks/README.md#2026-11-22-extraction-map). U17b's complete original
+  block is a snapshot, not retirement of its current handoff. Other archives preserve
+  U17a/U16 investigation/U16a/b/c/P04/R04/R03/V01/R02/P03/P02/P01 and prior status/housekeeping.
+  No existing archive was overwritten. Historical ACTIVE/BLOCKED/next/approval text is
+  expressly non-executable; all5619original lines survive exactly once across the payloads.
+- Current TASKS:297lines/2675words/27729bytes. Reductions:94.71%lines/93.65%words/93.71%bytes.
+  Compatibility navigation is included; all181original heading/explicit anchors remain.
+  Nine completed U17b pieces, pending native feedback, open issues, accepted behavior,
+  deferred work, full17command inventory, actual-tree recovery and consumed Git approvals stay hot.
+- Removed obsolete current-layer summaries, not evidence: Cooking warning/filter is accepted
+  while Fishing remains pending; profession expansion is implemented; R04 continuity is fixed.
+  Do not reactivate historical capture/version/flicker/accepted-check instructions. Fullnative
+  INCOMPLETE87/149/all-rankUNVERIFIED, accuracy uncertainty and independent-executionNOTRUN
+  remain explicit. No native smoothness, broader acceptance or source-work authority inferred.
+- Lifted callback-input ownership, final-boundary reentry, budget/metadata, nativeFontString,
+  realistic fixture-clock and performance-attribution lessons into existing
+  [validation/recovery](references/validation-and-recovery.md#callback-cache-and-native-widget-lessons-p01u17b).
+  Current module/root READMEs and TASKS retain script inventory; no scripts/assets moved.
+- Snapshot/proofs: ignored `artifacts/tasks-cleanup-2026-11-22/manifest.json`, four immutable
+  document preimages, `prepare.py`, `assemble.py`, `verify.py`, `anchor-map.json`,
+  `verification.json` and `validation-results.json`. Original TASKS SHA256
+  `4b477799dcd460bccfe35132c602a975dfd979b0e09b3925b480cc0aab5f4eeb`.
+  Mechanical creation uses exclusive new-file writes; TASKS replacement was installed by patch
+  moves with a second complete original preimage. No shell edit of existing project docs or
+  edit-restriction bypass. Only relative Markdown targets were rebased in archived payloads.
+- PRIMARY inverse retention PASS: fifteen archives restore all5619lines/440743bytes exactly
+  after reversing65target substitutions; resolved path/query/fragment meaning preserved.
+  All181old anchors, live-gate assertions, four preimages and nine accepted U17b target hashes
+  PASS.188baselineproject paths→203: exactly4existing docs changed+15new archives;
+  all184nonassigned paths unchanged, including PLAN/AGENTS/addon/tests/tools/assets and all
+  earlier archives/unrelated user work. HEAD and raw index/cached diff unchanged.
+- Structural validation PASS: `python3 -B tools/check_dashboard.py`17required/126Markdown/
+  713local links/anchors/eight diagnostic hashes (711before this ledger entry);
+  `python3 -B tools/check_diagnostics.py`
+  9required/exactpackaging/oneSavedVariables; `git diff --check` exit0. Initial doc check caught
+  a newly typed nonexistent R04 review link; corrected only that new lesson link to the actual
+  preserved R04 evidence, then full link check PASS. No source/runtime defect or waived check.
+- Documentation/retention evidence ONLY: no Lua/native suite, addon implementation, new
+  delegate, captures, private SavedVariables access, gameplay/gear/reset operation, dependency/
+  game installation, agent/global configuration, conductor update or Git mutation performed.
+  Earlier test/performance results remain their original attributed history, not rerun evidence.
+
+### 2026-11-22 — approved PLAN rebalance (1215 → 419 lines)
+
+- User requested `Rebalance PLAN.md`, then confirmed the exact five-file relocation manifest
+  before mutation. Current TASKS showed U17b locally accepted/pending native feedback and no
+  active source writer/reviewer/check job. This maintenance does not advance that native gate.
+- Config/heuristics inspected first: PLAN9793words/90859bytes exceeded5000words/40960bytes;
+  TASKS297lines/2675words/27729bytes remained below its size warnings. No thresholds, automatic
+  cooling rules, unbuilt markers or three-numbered-session retention settings were changed.
+- New history files, each created exclusively without overwriting any existing record:
+
+  | Original PLAN lines | Destination | Reason |
+  | --- | --- | --- |
+  | 14–33 and562–700 | [Dashboard polish/sign-off](sessions/dashboard-polish-2026-11-17-18.md) | Cooled Nov17–18 delivery/approval chronology, not live execution state |
+  | 34–323 | [Profession expansion/refresh](sessions/profession-refresh-2026-11-18-20.md) | Cooled Nov18–20 evidence/activation/failure/fix chronology; live field gates lifted |
+  | 324–561 | [Dashboard performance](sessions/dashboard-performance-2026-11-20-22.md) | Detailed checkpoint/profile/U16–U17 chronology; current priority/tradeoff/limits stay hot |
+  | 701–1067 | [Original D01–D12 text](decisions/requirements-2026-11-22.md) | Complete provenance snapshot, not cooling away foundational/current requirements |
+  | 1–13 and1068–1215 | [Prior header/navigation](references/archive/PLAN-status-navigation-2026-11-22.md) | Preserve old framing/pointers/aliases/footer, including superseded15000-word default |
+
+- All twelve decision IDs and their current requirements remain in PLAN. D01/D02/D03/D06/
+  D08/D09/D11/D12 bodies are byte-exact; D04/D05/D07/D10 consolidate previously confirmed
+  workflow, thirteen-profession scope, accepted presentation/performance and accounting
+  refinements. No new product decision/thread promotion or future runtime permission inferred.
+  Original text remains fully available for comparison, including superseded presentation/
+  pending-acceptance wording. Existing D05/D07 histories and all earlier archives are unchanged.
+- Current overview/D07 retain U17b pending native feedback, performance-over-passive-freshness
+  policy, stricter saved-data/action safety, R04/P04 focused acceptance, Fishing uncertainty,
+  guide requirements, prediction restrictions and evidence attribution. No capture/version/
+  accepted-check request is reactivated. Current execution/recovery authority stays in TASKS.
+- Current PLAN419lines/3555words/35020bytes: reductions65.51%lines/63.70%words/61.46%bytes;
+  below both enabled warning sizes. All109old heading/explicit anchors remain. Legacy session
+  aliases were mechanically regrouped into ten pointer rows; question/parking pointers are
+  byte-exact and no thread was edited. No numbered session was added/evicted/renumbered;
+  next remains10 and future policy keeps the latest three inline. New chronology is unnumbered.
+- Snapshot/proofs: ignored `artifacts/plan-rebalance-2026-11-22/manifest.json`, four document
+  preimages, `prepare.py`, `assemble.py`, `verify.py`, `assembly.json`, `verification.json`,
+  `validation-results.json` and `final-document-freeze.json`. Original PLAN SHA256
+  `d90b56c5f83661da7b6ff9cf1c0a3ce7b5c92a5aaf15a19e67fd9344955b4e08`.
+  All1215original lines reconstruct exactly after reversing104relative Markdown target
+  substitutions, preserving resolved paths/query/fragments. Replacement installed via patch
+  moves with a second full source preimage; no shell edit of existing project docs or edit
+  restriction bypass. New histories cover each original line once, not a lossy summary.
+- Initial PRIMARY scope proof:203baselineproject paths→208, exactly4existing docs changed
+  (PLAN, decision/session indexes, this ledger) plus5new histories. All199nonassigned paths
+  were exact at that checkpoint; `verification-before-concurrent.json` preserves that proof.
+  Final census then stopped on a new unrelated A05 validation-runner contract. Read-only
+  inspection found concurrent tooling-only READY queue/backlog updates in TASKS and the
+  efficiency backlog, not rebalance edits; no A05 writer was launched at that inspection.
+  Preserved all three external documents untouched and recorded their identities in
+  `concurrent-inputs.json`; original snapshots/failure logs were not rewritten. No authority
+  to execute A05, change its gates/config or retry denied operations is inferred here.
+- Investigated concurrent census:203baseline→209visible paths =4rebalance document edits+5new histories,
+  plus2separately attributed existing A05 planning-document updates+1new external contract.
+  At that read-only inspection197other baseline paths were exact, including AGENTS/source/
+  tests/tools/media/earlier histories; all9accepted U17b identities unchanged. TASKS was NOT
+  edited by this rebalance, not falsely claimed globally byte-identical after concurrent work.
+  A second final-census attempt stopped on further TASKS drift. No retries of global checks,
+  source reversion or repeated hash rebasing to chase the active A05 task. Final whole-tree
+  freeze remains INCOMPLETE; earlier checkpoints retain their actual scope/time, not a new PASS.
+- Final validation is deliberately OWNED-SCOPE: PLAN, its five histories, the two indexes and
+  this ledger; inverse1215line reconstruction/109anchors/twelve decisions/eight unchanged
+  decision bodies/question-parking pointers/size limits/old index text and ledger prefix/link
+  targets. Other-task file contents are not read for final checks; any active-target fragment
+  checks are explicitly deferred. Original snapshots and both census stops remain recorded.
+  `owned-scope-verification.json` and `final-document-freeze.json` state these limitations.
+- Earlier read-only retention/requirements/anchor/scope proof, `python3 -B tools/check_dashboard.py`
+  (17required/131Markdown/local links+anchors/eightdiagnostic hashes),
+  `python3 -B tools/check_diagnostics.py` (9required/packaging/oneSavedVariables) and
+  `git diff --check` PASS before concurrent drift. After that, global check attempts stopped
+  rather than checking files being actively changed. Failures and final owned-scope result
+  stay separately attributed in validation-results/logs; this is not a final full-tree PASS.
+  Documentation/structural success is not Lua/native/API or renewed performance acceptance.
+- No Lua/native suite, source/test implementation, delegate, forced capture/scan/gear/reset,
+  private SavedVariables access, dependency/game install, AGENTS/agent/config change, Git
+  staging/commit/push/tag/release or deployment. U17b native smoothness/estimate accuracy,
+  fullnativeINCOMPLETE87/149/all-rankUNVERIFIED and independent-executionNOTRUN remain open
+  at their original scopes; passing maintenance checks does not change those gates.
+
+### 2026-11-22 — approved root README cleanup and edit-approval safeguards
+
+- User explicitly requested a human-readable root README, not project memory, and
+  approved the five-part manifest and exact stable instruction wording before edits:
+  README cleanup, NEW archive, AGENTS rule, local permission gates and this ledger entry.
+  A05 was locally accepted with all seven pieces complete and no active writer/review/check
+  job at the fresh ownership check. Its tooling, tests, module guide and acceptance record
+  are outside this maintenance and remain untouched.
+- [Original README](references/archive/README-2026-11-22.md) preserves all 184 original
+  lines, including A05's Development addition, in a historical wrapper. Only relative
+  Markdown targets are mechanically rebased; inverse comparison must recover the complete
+  preimage byte-for-byte. Existing archive files are not overwritten. The new root README
+  retains purpose, features, thirteen-profession coverage, installation/commands, honest
+  limitations and contributor/module/validation-runner links. Task IDs, delivery history,
+  per-task build markers, test results, acceptance records and agent recovery instructions
+  are removed from the human-facing root, not deleted from historical evidence.
+- AGENTS contains only the exact approved enduring README rule, not this maintenance's
+  progress or results. All prior instruction text is retained. It requires an explicit
+  README/documentation-maintenance request and approved scope/wording; ordinary implementation,
+  review, acceptance, release bookkeeping and planning maintenance do not grant README edits.
+- Project-local `.opencode/opencode.jsonc` adds root-only `edit`/`ask` rules for `README.md`,
+  `./README.md` and this checkout's canonical absolute root path. An implementer-specific
+  override follows its broad global edit allow; no reviewer exception is added. Existing
+  AGENTS gates, verifier command asks, implementer child denial, prompts/models and global
+  definitions are unchanged. Module READMEs are not newly approval-gated by these rules.
+  Local configuration remains under the existing ignore policy, not a distributable sandbox.
+- Use **Allow once** for deliberate approved maintenance. Saved broad Allow always approvals,
+  later agent-specific overrides, another checkout's absolute paths or shell access can
+  change/bypass practical prompting; stable instructions prohibit bypassing restrictions.
+  These safeguards are not OS-level protection or a guarantee against every future writer.
+- Evidence: ignored `artifacts/readme-maintenance-2026-11-22/` contains a fresh nonsecret
+  actual-tree manifest, four exclusive preimages, `prepare.py`, `verify.py`, `verification.json`
+  and validation logs/results. Scope proof checks exactly four existing target changes and
+  one new archive, retention/link meanings, exact AGENTS insertion, JSONC preservation,
+  documented ordered permission results and unchanged protected paths/HEAD/index/staged diff.
+  Permission simulation is PRIMARY reference evidence, not live effective-agent/prompt proof.
+  A read-only live-schema attempt encountered CLI truncation and public HTTP403; no retry,
+  configuration/secret endpoint or real edit probe was used to manufacture approval evidence.
+- No addon/test/tool/module-README/PLAN/TASKS/global-config changes, delegate, runtime/native
+  check, install or Git mutation. Existing A05/U17b acceptance and pending native performance
+  gates are not advanced. This explicitly approved README replacement changes its old A05
+  delivery identity; prior immutable comparison packets remain historical and unmodified.
+- PRIMARY validation PASS: 65 maintenance assertions; all 184 original lines reconstruct
+  byte-exact after reversing 12 link-target changes; root README is now 75 lines. All 209
+  other baseline paths are exact, including PLAN/TASKS, addon/tests/tools/module READMEs and
+  local agent definitions; HEAD/raw index/staged diff unchanged. Simulated root edits ask
+  for shared primary/implementer rules; architect/verifier/platform-reviewer/release-manager
+  remain denied, and implementer child delegation remains denied. No live prompt was tested.
+- Inspected read-only structural commands PASS: `python3 -B tools/check_dashboard.py`
+  (17 required files, 134 Markdown documents, 826 local links/anchors, eight diagnostic hashes),
+  `python3 -B tools/check_diagnostics.py` (9 required files/packaging) and `git diff --check`.
+  These are documentation/structure checks only, not Lua execution, target-client API evidence
+  or native performance acceptance. Exact output and scope limits remain in the local packet.

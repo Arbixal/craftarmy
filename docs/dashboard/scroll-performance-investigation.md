@@ -313,3 +313,91 @@ This is a static architectural comparison, NOT a native trace or proof of the so
 stall cause. Upstream pin is not assumed to be the user's installed WeeklyKnowledge build.
 No runtime/test changes, third-party library/vendor import, Git mutation/install/guide work
 or new native diagnostic request performed/authorized by this comparison.
+
+## 2026-11-21 — U16c FPS feedback and read-only process trace
+
+User reports constant regular CraftArmy scrolling roughly70FPS→20FPS, whereas equivalent
+WeeklyKnowledge scrolling barely drops FPS. U16c local correctness/static acceptance remains;
+native smoothness objective NOTmet. FPS feedback is user-observed, not a measured Lua timing
+breakdown or proof of current runtime path/event ordering. User requests explanation, not
+another implementation. No source/test edits, writer or additional native asks.
+
+PRIMARY read-only current source trace:
+
+1. WoW loads SavedVariables before ordinary dashboard opening. Commands Login/StartStorage
+   creates collector/dashboard controllers and starts Storage.NewOpenJob; schema2 storage
+   validation/copy/catalogue indexing/ownership setup is incremental across frames. This is
+   distinct from opening the visible dashboard and from fresh profession collection.
+2. First Dashboard.Create constructs UI synchronously, including16rich native row widgets
+   (legacy12), cell labels/bars/textures/handlers and menus. Later opens reuse these widgets.
+3. Show/Refresh→StartBuild normally starts a NEWpresentation build even with existing rows.
+   Matching already-running requests coalesce. Prior visible paint can remain while pending;
+   prepareContinuity performs full selected-record/catalogue audits for eligible visible rows.
+   This synchronous pre-build safety work is NOT included in the incremental unit budget.
+4. ViewModel.NewBuildJob copies/verifies freshness, Storage.NewIterator traverses selected
+   active OR archive generations account-wide, validates/copies record/catalogue dependencies
+   and expands compact saved values. V.Row produces cells, gear states, warnings, tree ratios,
+   sort keys AND eager detailed/summary tooltip strings; it is called BEFORE include filters.
+   Filtered-out rows therefore can still incur expansion/row-preparation work. Only included
+   rows and compact scalar scroll evidence are retained for the completed view. Incremental
+   merge sort then final freshness verification precede publication.
+5. Storage.NewFrameBatch bounds work BETWEEN units (<=16units, observes2ms with a clock, or
+   one clockless unit). It cannot interrupt a slow unit and does not budget Create, continuity
+   preparation or final synchronous paint. All Lua still executes on the client UI thread.
+6. Complete build atomically replaces prepared rows/context, clamps offset, reconciles selection,
+   then Render→nativeReconcile performs layout/header/control work and nativeTransaction(full).
+   Up to12visible records are fully audited/expanded again for paint eligibility; visible row
+   contents are applied synchronously. Remaining model rows are prepared data, NOT prepainted
+   widgets; the4extra native slots cache recently exited rows, not eagerly prepared future rows.
+7. Wheel event→nativeMove computes3rows/notch, qualifies owner/source/options and queues latest
+   input. Bursts accumulate and drag keeps latest; main OnUpdate/nativeTick commits at most one
+   movement per callback, independent of the build's2ms budget. There are still idle-frame source/
+   owner/visibility/combat checks for timer eligibility, even without a due timer/movement.
+8. Ready nativeTransaction scans16pool slots/<=12destinations, validates tokens/identity, preserves
+   overlaps and valid cached content, recycles entering rows, hides old hover, paints only new/
+   dirty rows, reanchors bounded canvas as necessary, updates12backgrounds/visibility, invokes
+   UpdateScrollChildRect/SetVerticalScroll, reads back child/parent/offset/range, rechecks tokens,
+   updates slider/range and seals roster/lastPaint. It does NOT call full Dashboard.Render,
+   Storage.Active/Read, builders/account iterator/sort/acquisition or disk reads in ordinary
+   ready native movement. A runtime capability fallback has heavier legacy behavior; no evidence
+   here establishes that fallback is or is not active in the user's reported client sequence.
+9. nativePaint still derives display state from detached rows for each newly bound row and
+   sets many14cell/3gear/8tree properties, including fonts/icons/bar geometry/text/colours and
+   estimate maths using a shared clock. nativeCall surrounds actual effects/queries with
+   nativeGuard before+after; nativeOwned/flatEqual/matches/revision checks repeat inside those
+   guards. Storage.Check on a ready schema2 handle checks root header/reference ownership,
+   NOTthe whole account or selected-tree expansion. Cheap individual checks nevertheless repeat
+   heavily. Fresh private tables/display tuples/candidates are also allocated per transaction/
+   new binding; garbage-collection contribution is possible, not profiled natively.
+10. Existing30second estimate due updates visible concentration cells using one sampled clock
+    and full selected-source reads/audits (12Active/12internalRead/531copies in fixture). It can
+    coincide with scrolling; collector-driven refresh can also rebuild independently. Neither
+    is a whole-account rebuild caused by every wheel event, nor established as the sustained
+    FPS cause. Failure migration/full physical repair is exceptional work, not the ordinary path.
+
+Existing PRIMARY synthetic counts, SAME48/96accounts, including request/coalescing work:
+
+| Three-row movement | Widget calls | Root Check | Token | New bindings | Full record reads |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Entering3uncached rows |523|1135|24|3|0|
+| Cached reverse/forward |40|163|24|0|0|
+
+Warm cached turnaround is not representative of scrolling continuously into new rows. Native
+clipping/movement now exists, but movement is still interleaved with synchronous entering-row
+binding, extensive UI calls, repeated guards and small allocations. The pinned WeeklyKnowledge/
+LiqUI comparison builds/retains rows separately; its ordinary wheel path moves existing content
+rather than doing this rich entering-row rebind. That trades retained widget memory for cheaper
+scroll work, not proof bars/icons must go or that all-frame allocation is CraftArmy's next design.
+
+Confirmed repeated work is code/count evidence; exact native cost ranking (Lua checks vs native
+setters/layout vs allocation/GC vs another active path/event) remains UNMEASURED. No quantitative
+FPS→addon milliseconds attribution, native installation blame, fullsuite rerun or speculative
+patch authorized by this explanation. Current source markers below are explanatory references,
+not another user marker/version interview.
+
+- Commands.Login/StartStorage: CraftArmy/Commands.lua.
+- Startup/selected reads/iterator/batching: CraftArmy/Storage.lua NewOpenJob, selected/Read,
+  NewIterator, NewFrameBatch.
+- Expansion→row/tooltip/filter/sort: CraftArmy/ViewModel.lua Row/NewBuildJob.
+- Dashboard.Create/StartBuild/nativeReconcile/nativeTransaction/nativePaint/nativeCall/
+  nativeGuard/nativeTick: CraftArmy/Dashboard.lua.

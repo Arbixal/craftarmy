@@ -652,9 +652,328 @@ function V.Build(db,sessions,options,now)
     return rows
 end
 
+-- Display-only ownership. Handles expose neither entries nor a mutable template.
+local displayCaches=setmetatable({}, {__mode="k"})
+local displayLimit,displayBudget,displayReserve=128,16*1024*1024,1024
+function V.NewDisplayCache()
+    -- Fixed registry/state/list metadata reserve, not just retained row graphs.
+    local handle={}; displayCaches[handle]={entries={},units=displayReserve,epoch=0,tick=0}; return handle
+end
+local function displayEqual(a,b)
+    if type(a)~=type(b) then return false end
+    if type(a)~="table" then return a==b end
+    for k,v in pairs(a) do if not displayEqual(v,b[k]) then return false end end
+    for k in pairs(b) do if a[k]==nil then return false end end
+    return true
+end
+-- Only trusted, prepared display graphs use this copier. It is NOT a stored-data
+-- validator and never replaces Core.Copy or the strict Storage audit path.
+local function displayProjection(value,opaque)
+    local memo,visiting={},{}
+    local function visit(v)
+        if opaque and v==opaque then return v end
+        local t=type(v)
+        if t=="nil" or t=="string" or t=="number" or t=="boolean" then return v end
+        assert(t=="table" and getmetatable(v)==nil and not visiting[v],"Invalid display projection")
+        if memo[v] then return memo[v] end
+        visiting[v]=true; local out={}; memo[v]=out
+        for k,child in pairs(v) do
+            assert(type(k)=="string" or type(k)=="number" or type(k)=="boolean","Invalid display key")
+            out[k]=visit(child)
+        end
+        visiting[v]=nil; return out
+    end
+    return visit(value)
+end
+local function displayCost(value,opaque)
+    local seen={}
+    local function count(v)
+        if opaque and v==opaque then return 0 end -- fixed reference is in the edge
+        local t=type(v)
+        if t=="string" then return #v end
+        if t~="table" then assert(t=="nil" or t=="number" or t=="boolean" or t=="function","Invalid display accounting"); return 0 end
+        assert(getmetatable(v)==nil,"Invalid display accounting table")
+        if seen[v] then return 0 end
+        seen[v]=true; local units=64
+        for k,child in pairs(v) do units=units+32+count(k)+count(child) end
+        return units
+    end
+    return count(value)
+end
+local function newCachedBuildJob(db,sessions,options,now,handle,locale)
+    local S=NS.Storage
+    local job={status="running",completed=false,steps=0,phase="freshness",scrollEvidence={},
+        work={rows=0,operations=0,maxOperations=0,emitted=0,expansions=0,hits=0,prepared=0,
+            selectionHits=0,evictions=0,entries=0,units=0,maxUnits=0,maxEntries=0}}
+    local cache=displayCaches[handle]
+    local epoch,revision,opts,sourceFresh,fresh,iterator,busy
+    local rows,buffer,refs={},{},{}
+    local freshCursor,verifyCursor,freshCount,verifiedCount=nil,nil,0,0
+    local width,left,i,j,mid,right,out=1,1
+    local waiting,selectionKey,selectionHit,selectionCursor
+    local rowFunction=V.Row
+    local function stop(status,why)
+        job.status=status; job.reason=why; job.completed=status=="complete"
+        if status~="complete" then job.rows=nil; job.scrollEvidence=nil end
+        if iterator and iterator.status=="running" then iterator:Cancel() end
+        iterator=nil; rows=nil; buffer=nil; refs=nil; fresh=nil; sourceFresh=nil; waiting=nil
+        -- A caller may retain a terminal job. It must not pin a former completed
+        -- selection (and hence evicted private expansions) outside the cache cap.
+        selectionHit=nil; selectionKey=nil; opts=nil; cache=nil
+        return job
+    end
+    function job:Cancel() if self.status=="running" then stop("cancelled","Dashboard build cancelled") end; return self end
+    local function alive(d)
+        assert(job.status=="running" and cache and cache.db==db and cache.epoch==epoch and S.Revision(db)==revision,"Retired display build")
+        if d then
+            local token=S.Token(db,d.guid,d.id)
+            assert(job.status=="running" and cache.epoch==epoch and cache.db==db and S.Revision(db)==revision and token==d.token,"Changed display source")
+        end
+    end
+    local function metrics()
+        job.work.entries=#cache.entries; job.work.units=cache.units
+        job.work.maxEntries=math.max(job.work.maxEntries,#cache.entries)
+        job.work.maxUnits=math.max(job.work.maxUnits,cache.units)
+        assert(#cache.entries<=displayLimit and cache.units<=displayBudget,"Display cache bound")
+    end
+    local function dropSelection()
+        if cache.selection then cache.units=cache.units-cache.selection.cost; cache.selection=nil end
+    end
+    local function remove(index)
+        local e=cache.entries[index]; dropSelection()
+        cache.units=cache.units-e.cost; table.remove(cache.entries,index); job.work.evictions=job.work.evictions+1
+    end
+    local function retained(e)
+        for _,v in ipairs(cache.entries) do if v==e then return true end end
+        return false
+    end
+    local function lookup(d)
+        local found
+        for k=#cache.entries,1,-1 do
+            local e=cache.entries[k]; local old=e.descriptor
+            if old.guid==d.guid and old.id==d.id then
+                if old.token~=d.token then remove(k)
+                elseif old.generation==d.generation and old.archived==d.archived then found=e end
+            end
+        end
+        return found
+    end
+    local ok=pcall(function()
+        assert(cache,"Display cache required")
+        cache.epoch=cache.epoch+1; epoch=cache.epoch
+        if cache.db~=db then cache.db=db; cache.entries={}; cache.selection=nil; cache.units=displayReserve; cache.tick=0 end
+        revision=S.Revision(db)
+        assert(S.IsHandle(db) and S.Check(db),"Ready storage/cache required"); alive()
+        opts=assert(C.Copy(options or {})); alive()
+        sourceFresh=sessions or {}; fresh={}
+        assert(type(opts)=="table" and type(sourceFresh)=="table" and getmetatable(sourceFresh)==nil,"Invalid display inputs")
+        assert(locale==nil or type(locale)=="string","Invalid presentation locale")
+        metrics()
+    end)
+    if not ok then return stop("failed","Dashboard build setup failed") end
+    local function scalarInclude(d)
+        local name,realm=d.c.name,d.c.realm
+        if opts.character and opts.character~="" and not
+            (name:lower():find(opts.character:lower(),1,true) or realm:lower():find(opts.character:lower(),1,true) or
+             (name.."-"..realm):lower():find(opts.character:lower(),1,true) or d.guid==opts.character) then return false end
+        if opts.professionFamily~=nil and opts.professionFamily~=d.identity.profession then return false end
+        local profession=d.identity.name or D.families[d.identity.profession] or tostring(d.id)
+        if opts.profession and opts.profession~="" and not
+            (profession:lower():find(opts.profession:lower(),1,true) or tostring(d.id)==opts.profession) then return false end
+        return true
+    end
+    local function evidence(d,g,row)
+        local id=g.identity; local cap=id and D.Capabilities(id)
+        local eligible=cap and not row.archived and not g.archived and g.generation==row.generation and
+            id.skillLineID==row.id and id.profession==row.professionFamily
+        local e={guid=row.guid,id=row.id,generation=row.generation,family=row.professionFamily,
+            token=d.token,eligible=eligible==true,concentration=eligible and cap.concentration==true or false}
+        local f=g.fields and g.fields.concentration; local l,a=f and f.last,f and f.attempt; local v=l and l.value
+        if eligible and l and a and l.status=="observed" and a.status=="observed" and type(v)=="table" then
+            e.provenance={status=l.status,generation=l.generation,observedAt=l.observedAt,source=l.source,build=l.build,
+                attemptedStatus=a.status,attemptedAt=a.attemptedAt,attemptedSource=a.source,
+                id=v.id,quantity=v.quantity,maxQuantity=v.maxQuantity,
+                rechargingCycleDurationMS=v.rechargingCycleDurationMS,rechargingAmountPerCycle=v.rechargingAmountPerCycle}
+        end
+        return e
+    end
+    local function emit(e)
+        local d=e.descriptor; alive(d)
+        local row=displayProjection(e.template); alive(d)
+        local ev=displayProjection(e.evidence,d.token); alive(d)
+        row.isCurrentCharacter=currentGUID(opts.currentPlayerGUID)==row.guid and true or nil
+        if attentionMatches(row,opts.attention) then
+            rows[#rows+1]=row; job.scrollEvidence[row]=ev; refs[row]=e
+            job.work.emitted=job.work.emitted+1
+        end
+    end
+    local function prepare(d,e,expanded)
+        alive(d)
+        local session=not d.archived and fresh[d.guid..":"..d.id] or nil
+        local key={c=d.c,identity=d.identity,session=session,now=now,locale=locale,row=rowFunction}
+        if e and displayEqual(e.key,key) then
+            cache.tick=cache.tick+1; e.used=cache.tick; job.work.hits=job.work.hits+1; emit(e); return
+        end
+        local g=e and e.expanded or expanded
+        assert(g,"Missing expanded display record")
+        local copiedSession=session and assert(C.Copy(session)); alive(d)
+        -- Row may return payload aliases or a wrapper may retain its arguments.
+        -- Clone only on preparation, never on template/selection hits or paint.
+        local rowInput=displayProjection({g=g,c=d.c}); alive(d)
+        local row=rowFunction(d.guid,rowInput.c,d.id,rowInput.g,copiedSession,now,d.archived); alive(d)
+        job.work.rows=job.work.rows+1; job.work.prepared=job.work.prepared+1
+        -- Detach even from a callback's retained returned projection. No mutable
+        -- row/evidence ever crosses from the cache to a public completed view.
+        local template=displayProjection(row); alive(d)
+        local ev=evidence(d,g,template); alive(d)
+        local ownedDescriptor=displayProjection(d,d.token); alive(d)
+        local ownedKey={c=ownedDescriptor.c,identity=ownedDescriptor.identity,session=session and displayProjection(session),
+            now=now,locale=locale,row=rowFunction}
+        alive(d)
+        local expandedCost=e and e.expandedCost or displayCost(g)
+        local variantCost=displayCost({descriptor=ownedDescriptor,key=ownedKey,template=template,evidence=ev},d.token)
+        local candidate={descriptor=ownedDescriptor,key=ownedKey,expanded=g,expandedCost=expandedCost,
+            template=template,evidence=ev,cost=expandedCost+variantCost+512}
+        alive(d)
+        if e then for k,v in ipairs(cache.entries) do if v==e then remove(k); break end end end
+        if candidate.cost<=displayBudget-displayReserve then
+            dropSelection()
+            while #cache.entries>0 and (#cache.entries>=displayLimit or cache.units+candidate.cost>displayBudget) do
+                local oldest=1
+                for k=2,#cache.entries do if cache.entries[k].used<cache.entries[oldest].used then oldest=k end end
+                remove(oldest)
+            end
+            if #cache.entries<displayLimit and cache.units+candidate.cost<=displayBudget then
+                cache.tick=cache.tick+1; candidate.used=cache.tick
+                cache.entries[#cache.entries+1]=candidate; cache.units=cache.units+candidate.cost
+            end
+        end
+        metrics(); emit(candidate)
+    end
+    local function less(a,b)
+        if a.isCurrentCharacter~=b.isCurrentCharacter then return a.isCurrentCharacter==true end
+        local mode,column=opts.sort,opts.sortColumn
+        if C.Integer(column,1) and column<=#V.columns then
+            local av,bv=a.sortValues[column],b.sortValues[column]
+            if av==nil and bv~=nil then return false elseif av~=nil and bv==nil then return true end
+            if av~=bv then if opts.sortDescending==true then return av>bv end; return av<bv end
+        elseif mode=="concentration" or mode=="moxie" or mode=="enchant" or mode=="progression" then
+            local key=mode=="enchant" and "enchantMissing" or mode; local av,bv=a[key],b[key]
+            if av==nil and bv~=nil then return false elseif av~=nil and bv==nil then return true end
+            if av~=bv then
+                if mode=="enchant" then return av==true end
+                if mode=="progression" then return av<bv end
+                return av>bv
+            end
+        elseif a.priority~=b.priority then return a.priority<b.priority end
+        if a.guid~=b.guid then return a.guid<b.guid end
+        if a.id~=b.id then return a.id<b.id end
+        return a.generation<b.generation
+    end
+    local function completeSelection()
+        alive(); assert(S.Check(db),"Display storage changed"); alive()
+        -- Bound retained selection references independently of account-sized rows.
+        dropSelection()
+        if #rows<=displayLimit then
+            local selection={key=selectionKey,refs={}}
+            for _,row in ipairs(rows) do
+                local e=refs[row]
+                if not retained(e) then metrics(); return end
+                selection.refs[#selection.refs+1]=e
+            end
+            -- References cost fixed edges; don't recursively recost expansions.
+            local cost=displayCost(selection.key)+512+#selection.refs*32
+            alive() -- accounting may reenter; never overwrite a newer selection
+            if cache.units+cost<=displayBudget then selection.cost=cost; cache.selection=selection; cache.units=cache.units+cost end
+        end
+        metrics()
+    end
+    function job:Step()
+        if self.status~="running" then return self end
+        if busy then return stop("failed","Reentrant dashboard build") end
+        busy=true; self.steps=self.steps+1
+        local ok=pcall(function()
+            alive()
+            if self.phase=="freshness" then
+                local key,value=next(sourceFresh,freshCursor)
+                if key~=nil then
+                    assert(type(key)=="string" and #key<=4096,"Invalid freshness key")
+                    local owned=assert(C.Copy(value)); alive(); freshCursor=key; fresh[key]=owned; freshCount=freshCount+1; return
+                end
+                -- Database identity is already an exact owner/binding check in
+                -- alive(), not a table whose contents certify an identity.
+                selectionKey={revision=revision,sessions=fresh,options=opts,now=now,locale=locale,row=rowFunction}
+                local candidate=cache.selection
+                if candidate and displayEqual(candidate.key,selectionKey) then
+                    selectionHit=candidate; selectionCursor=1; self.work.selectionHits=1; self.phase="selection"
+                else
+                    iterator=S.NewDisplayIterator(db,opts.archived==true); alive()
+                    assert(iterator.status=="running","Display iterator unavailable"); self.phase="rows"
+                end
+                return
+            end
+            if self.phase=="selection" then
+                local e=selectionHit.refs[selectionCursor]
+                if not e then self.phase="verify-freshness"; return end
+                assert(retained(e),"Evicted selection"); alive(e.descriptor)
+                cache.tick=cache.tick+1; e.used=cache.tick; emit(e); selectionCursor=selectionCursor+1; return
+            end
+            if self.phase=="verify-freshness" then
+                local key,value=next(sourceFresh,verifyCursor)
+                if key==nil then
+                    assert(freshCount==verifiedCount,"Freshness directory changed")
+                    completeSelection(); alive(); self.rows=rows; stop("complete"); return
+                end
+                verifyCursor=key; verifiedCount=verifiedCount+1
+                local owned=assert(C.Copy(value)); alive()
+                assert(fresh[key]~=nil and displayEqual(fresh[key],owned),"Freshness changed"); return
+            end
+            if self.phase=="rows" then
+                iterator:Step(); alive()
+                assert(iterator.status=="running" or iterator.status=="complete","Display iterator failed")
+                if iterator.record then
+                    assert(waiting,"Unexpected display record"); local d=waiting
+                    local g=displayProjection(iterator.record.g); alive(d)
+                    job.work.expansions=job.work.expansions+1; waiting=nil; prepare(d,nil,g)
+                elseif iterator.item then
+                    local d=displayProjection(iterator.item,iterator.item.token); alive(d)
+                    if scalarInclude(d) then
+                        local e=lookup(d); alive(d)
+                        if e then prepare(d,e) else waiting=d; assert(iterator:RequestRecord(),"Display request failed"); alive(d) end
+                    end
+                end
+                if iterator.status=="complete" then self.phase="sort" end
+                return
+            end
+            local operations=0
+            while operations<128 do
+                if width>=#rows then self.phase="verify-freshness"; break end
+                if not i then mid=math.min(left+width-1,#rows); right=math.min(left+2*width-1,#rows); i=left; j=mid+1; out=left end
+                if out>right then
+                    left=left+2*width; i=nil
+                    if left>#rows then rows,buffer=buffer,rows; width=width*2; left=1 end
+                else
+                    local takeLeft
+                    if i>mid then takeLeft=false elseif j>right then takeLeft=true
+                    else if operations>=127 then break end; takeLeft=not less(rows[j],rows[i]); operations=operations+1 end
+                    if takeLeft then buffer[out]=rows[i]; i=i+1 else buffer[out]=rows[j]; j=j+1 end
+                    out=out+1; operations=operations+1
+                end
+            end
+            self.work.operations=self.work.operations+operations; self.work.maxOperations=math.max(self.work.maxOperations,operations)
+        end)
+        busy=false
+        if not ok and self.status=="running" then stop("failed","Dashboard build rejected; saved data retained") end
+        if self.status=="failed" or self.status=="cancelled" then stop(self.status,self.reason) end
+        return self
+    end
+    return job
+end
+
 -- Schema2 never drains an account iterator/sort on the caller's stack. Legacy
 -- Build above deliberately remains synchronous for actual schema1 callers.
-function V.NewBuildJob(db,sessions,options,now)
+function V.NewBuildJob(db,sessions,options,now,displayCache,presentationLocale)
+    if displayCache~=nil then return newCachedBuildJob(db,sessions,options,now,displayCache,presentationLocale) end
     local S=NS.Storage
     local job={status="running",completed=false,steps=0,phase="freshness",scrollEvidence={},work={rows=0,operations=0,maxOperations=0}}
     local rows,buffer,iterator,opts,fresh,revision,busy={},{},nil,nil,nil,nil,false
