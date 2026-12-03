@@ -21,10 +21,14 @@ knowledge progression and generates shopping lists exportable to Auctionator.
 - U22 startup dot/Concentration-estimate auto-recovery is user-confirmed2026-11-28:
   both are initially absent on regular startup, then appear without manual Refresh.
   This accepts automatic recovery, not immediate first-paint display or measured latency.
-- **Current priority is responsive dashboard performance, before guides.** U17a functionality
-  is user-confirmed but scrolling still has an obvious performance hit. U17b caching/scalar
-  timer is locally accepted; native ordinary-use/performance feedback is pending. Neither
-  local CPU gains nor earlier reported improvement establishes native smoothness acceptance.
+- **Current priority is the first complete Inscription guide — planning before implementation.**
+  User confirms2026-11-29 dashboard performance has improved sufficiently for now; revisit
+  only if it becomes a problem again. This is a practical priority/acceptance decision, not
+  measured FPS/latency or universal native-path certification. The standalone Lua-process
+  crash investigation remains deferred. [Revised guide design](docs/guides/inscription-proposal.md)
+  is user-approved2026-11-29 (“Yes, that looks better.”). G01 research/report is complete;
+  user now approves GP01 development-only probe implementation/local tests. Installation,
+  native use and any gameplay action remain separately gated in TASKS.
 - **Performance over perfect passive freshness:** user prefers precomputed/read-mostly,
   source-invalidated display and permits simplifying low-impact repeated display checks.
   Saved-data/write safety and unknown/observed/estimated honesty stay strict. D07 records
@@ -117,11 +121,14 @@ confirmed missing item or confirmed absent enchant. Remaining API semantics stay
   Enchanting, Engineering, Inscription, Jewelcrafting, Leatherworking, Tailoring**, plus
   **Herbalism, Mining, Skinning, Cooking and Fishing** under the full-overview priority.
   All thirteen have dashboard implementation; focused acceptance does not establish every
-  capability/API edge. Older expansions and Archaeology are excluded. Verify APIs under Q03.
+  capability/API edge. Older expansions/Archaeology are outside current delivery scope;
+  user2026-11-29 requests architecture that can later add previous/upcoming-expansion
+  profession guides, not immediate coverage or expanded dashboard rows. Verify APIs under Q03.
 - Build personal-first, structured for later publication. Distribution-platform integration
   and broad localization remain deferred, not correctness or saved-data safety.
-- Dashboard coverage and current performance priority precede **one complete Inscription
-  guide**, then wider guide coverage. Guide work remains committed but unbuilt, not cancelled.
+- Dashboard coverage is implemented and performance is sufficient for now (user2026-11-29).
+  Next is **one complete Inscription guide**, then wider guide coverage. Plan its approach
+  and UI for approval before implementation; guides remain unbuilt, not cancelled.
 - Verified crafting and gathering identity/currency/stat mappings retain exact provenance;
   no repeated accepted Knowledge capture, identifier interview or routine native suite is
   requested. Inclusion of a supplied enchant ID/category is not universal rank/amount proof.
@@ -268,8 +275,9 @@ confirmed missing item or confirmed absent enchant. Remaining API semantics stay
   Full refresh/handoff/direct/repair audits, cold widget binding/geometry/idle checks remain
   residual. First cache fill costs more. Local timings/mock counts do not prove native FPS,
   active fallback frequency or latency; cheaper rebuilding does not establish smooth scrolling.
-- Next is ordinary U17b feedback, not a new writer/marker/dump or repeated accepted tests.
-  Further optimizations require a complete approved task. [U17b review](docs/dashboard/performance-u17b-review.md),
+- User2026-11-29 considers dashboard performance sufficient for now; no further performance
+  feedback/test/optimization round is queued. Revisit only if it becomes a problem again,
+  under a complete approved task. [U17b review](docs/dashboard/performance-u17b-review.md),
   [profile](docs/dashboard/performance-profile-2026-11-21.md), [current TASKS](TASKS.md).
 
 Sources: confirmed mockup/table/hover/Details/U04/U05/storage and later U06–U17b/P01–P04/R01–R04
@@ -285,6 +293,26 @@ decisions. [D07 history](docs/decisions/D07-history.md), [Q05](docs/questions/Q0
   recipes, and user-selected branches. Prices may select approved alternatives, not
   invent untested routes. A universal optimizer remains parked in P02.
 - Use Lua/native UI, saved snapshots, and a separately loadable guide module.
+- User2026-11-29: the dashboard selects the character/profession; its guide action opens
+  that exact scope. No guide character selector. `/ca guide` is current-character-only,
+  with profession selection or an explicit argument such as `/ca guide inscription`.
+- Revised design approved2026-11-29: **Route / Shopping** only; Knowledge-ready initially,
+  Budget stop and Maximum skill plus a separate **First-craft Knowledge** route. Full first-
+  craft completion requires validated catalogue/reward coverage and explicit unknown/locked
+  opportunities, not just observed learned recipes. Relevant access guidance remains inline.
+- Bare `/ca guide` opens the current character's sole supported learned profession, otherwise
+  offers a current-character-only profession chooser; an explicit profession argument never
+  inherits dashboard-alt scope. Preserve existing Profession-click → Details.
+- Approved packaging direction: shared load-on-demand guide engine/UI plus one load-on-demand
+  content addon per expansion, Midnight Inscription first. Future old/upcoming packs do not
+  expand current dashboard rows or establish their API/content support. Concrete bridge/
+  schema/TOC and runtime compatibility remain separately gated implementation details.
+- User2026-11-29: investigative code unlikely to belong in production must live in
+  `CraftArmy_Diagnostics` or a similar **development-only addon**, excluded from every
+  production release package. GP01 uses a session-only `CraftArmy_GuideProbe` sibling to
+  preserve existing diagnostics/schema/evidence; it is not a production guide dependency.
+  Future release tooling must explicitly allowlist production addon folders and exclude
+  development addons. No release archive/tooling or installation is authorized by this choice.
 - **Inscription is the first complete guide**, chosen for the user's available test
   alts. This replaces the assistant's unaccepted Tailoring-first recommendation.
 - Source: Round 2 recommendations 4/5 accepted and explicit answer 6, 2026-11-05.
@@ -309,9 +337,20 @@ decisions. [D07 history](docs/decisions/D07-history.md), [Q05](docs/questions/Q0
 - Default routes do not spend concentration. Show Moxie-priced recipe unlocks
   explicitly; require opting into their branches before including the costs. Explain
   when avoiding a resource prevents reaching a target.
-- Selecting a guide step opens the recipe; crafting uses WoW's normal interface.
-  Observe results and update progress. No automatic crafting, buying, or knowledge
-  spending.
+- Recipe navigation and observed-result progression remain required. User2026-11-29 asks
+  for a per-step manual Craft button if feasible, refining the earlier native-UI-only
+  execution choice. Static API/native-source evidence is promising, not client permission/
+  safety validation; no production action implementation or live craft is authorized.
+- Revised design approved2026-11-29: feasibility-gated **Craft 1**, explicit reagent/resource
+  allocation, default Concentration off, no queue/automatic retry. Initially hand order
+  review/claim/craft/fulfill to native UI. A listing alone never reduces shopping demand;
+  only explicit selection of a verified usable/claimed order permits a conditional variant,
+  with fallback restored on order loss and actual progress observed separately.
+- User2026-11-29 requests identifying observed crafting orders that meet a route step's
+  purpose and may reduce player-supplied reagents. Availability/quality/reward eligibility,
+  order navigation and correct material accounting remain feasibility-gated. Customer-bound
+  output cannot replace an owned intermediate. No automatic crafting, order claiming/
+  fulfillment, buying or Knowledge spending is authorized.
 - Source: Round 3 answers 2–6, 2026-11-05. Replaces the earlier proposed per-route
   export-list naming scheme. Details/history: [Q07](docs/questions/Q07.md).
 
@@ -345,6 +384,10 @@ decisions. [D07 history](docs/decisions/D07-history.md), [Q05](docs/questions/Q0
   how recurring sources are unlocked.
 - Track completion where reliably observable. Unknown completion is not incomplete.
 - Distinguish knowledge earned now from future knowledge access unlocked.
+- User2026-11-29: keep relevant guidance/first-craft acquisition within route options,
+  not a dedicated Knowledge tab or general acquisition manager. Other addons may cover
+  broader acquisition. Possible weekly-source dashboard column(s) are future separate
+  design work, not a current dashboard/weekly-tracker implementation request.
 - Defer a full weekly checklist/reset tracker; see [P03](docs/parking-lot/P03.md).
 - Source: user accepted Round 4 recommendation 1, 2026-11-05.
 - Refines D03/D06/D08; history: [Q08](docs/questions/Q08.md).

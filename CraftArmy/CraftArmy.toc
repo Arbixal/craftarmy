@@ -1,4 +1,4 @@
-## Interface: 120105
+## Interface: 120107
 ## Title: CraftArmy
 ## Notes: Read-only crafting snapshots and compact dashboard
 ## Version: 0.2.0-mvp

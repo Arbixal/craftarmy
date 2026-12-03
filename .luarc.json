@@ -1,0 +1,48 @@
+{
+    "runtime.version": "Lua 5.1",
+    "runtime.builtin": {
+        "io": "disable",
+        "os": "disable",
+        "package": "disable",
+        "debug": "disable"
+    },
+    "completion.autoRequire": false,
+    "workspace.ignoreDir": [
+        "artifacts",
+        "backups",
+        "captures",
+        "exports",
+        "tmp",
+        "dist",
+        "WTF",
+        "SavedVariables",
+        ".cache",
+        "__pycache__",
+        ".venv",
+        "venv",
+        ".git",
+        ".opencode",
+        ".vscode",
+        ".idea",
+        "docs",
+        "media",
+        "CraftArmy/Media",
+        "tools",
+        "tests"
+    ],
+    "workspace.useGitIgnore": true,
+    "workspace.checkThirdParty": "Disable",
+    "workspace.preloadFileSize": 2048,
+    "diagnostics.ignoredFiles": "Disable",
+    "diagnostics.globals": [
+        "CreateFrame",
+        "UIParent",
+        "SlashCmdList",
+        "CraftArmyDB",
+        "SLASH_CRAFTARMY1",
+        "CraftArmyDiagnosticsDB",
+        "SLASH_CRAFTARMYDIAGNOSTICS1",
+        "SLASH_CRAFTARMYGUIDEPROBE1"
+    ],
+    "format.enable": false
+}

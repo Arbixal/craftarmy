@@ -1,0 +1,10 @@
+## Interface: 120107
+## Title: CraftArmy Guide Probe (Development Only)
+## Version: 0.1.2-dev
+## Notes: Development-only manual read-only, session-only probe; excluded from production release archives.
+## X-CraftArmy-DevelopmentOnly: 1
+
+Core.lua
+Capture.lua
+SelfTests.lua
+Commands.lua

@@ -110,6 +110,21 @@ unapproved or non-executable queue. Use `agent-handoff` across every agent bound
 Inspect scripts before running approved commands. Use the current task/README commands
 and acceptance requirements rather than historical delivery instructions.
 
+### Lua lint and formatting
+
+At each Lua-changing implementation checkpoint, check changed Lua files for lint and
+formatting issues. Before final delivery, run from the project root:
+
+```sh
+luacheck --config .luacheckrc CraftArmy CraftArmy_Diagnostics CraftArmy_GuideProbe tests
+stylua --check --config-path .stylua.toml CraftArmy CraftArmy_Diagnostics CraftArmy_GuideProbe tests
+```
+
+Inspect configurations first and use approved, installed tools. Report missing tools
+and failed/unrun checks honestly. Distinguish existing findings from new issues; do
+not suppress diagnostics or broadly reformat unrelated code to obtain PASS. These
+checks supplement—not replace—the task’s required tests.
+
 - Diagnostic structural check: `python3 tools/check_diagnostics.py`.
 - Pure Lua fixture entrypoint: `lua5.1 tests/run.lua`, only if already available;
   the in-client alternative is `/cad selftest` when a focused native check is authorized.

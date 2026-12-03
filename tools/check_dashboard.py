@@ -29,6 +29,16 @@ def anchors(text):
     return result
 
 
+def diagnostic_baseline_bytes(name, path):
+    data = path.read_bytes()
+    if name == "CraftArmy_Diagnostics/CraftArmy_Diagnostics.toc":
+        marker = b"## Interface: 120107\n"
+        if not data.startswith(marker) or data.count(b"## Interface:") != 1:
+            return b"IF01 invalid diagnostic Interface"
+        return data.replace(marker, b"## Interface: 120105\n", 1)
+    return data
+
+
 def check():
     errors = []
     for name in REQUIRED:
@@ -53,7 +63,7 @@ def check():
                 errors.append(f"unsafe/missing TOC entry: {line}")
     if entries != ORDER:
         errors.append("TOC order must match exact eleven-file manifest, no duplicates")
-    for key, value in {"Interface": "120105", "Version": "0.2.0-mvp", "SavedVariables": "CraftArmyDB"}.items():
+    for key, value in {"Interface": "120107", "Version": "0.2.0-mvp", "SavedVariables": "CraftArmyDB"}.items():
         if metadata.get(key) != value:
             errors.append(f"expected {key}: {value}")
     if not metadata.get("Title"):
@@ -80,7 +90,7 @@ def check():
         errors.append("expected eight reviewed diagnostic hashes")
     for name, digest in reviewed.items():
         path = (ROOT / name).resolve()
-        if not path.is_relative_to(ROOT) or not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+        if not path.is_relative_to(ROOT) or not path.is_file() or hashlib.sha256(diagnostic_baseline_bytes(name, path)).hexdigest() != digest:
             errors.append(f"diagnostic baseline changed: {name}")
     documents = [p for p in ROOT.rglob("*.md")
                  if not any(part.startswith(".") for part in p.relative_to(ROOT).parts)]
