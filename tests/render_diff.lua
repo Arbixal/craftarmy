@@ -1,10 +1,13 @@
 -- U16b private fixtures / actual production callbacks, not native latency evidence.
 local function read(path)
-    local f=assert(io.open(path,'r')); local s=f:read('*a'); f:close(); return s
+    local f = assert(io.open(path, "r"))
+    local s = f:read("*a")
+    f:close()
+    return s
 end
-local helpers=assert(read('tests/refresh_continuity.lua'):match('^(.-)\ncase%('))
-local common=assert(read('tests/scroll_performance.lua'):match('local tests=%[=%[(.-)\ncase%('))
-local tests=[=[
+local helpers = assert(read("tests/refresh_continuity.lua"):match("^(.-)\ncase%("))
+local common = assert(read("tests/scroll_performance.lua"):match("local tests = %[=%[(.-)\ncase%("))
+local tests = [=[
 local function measure(ui,e,c,prime,body)
     local armed=false
     local s={widget=0,Check=0,Active=0,Read=0,Copy=0,heavy=0,Clock=0,Estimate=0,build=0,identity=0,paints=0,methods={}}
@@ -30,13 +33,16 @@ local function measure(ui,e,c,prime,body)
         return old(v,...)
     end end)
     wrap(c,'Now',function(old) return function(...) if armed then s.Clock=s.Clock+1 end; return old(...) end end)
-    wrap(V,'ConcentrationEstimate',function(old) return function(...) if armed then s.Estimate=s.Estimate+1 end; return old(...) end end)
+    wrap(V,'ConcentrationEstimate',function(old) return function(...) if armed then s.Estimate=s.
+        Estimate+1 end; return old(...) end end)
     for _,k in ipairs({'NewBuildJob','Row','Build'}) do wrap(V,k,function(old) return function(...)
         if armed then s.build=s.build+1 end; return old(...)
     end end) end
-    wrap(S,'NewIterator',function(old) return function(...) if armed then s.build=s.build+1 end; return old(...) end end)
+    wrap(S,'NewIterator',function(old) return function(...) if armed then s.build=s.build+1 end; return
+        old(...) end end)
     wrap(table,'sort',function(old) return function(...) if armed then s.build=s.build+1 end; return old(...) end end)
-    wrap(e,'UnitGUID',function(old) return function(...) if armed then s.identity=s.identity+1 end; return old(...) end end)
+    wrap(e,'UnitGUID',function(old) return function(...) if armed then s.identity=s.identity+1 end;
+        return old(...) end end)
     local ok,why=xpcall(function()
         if prime then check(ui:Render(),'full test-only instrumentation priming outside measurement') end
         armed=true; body(s); armed=false
@@ -47,7 +53,8 @@ end
 local function bounded(s,paints,queuedRequests)
     eq(s.Clock,paints,'shared clocks'); eq(s.paints,paints,'actual range paints')
     eq(s.Active,0); eq(s.Read,0); eq(s.heavy,0); eq(s.build,0); eq(s.identity,0)
-    check(s.Estimate<=12*paints); check(s.Copy<=3*paints+(queuedRequests or 0),'one small snapshot per extra queued request')
+    check(s.Estimate<=12*paints); check(s.Copy<=3*paints+(queuedRequests or 0),
+        'one small snapshot per extra queued request')
     check(s.Check<=2*s.widget+256*paints,'full guards on real native boundaries')
 end
 case('U16b actual warmed48/96 wheel5 rejects redundant native widget workload',function()
@@ -63,7 +70,8 @@ case('U16b actual warmed48/96 wheel5 rejects redundant native widget workload',f
                 deltas[#deltas+1]=d
             end
         end)
-        print(string.format('U16b wheel rows=%d widgets=%d Check=%d Active=%d Read=%d Copy=%d heavy=%d Clock=%d Estimate=%d',
+        print(string.format('U16b wheel rows=%d widgets=%d Check=%d Active=%d Read=%d Copy=%d heavy=%d '
+            .. 'Clock=%d Estimate=%d',
             count,s.widget,s.Check,s.Active,s.Read,s.Copy,s.heavy,s.Clock,s.Estimate))
         for _,d in ipairs(deltas) do bounded(d,1) end
         bounded(s,5); check(s.widget<=5500,'native widget ceiling rejects U16a: '..s.widget)
@@ -219,7 +227,8 @@ case('U16b ledger stays flat bounded and independent of rows and scroll mileage'
         for w,settings in pairs(l.settings) do
             objects=objects+1; check(type(w)=='table','opaque widget key')
             for group,x in pairs(settings) do
-                entries=entries+1; check(type(group)=='string'); check(type(x.method)=='string' and type(x.fn)=='function')
+                entries=entries+1; check(type(group)=='string'); check(type(x.method)=='string' and
+                    type(x.fn)=='function')
                 check(x.n<=4); for n=1,x.n do check(type(x[n])~='table' and type(x[n])~='function') end
                 eq(x.settings,nil); eq(x.previous,nil); eq(x.row,nil)
             end
@@ -240,7 +249,8 @@ case('U16b cold full direct wrapped publication timer and selection paths never 
     end)
     check(selection.Active==12 and selection.widget>1500)
     withHook(ui,'Render',function(old) return function(self) return old(self) end end,function()
-        local wrapped=measure(ui,e,c,true,function() for n=1,5 do wheel(ui); ui.frame.scripts.OnUpdate(ui.frame,0) end end)
+        local wrapped=measure(ui,e,c,true,function() for n=1,5 do wheel(ui); ui.frame.scripts.OnUpdate(
+            ui.frame,0) end end)
         eq(wrapped.Active,0,'transparent wrapper retains U16a eligibility path')
         check(wrapped.widget>9000,'opaque wrapper conservatively writes full native state')
     end)
@@ -255,7 +265,8 @@ case('U16b warmed and cold complete surfaces and tooltips match forced direct Re
             local tooltips={}
             for _,shift in ipairs({false,true}) do
                 e.IsShiftKeyDown=function() return shift end; cell.scripts.OnEnter(cell)
-                tooltips[shift and 'shift' or 'normal']={lines=assert(C.Copy(e.GameTooltip.lines)),link=e.GameTooltip.link}
+                tooltips[shift and 'shift' or 'normal']={lines=assert(C.Copy(e.GameTooltip.lines)),link=
+                    e.GameTooltip.link}
             end
             check(ui:Render()); check(same(surface(ui),fast),'native full surface agrees at '..tostring(time))
             for _,shift in ipairs({false,true}) do
@@ -271,8 +282,10 @@ case('U16b mixed N/A class gear bars selection and invalid clocks agree with ful
     e.RAID_CLASS_COLORS={MAGE={r=.2,g=.4,b=.9}}
     check(S.Apply(c.db,{guid='own',name='Fixture',realm='Fixture',classToken='MAGE'},identity(specs[2]),{
         tool=C.Observation('observed',{slot=20,role='tool',exists=true,metadataReady=true,itemID=123,
-            link='item:123:8005:0',icon=123,rarity=3,rank=4,enchant={status='observed',present=true,id=8005,category='Multicraft'},
-            toolStat={status='observed',source='C_Item.GetItemStats:unenchant-link-v1',attemptedAt=100,observedAt=100,value='Resourcefulness'}},100,'private visual fixture')
+            link='item:123:8005:0',icon=123,rarity=3,rank=4,enchant={status='observed',present=true,id=
+                8005,category='Multicraft'},
+            toolStat={status='observed',source='C_Item.GetItemStats:unenchant-link-v1',attemptedAt=100,
+                observedAt=100,value='Resourcefulness'}},100,'private visual fixture')
     },100,'fixture'))
     ui:Refresh(); settle(); local verify=uiProof(ui,c,root)
     for _,at in ipairs({200,99,false}) do
@@ -338,7 +351,8 @@ case('U16b Retain Stop Drop hide pending and cancel remove ledger before demotio
         elseif mode=='hide' then ui.frame:Hide(); ui.frame.scripts.OnHide(ui.frame)
         else ui:Refresh(); if mode=='cancel' then ui:StopBuild() end end
         eq(ledger(ui),nil,'no reusable ledger '..mode)
-        if mode=='pending' then check(ui.widgets[1].cells[V.index.Name].currentDot.shown,'validated pending continuity stays visible')
+        if mode=='pending' then check(ui.widgets[1].cells[V.index.Name].currentDot.shown,
+            'validated pending continuity stays visible')
         elseif mode~='stop' then fallen(ui) end
     end
 end)
@@ -364,7 +378,8 @@ case('U16b native failures and queue then throw retain old semantics without par
     end
 end)
 case('U16b source clock token and setter reentry preserve newer paint build queue hide source state',function()
-    for _,boundary in ipairs({'Check','Token','Clock','Widget'}) do for _,mode in ipairs({'paint','build','queue','hide','source'}) do
+    for _,boundary in ipairs({'Check','Token','Clock','Widget'}) do for _,mode in ipairs({'paint',
+        'build','queue','hide','source'}) do
         local ui,e,c,st,root,settle=fixture()
         local t,key=S,boundary
         if boundary=='Clock' then t,key=c,'Now'
@@ -477,7 +492,8 @@ case('U16b F1 stale forwarded dispatch preserves newer ledger source work owner 
             eq(up(production,'writeEpoch'),epoch+1,'opaque retired parent still dirties physical reuse')
             check(newer.epoch~=up(production,'writeEpoch'))
             local before=writes
-            if queued then ui.frame.scripts.OnUpdate(ui.frame,0); eq(ui.offset,17,'newer queue survives stale forwarding')
+            if queued then ui.frame.scripts.OnUpdate(ui.frame,0); eq(ui.offset,17,
+                'newer queue survives stale forwarding')
             else ui:ScrollTo(10); eq(ui.offset,10) end
             check(writes>before,'next cold paint restores physical state despite preserved newer ledger')
             eq(p.text,'current physical state'); check(not ui.retained)
@@ -490,7 +506,8 @@ case('U16b F1 stale forwarded dispatch preserves newer ledger source work owner 
         verify()
     end
 end)
-case('U16b full audit still rejects unchanged-token compact record and catalogue corruption after ledger hits',function()
+case('U16b full audit still rejects unchanged-token compact record and catalogue ' ..
+    'corruption after ledger hits',function()
     for _,mode in ipairs({'record','catalogue'}) do
         local ui,e,c,st,root=rich(48); ui:ScrollTo(3); ui:ScrollTo(0); check(ledger(ui))
         local row=ui.rows[1]; local token=S.Token(c.db,row.guid,row.id)
@@ -504,7 +521,8 @@ case('U16b full audit still rejects unchanged-token compact record and catalogue
             check(found)
         end
         eq(S.Token(c.db,row.guid,row.id),token); local verify=unchanged(root); local reads=0
-        withHook(S,'Active',function(old) return function(...) reads=reads+1; return old(...) end end,function() ui:Refresh() end)
+        withHook(S,'Active',function(old) return function(...) reads=reads+1; return old(...) end end,
+            function() ui:Refresh() end)
         check(reads>0 and reads<=12); fallen(ui); eq(ledger(ui),nil); verify()
     end
 end)
@@ -539,7 +557,8 @@ case('U16b drag coalescing wheel cancellation latest targets and unchanged offse
     end)
     bounded(painted,1); eq(s.Clock,1); eq(s.paints,1); eq(s.Active,0); eq(s.Read,0); eq(s.heavy,0)
     check(s.Copy<=103,'100 existing queue snapshots plus paint options'); eq(ui.offset,13)
-    print(string.format('U16b drag100 totalWidget=%d totalCheck=%d totalCopy=%d paintWidget=%d paintCheck=%d paintCopy=%d paints=%d',
+    print(string.format('U16b drag100 totalWidget=%d totalCheck=%d totalCopy=%d paintWidget=%d ' ..
+        'paintCheck=%d paintCopy=%d paints=%d',
         s.widget,s.Check,s.Copy,painted.widget,painted.Check,painted.Copy,s.paints))
     s=measure(ui,e,c,true,function() for n=1,1000 do ui:ScrollTo(ui.offset) end end)
     eq(s.Clock,0); eq(s.paints,0); eq(s.Active,0)
@@ -551,9 +570,11 @@ case('U16b actual collector handoff still audits and atomically replaces coheren
         local f=assert(io.open(path,'r')); local s=f:read('*a'); f:close(); return s
     end
     local base=assert(readHelper('tests/profession_expansion.lua'):match('^(.-)\ncase%('))
-    local native=assert(readHelper('tests/refresh_continuity.lua'):match('(local function widgets%(e%).-)\nlocal specs='))
-    local collection=assert(readHelper('tests/collection_continuity.lua'):match('local tests=%[=%[(.-)\ncase%('))
-    local setup,renew,otherNS=assert(loadstring(base..'\n'..native..'\n'..collection..'\nreturn setup,renew,NS','u16b-collector-helpers'))()
+    local native=assert(readHelper('tests/refresh_continuity.lua'):match(
+        '(local function widgets%(e%).-)\nlocal specs ='))
+    local collection=assert(readHelper('tests/collection_continuity.lua'):match('local tests = %[=%[(.-)\ncase%('))
+    local setup,renew,otherNS=assert(loadstring(base..'\n'..native..'\n'..collection..
+        '\nreturn setup,renew,NS','u16b-collector-helpers'))()
     local ui,c,st,e,root,cmd,scan,frame,settle,w=setup(); local otherS=otherNS.Storage
     local reads=0
     withHook(otherS,'Active',function(old) return function(...) reads=reads+1; return old(...) end end,function()
@@ -569,7 +590,8 @@ case('U16b actual collector handoff still audits and atomically replaces coheren
     check(w.cells[V.index.Name].currentDot.shown and cell.estimate.shown); eq(cell.label.text,'~160/1000')
     eq(ledger(ui),nil,'pending view has no successful ready setter ledger')
     local verify=unchanged(root); st.at=300
-    while ui.buildJob do frame(); eq(cell.label.text,'~160/1000'); ui.buildDriver.scripts.OnUpdate(ui.buildDriver,.016) end
+    while ui.buildJob do frame(); eq(cell.label.text,'~160/1000'); ui.buildDriver.scripts.OnUpdate(ui.
+        buildDriver,.016) end
     verify(); eq(cell.label.text,'~240/1000'); check(ledger(ui))
 end)
 -- U16b F2: physical lifecycle continuations after a newer successful publication.
@@ -584,7 +606,8 @@ local function f2restore(ui,c,s,target,queued)
     eq(ui.rows,s.rows); eq(ui.completed,s.completed); eq(ui.buildJob,s.job); eq(ui.presentation,s.status); eq(c.db,s.db)
     local dirty=s.ledger.epoch~=up(ui.Render,'writeEpoch')
     check(not target.shown,'older real native write physically hid newer property')
-    if queued then ui.frame.scripts.OnUpdate(ui.frame,0); eq(ui.offset,17,'newer queued target survives lifecycle return')
+    if queued then ui.frame.scripts.OnUpdate(ui.frame,0); eq(ui.offset,17,
+        'newer queued target survives lifecycle return')
     else ui:ScrollTo(1); eq(ui.offset,1) end
     check(target.shown,'next actual ready scroll physically restores lifecycle-hidden property')
     check(dirty,'lifecycle/opaque return dirties physical-reuse epoch without erasing newer state')
@@ -639,7 +662,8 @@ local function f2demotion(mode)
     end
 end
 case('U16b F2 Retain native demotion continues after newer successful publication',function() f2demotion('retain') end)
-case('U16b F2 direct Render error cleanup after protected body continues after newer publication',function() f2demotion('error') end)
+case('U16b F2 direct Render error cleanup after protected body continues after ' .. 'newer publication',
+    function() f2demotion('error') end)
 case('U16b F2 StopBuild native scheduler continuation preserves newer owner and cold restoration',function()
     for _,throws in ipairs({false,true}) do
         local ui,e,c,st,root,settle=rich(48); local verify=unchanged(root)
@@ -726,7 +750,10 @@ case('U16b F2 lifecycle native return cannot overwrite a newer pending build que
     eq(ledger(ui),nil,'pending view never lends a ready setter ledger')
     settle(); check(w.shown and ledger(ui)); verify()
 end)
-print(string.format('U16b additive: %d groups passed; %d failed; %d assertions (synthetic, not native evidence)',passed,failed,checks))
+print(string.format('U16b additive: %d groups passed; %d failed; %d assertions (synthetic, not ' ..
+    'native evidence)',passed,failed,checks))
 return failed
 ]=]
-if assert(loadstring(helpers..'\n'..common..'\n'..tests,'render-diff'))()>0 then os.exit(1) end
+if assert(loadstring(helpers .. "\n" .. common .. "\n" .. tests, "render-diff"))() > 0 then
+    os.exit(1)
+end

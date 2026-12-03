@@ -1,11 +1,14 @@
 -- R04: real Dashboard/Storage/collector paths with synthetic native-compatible
 -- widgets. Not a native call trace, timing result or estimate-accuracy proof.
 local function read(path)
-    local f=assert(io.open(path,"r")); local text=f:read("*a"); f:close(); return text
+    local f = assert(io.open(path, "r"))
+    local text = f:read("*a")
+    f:close()
+    return text
 end
 -- Reuse helpers, never execute, rewrite or skip any existing runner's cases.
-local refresh=assert(read("tests/refresh_continuity.lua"):match("^(.-)\ncase%("))
-local ordinary=[=[
+local refresh = assert(read("tests/refresh_continuity.lua"):match("^(.-)\ncase%("))
+local ordinary = [=[
 local function blankGear(ui,row,role)
     ui.rows[row].gear[role]={exists=true,icon=123}
     check(ui:Render(),'actual icon-only Render')
@@ -48,12 +51,15 @@ case('R04 icon-only actual Render survives every ordinary pending callback',func
 end)
 local function bothFrozen(ui,fn,stillPending)
     local a,b=ui.widgets[1],ui.widgets[2]
-    frozenCalls(a.cells[V.index.Name].currentDot,a.cells[V.index.Concentration].estimate,a.cells[V.index.Concentration].label,function()
-        frozenCalls(b.cells[V.index.Name].currentDot,b.cells[V.index.Concentration].estimate,b.cells[V.index.Concentration].label,fn,stillPending)
+    frozenCalls(a.cells[V.index.Name].currentDot,a.cells[V.index.Concentration].estimate,a.cells[V.index
+        .Concentration].label,function()
+        frozenCalls(b.cells[V.index.Name].currentDot,b.cells[V.index.Concentration].estimate,b.cells[V.
+            index.Concentration].label,fn,stillPending)
     end,stillPending)
 end
 case('R04 early late accessory Tool and hidden blank labels preserve both own professions',function()
-    for _,row in ipairs({1,12}) do for _,mode in ipairs({'accessory1','accessory2','tool','empty','hidden','no-text'}) do
+    for _,row in ipairs({1,12}) do for _,mode in ipairs({'accessory1','accessory2','tool','empty',
+        'hidden','no-text'}) do
         local ui,e,c,st,root,settle,step=fixture()
         if mode=='hidden' then
             ui.rows[row].cells[V.index.Stat]=''
@@ -76,7 +82,8 @@ case('R04 early late accessory Tool and hidden blank labels preserve both own pr
         st.at=300
         while ui.buildJob do
             local job=ui.buildJob
-            bothFrozen(ui,function() ui.frame.scripts.OnUpdate(ui.frame,.016); step() end,function() return ui.buildJob==job end)
+            bothFrozen(ui,function() ui.frame.scripts.OnUpdate(ui.frame,.016); step() end,function()
+                return ui.buildJob==job end)
             if ui.buildJob==job then pending(ui); eq(ui.widgets[1].cells[V.index.Concentration].label.text,text) end
         end
         pending(ui); eq(ui.widgets[1].cells[V.index.Concentration].label.text,'~520/1000')
@@ -95,7 +102,8 @@ case('R04 mixed46 blank gear frozen labels bounded validation and historical con
     local verify=unchanged({root,c.fresh,ui.rows}); local active,estimates=0,0
     local guids,clocks=st.guidReads,st.clockReads
     withHook(S,'Active',function(old) return function(...) active=active+1; return old(...) end end,function()
-    withHook(V,'ConcentrationEstimate',function(old) return function(...) estimates=estimates+1; return old(...) end end,function()
+    withHook(V,'ConcentrationEstimate',function(old) return function(...) estimates=estimates+1; return
+        old(...) end end,function()
         bothFrozen(ui,function() ui:Refresh() end)
         eq(active,12,'only visible active validation'); eq(estimates,0,'no new prediction')
         eq(st.guidReads,guids+1); eq(st.clockReads,clocks+2,'unchanged existing refresh clocks')
@@ -108,7 +116,8 @@ case('R04 mixed46 blank gear frozen labels bounded validation and historical con
     eq(ui:ActionsReady(),false)
     for _,button in ipairs(ui.footer) do eq(button.style.SetEnabled[1],false) end
     local cc=ui.widgets[1].cells[V.index.Concentration]; cc.scripts.OnEnter(cc)
-    check(table.concat(e.GameTooltip.lines,'\n'):find('Previous saved values pending replacement',1,true),'historical hover')
+    check(table.concat(e.GameTooltip.lines,'\n'):find('Previous saved values pending replacement',1,true
+        ),'historical hover')
     local details=0; ui.details={Open=function() details=details+1 end,Refresh=function() end}
     local pc=ui.widgets[1].cells[V.index.Profession]; pc.scripts.OnMouseDown(pc,'LeftButton'); eq(details,0)
     while ui.buildJob do
@@ -158,21 +167,24 @@ case('R04 nil GetText reentry cannot touch newer paint job status hover or scrol
         end end,function() ui:Refresh() end)
         check(fired); eq(ui.rows,rows); eq(ui.buildJob,job); eq(ui.reason.text,status)
         check(e.GameTooltip.shown,'new hover remains'); eq(table.concat(e.GameTooltip.lines,'\n'),hover)
-        for widget,count in pairs(counts) do eq(#widget.calls,count,'no stale paint after post-GetText ownership check') end
+        for widget,count in pairs(counts) do eq(#widget.calls,count,
+            'no stale paint after post-GetText ownership check') end
         verify(); ui.frame.scripts.OnUpdate(ui.frame,.016); eq(ui.offset,2,'new queued scroll remains owned')
     end end
 end)
 ]=]
-local footer=[=[
-print(string.format('R04 %s: %d groups passed; %d failed; %d assertions (synthetic, not native evidence)',suite,passed,failed,checks))
+local footer = [=[
+print(string.format(
+    'R04 %s: %d groups passed; %d failed; %d assertions (synthetic, not native evidence)',suite,passed,
+    failed,checks))
 return passed,failed,checks
 ]=]
-local p,f,n=assert(loadstring(refresh..'\nlocal suite="ordinary"\n'..ordinary..footer,'R04-ordinary'))()
-local collectionSource=read('tests/collection_continuity.lua')
-local collectionHelpers=assert(collectionSource:match('local tests=%[=%[\n(.-)\ncase%('))
-local expansionHelpers=assert(read('tests/profession_expansion.lua'):match('^(.-)\ncase%('))
-local native=assert(read('tests/refresh_continuity.lua'):match('(local function widgets%(e%).-)\nlocal specs='))
-local collection=[=[
+local p, f, n = assert(loadstring(refresh .. '\nlocal suite="ordinary"\n' .. ordinary .. footer, "R04-ordinary"))()
+local collectionSource = read("tests/collection_continuity.lua")
+local collectionHelpers = assert(collectionSource:match("local tests = %[=%[\n(.-)\ncase%("))
+local expansionHelpers = assert(read("tests/profession_expansion.lua"):match("^(.-)\ncase%("))
+local native = assert(read("tests/refresh_continuity.lua"):match("(local function widgets%(e%).-)\nlocal specs ="))
+local collection = [=[
 local function frozenStep(ui,w,fn)
     local cell=w.cells[V.index.Concentration]; local dot=w.cells[V.index.Name].currentDot
     local dn,en,ln=#dot.calls,#cell.estimate.calls,#cell.label.calls
@@ -260,12 +272,14 @@ case('R04 blank-label requested handoff stays bounded with no UI acquisition',fu
     local function noAcquisition(n,fn)
         local pair=trapped[n]
         if not pair then return fn() end
-        hook(pair[1],pair[2],function() return function() acquisitions=acquisitions+1; error('unexpected UI acquisition '..pair[2]) end end,
+        hook(pair[1],pair[2],function() return function() acquisitions=acquisitions+1; error(
+            'unexpected UI acquisition '..pair[2]) end end,
             function() noAcquisition(n+1,fn) end)
     end
     noAcquisition(1,function()
     hook(S,'Active',function(old) return function(...) active=active+1; return old(...) end end,function()
-    hook(V,'ConcentrationEstimate',function(old) return function(...) estimates=estimates+1; return old(...) end end,function()
+    hook(V,'ConcentrationEstimate',function(old) return function(...) estimates=estimates+1; return old(
+        ...) end end,function()
     hook(e,'UnitGUID',function(old) return function(...) guids=guids+1; return old(...) end end,function()
     hook(r,'Now',function(old) return function(...) clocks=clocks+1; return old(...) end end,function()
         noReset(w,frame,true); eq(active,12); eq(estimates,0); eq(guids,1); eq(clocks,2)
@@ -279,7 +293,21 @@ case('R04 blank-label requested handoff stays bounded with no UI acquisition',fu
     verify(); eq(S.Token(r.db,'PRIVATE-GUID',2913),token)
 end)
 ]=]
-local cp,cf,cn=assert(loadstring(expansionHelpers..'\n'..native..'\n'..collectionHelpers..'\nlocal suite="collection"\n'..collection..footer,'R04-collection'))()
-p,f,n=p+cp,f+cf,n+cn
-print(string.format('R04 total: %d groups passed; %d failed; %d assertions',p,f,n))
-if f>0 then os.exit(1) end
+local cp, cf, cn = assert(
+    loadstring(
+        expansionHelpers
+            .. "\n"
+            .. native
+            .. "\n"
+            .. collectionHelpers
+            .. '\nlocal suite="collection"\n'
+            .. collection
+            .. footer,
+        "R04-collection"
+    )
+)()
+p, f, n = p + cp, f + cf, n + cn
+print(string.format("R04 total: %d groups passed; %d failed; %d assertions", p, f, n))
+if f > 0 then
+    os.exit(1)
+end

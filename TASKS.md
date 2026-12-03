@@ -4,6 +4,650 @@
 > Historical contracts are linked below, not active instructions.
 > Use `living-plan` for maintenance and `agent-handoff` before delegation.
 
+## L02 — Lua lint and formatting cleanup
+
+**CURRENT EXECUTABLE TASK2026-12-03:** user requests fixing Luacheck/StyLua findings. This
+supersedes the pre-tidy-up pause for THIS scoped source cleanup only; no guide feature work,
+native/install or Git operations authorized. Prior checkpoint bd7491fd5e43b9dc28e48539c95661deec555576
+was committed/pushed and tree clean; publication approval consumed. Primary owns task/design/
+review/acceptance; one synchronous implementer, no children/parallel agents.
+
+### Goal, why and comparison
+
+Make both exact maintained-root commands exit0 with diagnostics/settings unchanged, preserve
+runtime behavior and full test coverage. [L02 report](docs/references/lua-cleanup-l02.md)
+records inherited2351warnings/37style failures, method and limits. PRIMARY inspected configs,
+source-sensitive fixture setup and formatter support. No missing tools or design blocker.
+
+Immutable comparison manifest `artifacts/lua-cleanup-l02-2026-12-03-5ao4d1t3/manifest.json`
+captures clean actualHEADbd7491fd5e43b9dc28e48539c95661deec555576,244tracked nonsecret identities,
+index hash and all37Lua preimages in sibling `before/` mirror. That manifest/mirror NEVER
+changes. New logs/canonical formatted comparisons go ONLY in NEW child directories of this
+L02artifact root. No old/denied snapshot access, secret/runtime/private scan or packet rewrite.
+This is an explicitly scoped CURRENT cleanup comparison, not replacement of historical
+GP01/C1/IF01 hashes or a claim that their frozen checkers pass. Python checkers/metadata tests
+stay unchanged; their pre-existing historical-baseline/artifact-discovery limits remain open.
+
+### Exact writable manifest —39paths
+
+The37Lua paths below, ONLY L02 Run state/receipt area below in TASKS, and append-only Results
+in new docs/references/lua-cleanup-l02.md. PRIMARY owns contract; writer must not alter it or
+the report's existing authority/method prefix. All other files, configs, TOCs/versions,
+AGENTS/README/PLAN, Python/tools/old docs/evidence/assets and prior task history frozen.
+```
+CraftArmy/Collectors.lua
+CraftArmy/Commands.lua
+CraftArmy/Core.lua
+CraftArmy/Dashboard.lua
+CraftArmy/Data.lua
+CraftArmy/Details.lua
+CraftArmy/Knowledge.lua
+CraftArmy/KnowledgeCheck.lua
+CraftArmy/SelfTests.lua
+CraftArmy/Storage.lua
+CraftArmy/ViewModel.lua
+CraftArmy_Diagnostics/Commands.lua
+CraftArmy_Diagnostics/Core.lua
+CraftArmy_Diagnostics/Probes.lua
+CraftArmy_Diagnostics/SelfTests.lua
+CraftArmy_GuideProbe/Capture.lua
+CraftArmy_GuideProbe/Commands.lua
+CraftArmy_GuideProbe/Core.lua
+CraftArmy_GuideProbe/SelfTests.lua
+tests/collection_continuity.lua
+tests/cooking_enchant.lua
+tests/dashboard.lua
+tests/display_cache.lua
+tests/fontstring_continuity.lua
+tests/gathering_activation.lua
+tests/guide_probe.lua
+tests/legacy_ready_scroll.lua
+tests/native_viewport.lua
+tests/profession_completion.lua
+tests/profession_expansion.lua
+tests/refresh_continuity.lua
+tests/render_diff.lua
+tests/render_transactions.lua
+tests/run.lua
+tests/scroll_performance.lua
+tests/setter_allocation.lua
+tests/startup_recovery.lua
+```
+
+### Settled design and five-piece serial queue
+
+1. **Planning COMPLETE:** current comparison/39path scope/constraints/tests prepared PRIMARY.
+2. **Implementation — bounded SAME-writer checkpoints, report progress between calls:**
+   A) Inspect all affected sources/runners. Run18default reference suites from pristine
+   L02before mirror (same code, separate attribution/logs; no optional flags/old artifacts).
+   On failure STOP for PRIMARY classification before edits. Then pure formatting of exact37
+   paths with installed StyLua/config/--verify, archive exact formatted inputs/outputs/diff
+   and per-file verification results; parse37 and run full lint/style for remaining findings.
+   NO manual lint edits/test-anchor fixes in A. Return checkpoint even if routine work remains.
+   B) Correct lint findings in19addon Lua files only (including their SelfTests), retain
+   scoped binding map/manual delta vs verified formatted files; syntax/lint/style changed
+   files and probe793/diagnostic23 suites. Return checkpoint; no standalone test edits yet.
+   C) Correct18standalone Lua test findings and strictly equivalent source-extraction/private-
+   binding anchors required by formatting/renames. Preserve all assertions/case matrices/
+   loops/workloads/error expectations. No role/config/fixture/environment relaxation. Parse/
+   lint/style/full suites, return checkpoint before final validation. Block on an unapproved
+   design fork or unexplained behavior change; do not choose runtime fixes to clear warnings.
+3. **Testing/documentation:** SAME writer full six groups below, preservation/freeze and
+   appended Results, return. No self-review/acceptance; later corrections same writer.
+4. **Independent review:** full current scope plus semantic delta vs verified formatting;
+   read-only verifier, prior executable denials remain NOT RUN; PRIMARY persists complete
+   findings/gate before correction/acceptance. Platform N/A: no CI/hosting/IAM/release changes.
+5. **PRIMARY acceptance:** exact reviewed revision, separate full six groups; static/local
+   acceptance distinct from native/release. No staging/commit/push from prior permission.
+
+Allowed lint mechanics: whitespace/wrapping/comments and byte-equivalent literal splitting;
+scope-aware local/argument/loop renames, conventional ignored placeholders preserving argument
+positions and all side-effectful evaluation; shadow fixes preserving correct lexical binding,
+public names and receiver semantics. Preserve debug-inspected private bindings or strictly
+map equivalent names in tests; never switch actual-production checks to mocks. Test-only
+rawget/rawset for intentional standard-library probes/hooks is permitted only with the same
+observed predicate/hook/restore/fault behavior, not as a blanket way to hide global writes.
+No automatic purchases/crafts/Knowledge/Concentration/order/Auctionator/new APIs or runtime
+features. No removal of validation, coverage, timing limits, stress sizes or difficult cases.
+
+### Required validation — six groups, writer3 and PRIMARY5 separately
+
+Inspect configs/scripts first; installed tools only. Logs below L02 NEW run directories,
+exact argv/exit/full stdout-stderr/hashes/attribution. No prior packet overwrite or new tool
+installation. Announce long indivisible suites; failures keep actual exit/coverage and stop
+for PRIMARY classification, never unbounded retry or reduced coverage/limits.
+
+1. `luacheck --config .luacheckrc CraftArmy CraftArmy_Diagnostics CraftArmy_GuideProbe tests`
+   —37files,0warnings/0errors required. No ignores/suppression/config change.
+2. `stylua --check --config-path .stylua.toml CraftArmy CraftArmy_Diagnostics CraftArmy_GuideProbe tests`
+   —all37PASS; per-file initial pure-format --verify evidence retained separately. Formatter
+   writes authorized ONLY those37Lua paths; manual changes use patch, not broad text rewrites.
+3. Installed `luac5.1 -p <path>` for EACH of37files; no luac.out or fixture execution hidden
+   as parse, no parser/version downgrade or coverage loss.
+4. ALL18default standalone commands, serial, no flags, each full coverage; compare baseline
+   cases/assertions and candidate, keep intentional fault scenarios. Order: `lua5.1 tests/`
+   display_cache.lua,render_transactions.lua,native_viewport.lua,render_diff.lua,
+   scroll_performance.lua,cooking_enchant.lua,fontstring_continuity.lua,
+   collection_continuity.lua,refresh_continuity.lua,profession_completion.lua,
+   gathering_activation.lua,profession_expansion.lua,dashboard.lua,run.lua,
+   legacy_ready_scroll.lua,setter_allocation.lua,startup_recovery.lua,guide_probe.lua.
+   No optional --baseline/--pre-f1 ignored historical-code execution. Reference runs use the
+   NEW pristine37file mirror at its root, inspected to have no external dependencies in
+   default mode. Known intermittent Lua process SIGSEGV is NOT solved by this cleanup;
+   on crash record INCOMPLETE/FAIL exactly and return, do not start runtime investigation.
+5. Read-only manifest/scope/equivalence: all244baseline files outside owned39paths unchanged;
+   no new files except report/ignored own logs; original HEAD/index/config/TOC/old native/task
+   packets/old docs preserved. Compare all37 to original and verified-format baseline; explicit
+   manual binding/fixture-anchor/literal delta; all fixture coverage retained, hook/spy behavior
+   unchanged. Preserve TASKS outside only L02state and report before Results, with body hashes.
+   Runtime source changes here are intentional, never relabel old byte-hash guards as fresh
+   current PASS. Existing Python historical-checker/doc-snapshot limitations remain explicit;
+   no checklist skip or misleading aggregate ALL-PASS across non-current historical gates.
+6. `git diff --check -- CraftArmy CraftArmy_Diagnostics CraftArmy_GuideProbe tests TASKS.md docs/references/lua-cleanup-l02.md`
+   plus explicit UTF8/EOF/whitespace for new report; no staging. Local checks/mocks do not
+   certify new-client API behavior, native FPS/permissions or guide content completeness.
+
+### Report back
+
+At every stop: writer records done/checkpoint/blocked/exactresume, lint/style warnings/files/
+errors with code counts, parse and full-suite passed/failed/incomplete/unrun counts, actual
+commands/log identities, raw candidate path hashes+aggregate, scope/config/history protection,
+AST-format vs manual semantic delta and fixture preservation. Return full agent-handoff
+envelope. No active contract/other files while writer runs. PRIMARY owns user progress,
+finding persistence and final acceptance. Any required scope expansion returns first.
+
+<!-- L02_STATE_START -->
+**L02 Run state — COMPLETE,5/5complete, PRIMARY local acceptancePASS:**1planning,
+2implementation,3testing/documentation,4independent static review,5PRIMARY acceptance done.
+PRIMARY separately executed SIXgroups6/6PASS,59/59requiredchecksPASS,0failed/incomplete/unrun:
+exactfull lint0warnings/0errors/37files; style37PASS;parse37PASS;fresh18/18default runtime
+suitesPASS in originalorder, preserving reference summaries/assertioncounts/orderedcases;
+scope/equivalence/protection and whitespace/reportUTF8/EOF PASS. Five preservationproof
+subchecks freshly5/5PASS, separately counted. No sourcewrites during review/PRIMARY checks.
+Receipts NEW checkpoint5-primary/acceptance-results.json,commands.json,runtime-results.json,
+runtime-summary.json,final-protection.json; logs/hashes and effective primaryproof scripts
+retained. Primary batch checkpoints6/12/18 retained in conversation; no referencebatch rerun.
+Final state/report-only bookkeeping check follows this append; no sourcecheck invalidation.
+ReviewPASS frozen39target e8a1530e2bc5d5466cdaee0d5708bff73fb6e75c4c0fd176e7303d0cb9cfe2ef,
+source da7d40a517f82f76e94000edd940f25b826612b7f5d9238b6090ea47bc8d5290; no blockingfindings.
+Verifier ses_dc4672e25ffeF4tGVEJ9R2I5pf reviewed full postformatdelta/664bindings/15specials/
+literalfixtures/10anchors/14ranges/wrapper; no behavior/coverage/publickey regression found.
+Reviewer ran NO executablechecks. Initial readonly shell denied and not retried; HEAD/index/
+hash/inventory/endtree unavailable independently; fingerprints supplied, not recomputed.
+PRIMARY confirmed ALL39live hashes plus HEAD/index match frozenreviewtarget before this
+state/report append. Source remains frozen; docchanges now only attributed gatebookkeeping.
+Platform/.NET/React review N/A: no corresponding changes. Historical checker/SIGSEGV limits
+remain open; no new native/API/FPS/guidecontent/12.1.7compatibility acceptance. No activewriter/
+runtimejob after completion. At acceptance allchanges uncommitted and HEAD/index/configs/
+history preserved; subsequent explicitly approved publication below intentionally changes
+HEAD/index, without rebasing immutable acceptance/history receipts.
+
+**One-time L02 publication approval:** user now requests "commit and push these changes".
+PRIMARY may stage ONLY exact39L02paths (37Lua manifest above,TASKS.md,thisL02report), create
+one cleanup commit on main with parentbd7491fd5e43b9dc28e48539c95661deec555576, then normal
+non-force push HEAD to origin refs/heads/main at github.com/Arbixal/craftarmy. No tags,other
+branches,release/install/deployment/dependency or additional sourcecleanup. Source37matches
+acceptedaggregate da7d40a517f82f76e94000edd940f25b826612b7f5d9238b6090ea47bc8d5290; onlythis
+state/report approval notes changed after review. PRIMARY preflight: exact39scope/no staged
+or unfamiliar files,liveorigin/main matches parent,no active hooks/workflows. Do not rerun
+full accepted suites for unchangedsource; verify stagedbytes/scope and whitespace instead.
+Actualoperation status/commitSHA/remoteidentity/clean-tree evidence retained in NEW ignored
+artifacts/lua-cleanup-l02-2026-12-03-5ao4d1t3/publication/receipt.json and Git history, avoiding
+a self-referential follow-up bookkeeping commit. Read receipt/liveGit at any interruption;
+never infer retry or another commit/push authority after completedoperation. Publication is
+separate from localacceptance; native/client/historicalchecker limits remain unchanged.
+Exactnext: finish this scoped publication and report verified result. Subsequent guidework
+keeps its existing planning/content/integration gates; no continuing Git authority.
+
+**Historical task3 completion receipts — writer attribution, not PRIMARY execution:**
+Six WRITERgroups6/6PASS;59requiredchecks59PASS/0failed/incomplete/unrun,proofsubchecks5/5PASS.
+
+Fresh task3 receipts `artifacts/lua-cleanup-l02-2026-12-03-5ao4d1t3/checkpoint3/`.
+Completed IDs/categories:1planning,2implementation,3testing/documentation. six-group-summary.json
+and group5/group6-results.json record all six current groups. Group6 exactscoped gitdiff--check
+exit0, emptylogs, reportUTF8/EOF/whitespace PASS. Final document-tail/39path review-target and
+packet freeze are recorded in final-bookkeeping.json/final-review-target.json after this
+completion update. Source-review snapshot/diffs/maps below remain unchanged after checks.
+Current37aggregate remainsda7d40a517f82f76e94000edd940f25b826612b7f5d9238b6090ea47bc8d5290;
+frozen-source/ exactreview snapshot and candidate-lua.json raw37hashes. Freshgroups1–3 PASS:
+exactfulllint0warnings/0errors/37files, exactfullstyle37PASS,37Lua5.1parsesPASS. Freshgroup4
+18/18defaultcandidatecommands PASS in exactcontract order,0failed/incomplete/unrun, no flags,
+reference rerun or borrowed oldresults. Every command retains original reference summary/
+assertion counts and ordered PASS-case lists. static/commands.json and candidate-suites/
+commands.json retain exactargv/cwd/exits/fullstdout-stderr hashes and attribution IMPLEMENTER.
+
+Freshgroup5 PASS:206protectedtracked hashes(all244baseline identities covered by scoped
+source/TASKS comparisons),37current snapshots,8priorpackets,39mirror/configs,HEAD/index and
+exactsource/untracked scope preserved; TASKSoutside-state and original/fullpreTask3report
+prefixes unchanged. Five fresh equivalence subchecks PASS:initial7addon subset;19addon full
+model/literals;15special deltas+wrapper actual target;18standalone whole/executable-literal
+and10anchors;14exacthelper ranges/unique loader/painter statement. Freshmaps32initial+397addon+
+235standalone=664alpha bindings;15special delta scopes separately audited, plus1explicitly
+approved real forwarding normalization. No unexpectedcapture/behavior defect or source fork.
+
+review-source-manifest.json compares all37original/verified2A/finalraw identities;32files
+have postformatmanual deltas,5remain pureformatonly(Knowledge,diagnosticsCore/SelfTests,
+tests guide_probe/run). Complete3diffs original-to-verified2A,verified2A-to-final,original-to-
+final and review-map-index.json freeze full comparison/manualmap/proof pointers for review.
+Originalaggregate753e29295c1582132820ac19ab4f84c9c9fa9916b439d9aa758c74fe779d3c41;
+verified2A90dfe12f09468b79c0d362f0180c01906df970702832747421b22274dae72ade. Prior pureformatter
+AST lineage retained, not reexecuted by writing frozenLua. Historical failed helpers/fixtures,
+unrebased Python/doc-snapshot limits, prior independent execution/path denials and deferred
+Lua-process crash-risk issue remain attributed/open. Local/staticPASS is not native/API/FPS,
+independent review, PRIMARY acceptance or release. Exact next: PRIMARY publishes3/5progress
+(1planning,2implementation,3testing/documentation), then dispatches read-only independent
+review4 on final-review-target.json/frozen-source and completecomparison/maps. Persist all
+findings/gate before correction or PRIMARYacceptance5; no source changes while review runs.
+
+**Historical completed2C checkpoint below — prior6PASS/12UNRUN attribution preserved:**
+
+Current correction receipts:
+`artifacts/lua-cleanup-l02-2026-12-03-5ao4d1t3/checkpoint2c-wrapper-correction/`.
+Final37aggregateSHA256da7d40a517f82f76e94000edd940f25b826612b7f5d9238b6090ea47bc8d5290;
+candidate-lua.json raw37hashes and candidate/ snapshot; wrapper-correction.diff exactdelta
+against prior1b7a0c6...candidate. Only existing U02 case changed: private originalFunctions
+table retains original local/store; wrapper genuinely reads originalFunctions[key](self,...).
+Other36Lua byte-frozen. No dummy read, extra assertion, removed table/mutation or suppression.
+No source writes after candidate capture; all seven older packets preserved, failures intact.
+
+IMPLEMENTER45/45core checks PASS,0failed/incomplete/unrun:37Lua5.1parses, exactfulllint0warnings/
+0errors/37files, exactfullstyle37PASS, and authorized6default commands serial/fullcoverage.
+dashboard512/512 plus K6supplement744checks/K7supplement565checks PASS;diagnostics23/23PASS;
+legacy_ready_scroll37groups/21656897assertionsPASS;setter_allocation25groups/5603806assertions
+PASS;startup_recovery245groups/28348114assertionsPASS;guide_probe793/793PASS. All six retain
+exact original reference summaries/counts and ordered PASS-case lists; no reference rerun.
+Exactargv/cwd/exits/loghashes in final-static/commands.json and runtime-six/commands.json;
+runtime-six/summary.json retains actual6/6 denominator. Corrected candidate's full18batch
+coverage is6PASS/12UNRUN; the preceding12PASS remain old48737d9...revision attribution. Do NOT
+claim fresh18PASS. Task3must freshly run all18 in full contract order on this corrected scope.
+
+Reaudited15special deltas15/15PASS, no additional capture defect. wrapper-forwarding-proof.json
+proves tablefresh/plain/private; fixedsixdistinct keys; sole storage/read references; unchanged
+entry after install; same original function/receiver/varargs/return/error forwarding and counts.
+Original verified2A U02case is token-equal after only approved table-name/callee normalization;
+all literals/hooks/assertions retained. special-delta-binding-audit.json records actual scopes.
+Existing2C235binding/10anchor/14helper-range proofs remain frozen and applicable to unchanged
+standalone files. Pre-runtime guards3/3PASS and final guards3/3PASS:206protectedtracked hashes,
+36frozenLua,7priorpackets,39mirror/configs,HEAD/index, exactscope/candidate37 and TASKS/report
+prefixes; whitespace and reportUTF8/EOF PASS. Final document-tail/packet freeze follows in
+final-bookkeeping.json. No native/API/performance/crash-risk or independent acceptance claim.
+
+PRIMARY published2/5(1planning,2implementation); task3 READY for SAME writer ONLY: fresh full
+six-group validation/all18candidate suites plus final equivalence/protection/documentation.
+All37Lua now frozen at da7d40a517f82f76e94000edd940f25b826612b7f5d9238b6090ea47bc8d5290;
+no source edits in task3. New evidence checkpoint3/ only; preserve all earlierpackets. Stop
+on unexpectedfailure/crash and return for classification; no silent retry. Return before
+independent review4. Review/PRIMARY acceptance/release separate; no install/native/Git authority.
+
+**Historical narrow2C addon-correction stop below — preserved1W241/7UNRUN candidate evidence:**
+
+New receipts `artifacts/lua-cleanup-l02-2026-12-03-5ao4d1t3/checkpoint2c-addon-correction/`.
+Only SelfTests13596table binding and13599write were renamed to PRIMARY's example name
+_originalFunctions. Allocation/mutation/hook/assertions preserved; allother36Lua byte-frozen.
+Exact corrected37aggregateSHA2561b7a0c6acf17222ac55d5bbc56eebfbf555c51a845ccbc0a621e126acad11380;
+candidate-lua.json raw37hashes and candidate/ snapshot; correction.diff exacttwoidentifierdelta.
+
+All15special manualdeltas independently audited against actual lexical bindings and verified
+2Aoriginal semantics:15/15PASS, no additional capture defect found. The corrected table and
+its sole mutation resolve to the same collision-free local, distinct from numeric loop_;
+ignored scheduler/fixture slots, palette mutation, predicate/sort hooks and Storage declaration
+split have explicit resolution receipts in special-delta-binding-audit.json. This is static
+scope evidence, not runtime PASS. Initial receipt-only ignored-name probe `__` also emitted
+W241; that unsuccessful convention probe is retained separately, not hidden as target tests.
+
+Correction checks45planned:37PASS/1FAIL/0incomplete/7UNRUN =37Lua5.1parsesPASS, exactfulllint
+exit1 with1W241/0errors/37files:SelfTests.lua13596:15 `_originalFunctions` is mutated but never
+accessed. Fullstyle NOTRUN after first candidate-checkfailure; all6runtime commands UNRUN
+(dashboard full512+supplements,run,legacy_ready_scroll,setter_allocation,startup_recovery,
+guide_probe). No suppressed diagnostic/configchange, no extra alias/read/mutation alteration.
+static-checks/commands.json and summary.json retain exactargv/cwd/exits/loghashes; stopped
+2C's original511/1failure and12PASS remain attributed to old48737d9...candidate, not current.
+
+PRIMARY W241 classification: legitimate unused mutation; named underscore prefixes are not
+ignored by frozen lint settings. Settled equivalent mechanic READY: name private table
+originalFunctions; preserve original local/table write, and wrapper forwards through
+originalFunctions[key](self, ...) instead of original(self, ...). Table is fresh/plain/private,
+keys are distinct fixedsixstrings, entries never overwritten after storage; calledfunction,
+receiver/varargs/returns/counts remain identical. No fake read, addedassertion or allocation
+removal. ONLY that case in CraftArmy/SelfTests.lua writable; allother36Lua remain frozen.
+New checkpoint2c-wrapper-correction/ evidence, priorpackets unchanged. Revalidate fullstatic,
+audit all15specialdeltas and wrapper target equivalence, preservation/whitespace, then same
+6runtimecommands in order, stop unexpectedfailure. Return beforetask3, which freshlyruns18.
+Independent corrected-reference proof PASS: exactlytwoidentifier changes and exactlyone
+intentional resolution delta (mutation numericloop_→allocatedtable); all other references/
+literals unchanged. Stop protection/whitespace/reportUTF8 3/3PASS:206protected hashes,36frozen
+Lua,6priorpackets,39mirror/configs,HEAD/index, candidate37, TASKSoutside/reportprefixes and
+exact modified/untracked scope preserved. correction-binding-proof.json and stop-protection-
+results.json retain evidence. Final document-tail/packet freeze in final-bookkeeping.json;
+none of these passing guards clears1W241 or supplies the7UNRUN checks.
+
+**Historical stopped2C state/classification below — preserved failed candidate evidence:**
+
+Current2C receipts: `artifacts/lua-cleanup-l02-2026-12-03-5ao4d1t3/checkpoint2c/`.
+Actual37aggregateSHA25648737d9e9eeb06f50a99d26672d4b875f2cba730a98aa193168e39d8336d9cdf;
+candidate-lua.json raw37hashes; candidate/ exactsnapshot; standalone-manual-vs2B.diff.16standalone
+paths changed; guide_probe.lua/run.lua unchanged. All19addon hashes remain frozen at2B.235test
+bindings renamed with identical lexical resolution;10exact extraction-anchor pairs mapped;
+197long lines wrapped via inspected proposals/patch with token/literal equivalence. Executable
+long-string fixture chunks retain canonical code/literal values; all case/assertion/loop/stress/
+spies/production selection tokens retained. Maps/proofs in binding-map.json, extraction-anchor-
+map.json, source-equivalence-results.json and extraction-equivalence-results.json(14helperranges).
+No private-upvalue selector rename was needed; same recursive debug selectors and function IDs.
+
+IMPLEMENTER2C final57checks51PASS/1FAIL/0incomplete/5UNRUN =39staticPASS(37parses+exactfull
+lint0warnings/0errors/37files+style37PASS), candidate18suites12PASS/1FAIL/5UNRUN. Passed suites1–12
+retain exact pristine reference coverage summaries/assertion counts and ordered PASS-case lists.
+Suite13 `lua5.1 tests/dashboard.lua` exits1:511passed/1failed of512, empty stderr, no crash.
+Failure: `U02 five silent normal cells clear hide existing gear then exact Shift diagnostic
+selection leave`; CraftArmy/SelfTests.lua:13599 attempt to index local '_' (a number value).
+Suites14–18(run,legacy_ready_scroll,setter_allocation,startup_recovery,guide_probe) NOTRUN in
+this batch. Dashboard standalone K6/K7 supplements also UNRUN after its early exit. Old2B
+probe793/diagnostic23 PASS remains historical, not fresh execution for these five commands.
+Exact argv/cwd/exits/coverage/loghashes in final-static/commands.json and candidate-suites/
+commands.json; candidate-suites/summary.json records stopAt. No reference rerun/native claim.
+
+Static failure inspection only: frozen2B SelfTests local functions table became `local _ = {}`
+at13596; its following `for _, key` declares a numeric loop_ that captures `_[key] = original`
+at13599. This is an addon-binding regression, not a2C extraction failure or client API issue.
+Earlier2B15manualtoken-model proof allowed that textual replacement but did NOT prove this
+special replacement's binding resolution; its claimed PASS cannot certify runtime equivalence.
+The397proposal alpha-binding proofs remain separately attributed; no blanket ALL-PASS claim.
+PRIMARY must classify/reopen tightly scoped addon correction (currently outside2Cownership)
+and specify affected revalidation/resume. Never remove table mutation/hook/fixture to clear it.
+
+Recovery: usage interruption left seven binding proposals applied; usage-reset-recovery.json
+confirmed exact proposals and19frozenaddons before continuing. Refresh proposal then applied;
+one application comparison caught indentation-only V01 lines, corrected before runtime checks.
+18/18complete binding applications matched proposals. First wrapping proposals were refined
+before application to avoid Lua5.1 newline-before-call ambiguity; original proposal packet
+preserved unused.13/13applied wrap files matched safe proposals. Formatter--verify18/18 twice
+PASS; first lint197expectedW631 then final0/stylePASS; all prior receipts preserved. No guessed
+runtime/source fork. Independent stop-scope/whitespace/reportUTF8 preservation3/3PASS:
+206protected tracked hashes,19frozenaddons, all5priorpackets and recovered2Cinputs/proposals,
+39mirror files/configs, originalHEAD/index, exactsource/untracked scope, candidate37unchanged,
+TASKSoutside-state and original/fullpre2Creportprefixes. stop-protection-results.json records
+the exact whitespace command/exit0 and hashes. Final document-tail/packet freeze is recorded
+separately in final-bookkeeping.json; this does not close the failed runtime gate.
+
+PRIMARY classification: confirmed SelfTests13596 tableplaceholder '_' is shadowed by numeric
+for-loop '_' at13597, so13599mutates the wrongbinding. This is an L02introduced regression;
+previous15manualdelta proof was incomplete, not certified behavior. Narrow correction READY:
+SAME writer may edit ONLY CraftArmy/SelfTests.lua to rename that table and its mutation to
+a collision-free named ignored local (e.g. _originalFunctions); retain table allocation,
+storedfunctions/hookbody and all assertions. No blanket underscore renames or coverage removal.
+Audit all15special manualdelta entries against actual lexical bindings for similar capture;
+other defect found => STOP/report before expanding fixes.18standalone/other18addonLua frozen.
+NEW checkpoint2c-addon-correction/ only; preserve failed2Cpacket. Compare currentaggregate
+48737d9e9eeb06f50a99d26672d4b875f2cba730a98aa193168e39d8336d9cdf, verified2A+original for audit.
+After fix37parse/exactfull lint/style, lexicalproof and preservation/whitespace checks, then
+rerun ONLY failed dashboard (full512+supplements) followed by remaining5commands in original
+order, stopping first unexpectedfailure. Earlier12PASS remain attributed to their oldcandidate;
+task3must freshly run all18 for corrected candidate. Do not rerun reference18. Return before
+task3 even if2Ccomplete. Overall1/5; review/acceptance/release not started or authorized.
+
+**Historical completed2B checkpoint below — frozen comparison/results, not current2C state:**
+
+Continuation receipts: `artifacts/lua-cleanup-l02-2026-12-03-5ao4d1t3/checkpoint2b-continuation/`.
+Current37aggregateSHA256df5ec9c01a76311c0b4c9ccaf85e85687010a4522efbc50fea8dfebb41f71545;
+candidate-lua.json raw37hashes and16actual changed addonpaths vsverified2A; candidate/ snapshot;
+manual-vs-verified2A.diff full manual delta. No standalone source/anchor edits. Private binding
+maps and explicit manual token deltas are retained for2C; source-sensitive suite adaptation
+is NOT certified or executed by2B. No source changes after current candidate capture.
+
+IMPLEMENTER final2B25checks24PASS/1FAIL/0incomplete/unrun:19addonparsesPASS,addonlint/stylePASS,
+fullstyle37PASS,probe793/793PASS,diagnostics23/23PASS; full lintFAIL is432unchanged standalone
+warnings/0errors/37files, addon0warnings/errors.552remaining addon warnings removed this call;
+all596addon warnings from2A are now gone. Codes remaining W211196,W21218,W2139,W4111,W4214,
+W4317,W631197. Candidate18suitecoverage remains2PASS/16UNRUN,0failed/incomplete; prior reference
+18PASS not repeated. No native/API/crash-risk acceptance. Exact argv/cwd/exits/loghashes in
+final-checks/commands.json; inventory in remaining-inventory.json. Earlier preparatory addon
+lint was113then76then6warnings; final0. Formatter--verify9/9 each of3continuation passes and
+9parses each oflast2passes PASS; no settings change or standalone formatting.
+
+New Lua-aware lexers handle bothquotes/comments/longstrings and longest operators. Fresh
+proposals inspected then patched, not old partial proposals. Independent continuation source
+audit PASS19/19:397new alpha-renamed bindings preserve reference resolution, memberkeys and
+implicit receivers; exact remaining token delta is15enumerated manual changes; literal-byte
+chains vsverified2A preserved (explicit equivalent probe/hook keys recorded). complete-binding-
+map.json, explicit-manual-token-delta.json, source-preservation-results.json retain proof and
+limits. Factoryself now collectorState/commandController/uiState/detailsController; colon
+receivers unchanged. Write-only placeholders retain evaluation/positions; two explicit local
+placeholder scopes avoid capturing loop_. Existing sort hook/restore uses test-onlyrawset;
+optional math predicate rawget has same check. Long native fixture string splits retain bytes;
+comments/layout changed only for other W631s. Full fixtures/assertions/matrices/workloads stay.
+
+Continuation helper development receipts retain failed prepare.py (placeholder binding
+collision detected safely) and proposal-v2 timeout120s (proposal-only, no sourcewrites).
+Unique ignored parameter names plus explicit scope resolved the collision; fast equivalent
+lexer resumed only missing3proposals with allproofsPASS. Source application comparison found
+two misplaced env-placeholder hunks; corrected before formatting/runtime tests and full
+SelfTests exact-equality to inspectedproposal confirmed before later manualchanges. No new
+unexplained behavior or unapproved choice; stopped7file corrected literal audit PASS.
+
+Independent final protection/whitespace/reportUTF8 guards3/3PASS:206protectedtracked files,
+18standalone hashes, all4priorpackets,39mirror files/configs, originalHEAD/index, candidate37,
+exact modified/untracked scope, original/fullpre-continuation reportprefixes and TASKSoutside
+state preserved. Corrected sourceaudit19PASS separately; oldfailed/unrun guards unchanged.
+protection-results.json and scoped-whitespace stdout/stderr retain command/result/hashes.
+Final document-tail bookkeeping is recorded separately after this status update.
+
+PRIMARY reported1/5(1planning)/2Bcomplete;2C is now READY for SAME writer to fix432standalone
+warnings and strictly equivalent extraction/private-binding anchors, using saved397bindingmap/
+15manualdelta plus earlier frozen map.2C source ownership is18standaloneLua only;19addonLua
+frozen at aggregate above. Keep all assertions/cases/stress sizes/private production checks.
+Run required2C parsing/lint/style and all18candidate suites serially; announce long suites,
+stop on any unexplained behavior/crash/design fork, never guessed runtime/coverage fixes.
+Return after2C before task3final six-group validation. No reference-batch repetition.
+
+**Historical stopped2B subset state below (superseded by current continuation above):**
+3testing/documentation pending2;4review pending3;5acceptance pending4. No active writer/check
+job, no children. Two preserved helper failures stop remaining2B: factory-binding proposal
+assertion on a Dashboard public-self member token (no source proposals applied); independent
+literal-preservation guard mismatch in CraftArmy_GuideProbe/Core.lua (causeUNKNOWN, no retry
+or presumed byte-equivalence). No architecture/runtime fix chosen. Return before2C.
+
+Seven actual addon paths changed vs2A: CraftArmy/Core.lua, CraftArmy/Data.lua,
+CraftArmy_Diagnostics/Commands.lua, CraftArmy_Diagnostics/Probes.lua,
+CraftArmy_GuideProbe/Commands.lua, CraftArmy_GuideProbe/Core.lua,
+CraftArmy_GuideProbe/SelfTests.lua. Corethree scoped alpha-renames; long literal splits;
+GuideProbe27ignored first callback args preserve positions, ignored local second returns,
+zero dead-initializer evaluation retained in placeholder, same coroutine.resume hook/restore
+via test-onlyrawset, unchanged shape matrices/loops/assertions. Complete intended map and
+manual delta retained; GuideCoreliteral preservation is NOT certified after guard failure.
+Capture.lua's attempted whitespace-only wrap was reverted by formatter to exact2Abytes;
+it remains unchanged with inheritedW631. No factory self renames or standalone edits.
+
+Validation21checks:19PASS/2FAIL,0incomplete/unrun =8formatter--verifyPASS+8parsePASS+changed-
+inputlintFAIL(1W631 in unchangedCapture)+full lintFAIL+fullstylePASS+probePASS+diagnosticsPASS.
+Seven actually changed files have0lintwarnings/errors. Full lint984warnings/0errors/37files:
+552addon+432unchangedstandalone;44warnings removed, remaining552addon unfinished2B. Codes
+W1222,W1432,W211276,W212243,W21324,W2313,W2412,W3113,W4117,W42119,W4231,W431128,W4322,W631272.
+Exact full style37/37PASS. `lua5.1 tests/guide_probe.lua`793/793PASS; `lua5.1 tests/run.lua`
+23/23PASS. Candidate18command coverage now2PASS/16UNRUN,0failed/incomplete; full batch NOTRUN,
+Core/dashboard changed behavior not certified by those two suites. Reference18not repeated.
+
+Separate proposal-helper0/1PASS,1FAIL; separate preservation/document3checks0PASS/1FAIL/
+2UNRUN. Guard confirmed206protected hashes,18frozenstandalone,3priorpackets,39mirrorfiles,
+37candidate identities and actual7owned changed paths before its raw-literal-chain mismatch.
+Five preceding per-file raw literal audits passed; GuideCoreFAILED, GuideSelfTests auditUNRUN.
+Final TASKS/report-prefix/HEAD/index/scope tail, scopedwhitespace/reportUTF8 checks did NOT
+execute; overall final preservation INCOMPLETE, not PASS. Preflight had verified all frozen
+identities/HEAD/index/TASKSoutside/reportprefix before source edits; do not extend its scope.
+
+Receipts `artifacts/lua-cleanup-l02-2026-12-03-5ao4d1t3/checkpoint2b/`: exactcommands/cwd/
+exits/loghashes in commands.json; current full warning inventory remaining-inventory.json;
+intended map manual-review-map.json; manual-before-formatter/ and candidate/ snapshots;
+manual.delta.diff and stopped-final.delta.diff (actual7path finaldelta vsverified2A).
+stop-candidate.json raw37hashes+actual7paths+allstop/checkcoverage/resume details, SHA256
+b4b76a169eabc22b5f4ff40b1b226726f000b742876b69789be601e923fbebc9;
+current37aggregateSHA256dabf11db1d7f6f95f96928f6ee13721f57b8e5a37bead32d0a80580abd970349
+(sortedpath+NUL+rawSHA256+LF). candidate-lua.json's changedFrom2A list records8pre-formatter
+inputs, NOT finalactualpathcount; stop-candidate.json supersedes that list without rewriting.
+Proposal stderrSHA2565fc9e0478fc6be552caef33a2f482ae7b37ffc40afb6c63d27ac47925f651266;
+protection stderrSHA2564d40c9ca2715ca147bad1892cbecbb657aa2e639edf1fd4bc155487ecf2fa82a.
+Allpacketfiles frozen in checkpoint-log-hashes.json after result bookkeeping. Prior receipts/
+configs/TOCs/Python/history/native evidence unmodified/unrebased; no source changes after
+candidate capture, deniedpathretry/native/install/Git/dependency operation or children.
+
+PRIMARY classified both helper failures by reading their source, tracebacks and actualdelta.
+Literal audit uses only double-quote regex and is desynchronized by Core.quote's single-
+quoted strings containing double quotes (e.g. return '"'); its extracted final literals
+include Lua source, not string values. Actual GuideCoredelta only splits the reason-token
+literal at an ASCII space: old orders_truncated + space + fixture_failure bytes retained.
+No runtime defect found in that diff; preservation helper needs a Lua-token-aware literal
+audit supporting both quote forms/comments/long strings, not a waived comparison. Preserve
+failed helper and receipt unchanged. New helper/evidence only NEW checkpoint2b-continuation/.
+Proposal lexer treats concatenation '..' as TWO '.' tokens: at Dashboard char147208 the
+preceding tokens are '(', '"Selected: "', '.', '.', 'self', '.', 'selected'. This is factory
+self after concatenation, NOT a .self public member. Correct operator tokenization in a NEW
+proposal helper, retaining member-key and explicit/implicit receiver protections. Reinspect
+all proposed bindings before patch application; preserve old partial proposals unused.
+Exact next: SAME writer remaining2B only (Collectors,Commands,Dashboard,Details,KnowledgeCheck,
+SelfTests,Storage,ViewModel,GuideProbe/Capture), under settled mechanics. Revalidate current
+aggregate dabf11db1d7f6f95f96928f6ee13721f57b8e5a37bead32d0a80580abd970349;18standalone files
+still frozen. Complete addon lint/style/parse + probe/diagnostics and corrected protection/
+whitespace checks; return before2C. No unapproved runtime/coverage fork or review/acceptance.
+
+**Historical2A/first-correction receipts and PRIMARY classifications (preserved):**
+
+IMPLEMENTER executed18default reference commands serially in pristine before/:18PASS,
+0FAIL/incomplete/unrun, including793/793probe,23/23diagnostics,512dashboard cases plus744/565
+supplement checks. No baseline crash; deferred intermittent SIGSEGV/rootUNKNOWN not resolved.
+Pure StyLua2.6.0 `--verify --config-path .stylua.toml <path>` once per exact37:37PASS/37changed;
+`luac5.1 -p <path>`37/37PASS. Exact full lint exit1:1085warnings/0errors/37files; codes
+W1224,W1432,W211277,W212270,W21324,W2314,W2412,W3114,W4117,W42119,W4232,W431129,W4323,W631338.
+Exact full style exit1:20/37diff paths,17without diffs,0stderr/parser errors reported after
+first verified pass. No formatting retry/config change/manual lint/binding/literal/anchor
+edit. All37candidate bytes equal archived verified outputs. Candidate functional18suites
+allUNRUN; no native evidence. A's94checks:92PASS/2FAIL,0incomplete/unrun (18reference+37AST+
+37parse+lint+style); supplemental protection FAIL separately, scoped whitespace UNRUN.
+
+Receipts: `artifacts/lua-cleanup-l02-2026-12-03-5ao4d1t3/checkpoint2a/` and appended Results
+in docs/references/lua-cleanup-l02.md. `reference-results.json` records exact18argv/cwd/exits/
+coverage/loghashes; `format-commands.json` records all formatter/parse/lint/style commands;
+format-inputs/ and verified-format/ plus pure-format.diff preserve exact comparisons.
+`remaining-inventory.json` has complete per-path/code/style totals (ANSI-aware parsing of
+saved output; initial format-summary.json's null aggregate retained, no rerun).
+`candidate-lua.json` raw37hashes+aggregateSHA256
+ffbbd3470ca46b6c5f12b4536a7d8fdc5f842637a997e0b750f7a3c3bacd6830
+(sorted UTF8path+NUL+rawSHA256+LF); manual delta NONE. `checkpoint-log-hashes.json` SHA256
+a5bd0e65db9c72aeba90b28fb579fd60e3515579329c9edb75573c11ef2efebd freezes all current receipt
+files, including separate stdout/stderr and helper source.
+
+Preflight verified baselineHEAD/index,206protected tracked files,37source/mirror hashes,
+TASKS outside state and original report. Supplemental final helper confirmed206protected
+files and37original mirror/input/current-vs-verified Lua identities, then failed its line28
+exact37-file directory assertion: before/ also contains .luacheckrc/.stylua.toml config
+copies. No Lua/hash mismatch reported. Its later TASKS/report-prefix/UTF8/HEAD/index/scope/
+whitespace checks did NOT execute; full final protection INCOMPLETE, not PASS. Actual failure
+retained in protection-receipt.stderr SHA256
+d3c5238d868b3e7386e3ed15bbc29268f681aa5c45ac941b15c377ee0e7a7f33; no correction/retry.
+Only formatter37Lua, this state body, appended Results and new ignored checkpoint2a receipts
+were written. No old evidence/config/TOC/history/HEAD/index mutation intentionally performed;
+historical frozen checkers remain unrebased/unrun. Optional tool-managed inspection-output
+read outside project was denied external_directory and not retried; project sources/mirror
+remained readable. Prior independent/path denials retain attribution, no bypass.
+
+PRIMARY classification2026-12-03: inspected saved full-stylua-check.stdout and helper source.
+Remaining style changes are table/list/call layout, wrapping and table trailing commas after
+first pass; no formatter parser/AST failure shown. Authorize ONE additional pure-format pass
+with --verify on only the20 inventoried paths, archive new inputs/outputs/diff under NEW
+checkpoint2a-correction/; original checkpoint2a/ remains frozen. Then37parses and exact full
+lint/style commands. If style still fails STOP again, no third pass or manual lint edits.
+Helper line28 wrongly compares39mirror files to37Lua paths. Correct in a NEW helper only:
+require exact manifest Lua paths PLUS .luacheckrc/.stylua.toml, verify both copied config
+hashes against frozen manifest configs and current originals. Preserve old helper/traceback.
+Complete missing protection and whitespace checks using new candidate/verified-pass hashes;
+retain original preflight/freeze identities and all206protected checks, HEAD/index and scope.
+PRIMARY revalidated37candidate hashes, manifest, HEAD, TASKS outside-state and39mirror paths
+before this amendment. No candidate regression rerun or repeated18suite reference batch.
+Exact next: SAME writer2A correction ONLY; return after new receipts even on success.2B/2C
+remain unstarted until next primary checkpoint. Overall1/5; original94checks92PASS/2FAIL and
+failed helper retained; correction results a separate denominator. No review/acceptance.
+
+**Correction actual result — IMPLEMENTER2026-12-03, STOPPED:** exactly one additional
+`stylua --verify --config-path .stylua.toml <path>` on the20inventoried paths:20/20PASS,
+20changed; other17Lua unchanged from first-pass snapshots. Per-file `luac5.1 -p <path>`
+37/37PASS. Exact full lint exit1:1028warnings/0errors/37files; codes W1224,W1432,W211277,
+W212270,W21324,W2314,W2412,W3114,W4117,W42119,W4232,W431129,W4323,W631281. Exact full style
+exit1:8/37diff paths,29without diffs; no stderr/parser errors reported. Continuing diff
+paths: CraftArmy_Diagnostics/SelfTests.lua; CraftArmy/KnowledgeCheck.lua; tests/gathering_activation.lua;
+tests/profession_expansion.lua; CraftArmy/Storage.lua; tests/refresh_continuity.lua;
+CraftArmy/Dashboard.lua; CraftArmy/SelfTests.lua. STOP gate obeyed; no third pass or manualfix.
+Correction59core checks57PASS/2FAIL,0incomplete/unrun; three subsequent protection/whitespace/
+UTF8checks allUNRUN. Original18referencePASS not repeated; candidate18functional allUNRUN.
+
+New receipt root: `artifacts/lua-cleanup-l02-2026-12-03-5ao4d1t3/checkpoint2a-correction/`.
+commands.json/check-results.json preserve exact argv/cwd/exits/stdout/stderr hashes; new
+format-inputs/verified-format mirrors all37 and91745-byte pure-format.diff preserve the
+20path correction. Raw37candidate hashes in candidate-lua.json, aggregateSHA256
+4f878b43bc853c681a83abe076f7f4c09dbcb35db5103328d21a62e1b456c55c
+(same sortedpath+NUL+rawSHA256+LF encoding). Manual semantic/binding/anchor delta NONE;
+AST-only formatting does not certify text-sensitive extraction;2Cretains that work.
+remaining-inventory.json has exact per-path/code/style inventories; summary.json records
+actual counts/stop/unrun. checkpoint-log-hashes.json SHA256
+5eae77d086b2268fdf4b7ffe339a4680fa35f8ad9870e79eb22c6cf09824b498.
+
+New preflight PASS before formatting:206protected paths; originalHEAD/index; immutable
+manifest/37beforeLua; exact39mirror files and both copiedconfig hashes vs frozen/current
+originals; full originalcheckpoint2a packet hashes; original/PRIMARY-appended report prefixes;
+TASKS normalized outside-state. Final preservation/helper completion and scoped whitespace/
+UTF8checks were NOT executed after continuingstyleFAIL. No corrected final helper written;
+it remains pending behind stop. Originalpacket/mirror/configs were never written by this
+correction. No forbidden externalinspection/pathdenial retry, runtime tests, native/Git/
+install/dependency operation. No source changes after corrected candidate capture.
+PRIMARY second classification: read full saved59-style.stdout; all8paths show continued
+nested-call/table wrapping, not an AST/parser failure. Settled bounded stabilization:
+SAME writer may run at most THREE further --verify passes, each ONLY currently failing
+style paths. After EACH pass archive inputs/outputs/diff and exact full style result in
+NEW checkpoint2a-stabilization/pass-N/; preserve all prior packets. Continue only when style
+diff hunk count strictly decreases, no path/hash cycle and all AST verifications PASS;
+otherwise STOP. Stop at first stylePASS or maximum3passes; no manual lint edits here.
+Then37parses, full lint inventory and final corrected protection/whitespace/UTF8 checks.
+Protection is independent of remaining lint/style findings: complete it even if bounded
+stabilization exhausts without stylePASS, unless source/AST/parse/protection mismatch blocks
+safety. New helper must retain exact39mirror/config checks and all original guards above.
+Final checks/results have a separate announced denominator, not relabeling old failures.
+Exact resume: SAME writer stabilization/protection ONLY, return before2B even on success.
+Overall1/5; reference18PASS not repeated, candidate18functionalUNRUN; no review/acceptance.
+
+**Stabilization actual result — IMPLEMENTER2026-12-03:** one further pure verified pass on
+exact8currently failing paths; all8ASTPASS, remaining29Lua unchanged by this pass. Style
+exit0/empty stdout-stderr;14hunks/8diffpaths became0; no path/hashcycle. Stopped at firstPASS,
+passes2/3not needed/executed.37/37Lua5.1parses PASS. Exact full lint exit1:1028warnings/0errors/
+37files; code totals unchanged from correction (W631281; other code counts above).
+New receipt root `artifacts/lua-cleanup-l02-2026-12-03-5ao4d1t3/checkpoint2a-stabilization/`:
+pass-1/inputs and verified-outputs archive37inputs/outputs;13152-byte pure-format.diff; all
+per-path AST verification/hash/hunk/cycle evidence in pass-1/results.json; exactcommands/
+argv/cwd/exits/fullstdout-stderr hashes in commands.json. final-verified/ equals current37Lua.
+candidate-lua.json raw37hashes aggregateSHA256
+90dfe12f09468b79c0d362f0180c01906df970702832747421b22274dae72ade
+(same sortedpath+NUL+rawSHA256+LF). Manual semantic/binding/anchor delta NONE;2Csource-sensitive
+anchor adaptation/full fixtures remain unrun, not certified by AST equivalence alone.
+
+Corrected independent protection helper PASS:206protectedtracked files; exact39mirror files
+(37Lua+two frozen config copies) and both copied/currentconfig hashes; all old2A/correction
+packets; original37preimages; new candidate/current/verified equality; TASKSoutside-state and
+original/fullpre-dispatch reportprefix hashes; originalHEAD/index; exactscope/noextraGitvisible
+files. Scoped `git diff --check -- CraftArmy CraftArmy_Diagnostics CraftArmy_GuideProbe tests TASKS.md docs/references/lua-cleanup-l02.md`
+exit0 and explicit reportUTF8/EOF/whitespace PASS. Threechecks3/3PASS, no guard dropped;
+oldhistorical bytecheckers remain unrebased/unrun, no native/API acceptance inferred.
+protection-results.json SHA256a89d86ad6991b52446aa5dd903a9bccd32beacfa7d60d40ea032971be3ab8811;
+delivery.json SHA256f7a4128a7488efd7956547193b6a4f64520998b610324ba001bf52b249c78b55
+records finalcounts/commandidentities/remainingwork. remaining-inventory.json gives current
+1028warnings and zero stylediffs. summary.json retains earlier stage's threeUNRUN, superseded
+by actual protection-results/delivery receipts, not edited evidence. Final receiptbookkeeping
+logs and packet-wide newfile hashes are final-bookkeeping.json/checkpoint-log-hashes.json.
+Only pureformatter-ownedLua, this statebody, appendedResults and newstabilization receipts
+were written; no source changes after candidatecapture, no deniedpathretry/child/native/
+install/dependency/Git mutation. No remaining2A blocker; normal checkpointreturn before2B.
+PRIMARY freeze: immutable baseline manifestSHA2565726f16af82b253ed4ec22aa1ae4479af606e3b508272a80757b5de7f909978b;
+TASKS normalized outside L02state d868b62dd1401224b18bce068ee428286bc08446629cec3d3718e2169e8f5ee8;
+entire initial append-only report50bf38bfd3169c8be80eb856532a64de27afb7fa9428d083b6d018da3b152f20.
+Those frozen identities are preserved comparison targets, not claims of final post-edit
+checks that were unrun. No prior denied snapshot/source operation may be retried by this task.
+<!-- L02_STATE_END -->
+
 ## Pre-tidy-up Git checkpoint — 2026-12-03
 
 **CURRENT HANDOFF: pause addon/guide work; tidy-up scope awaits user direction.** This gate

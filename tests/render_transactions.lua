@@ -1,13 +1,19 @@
 -- U17a actual production callbacks/private mocks, NOT native FPS/API evidence.
 local function read(path)
-    local f=assert(io.open(path,'r')); local s=f:read('*a'); f:close(); return s
+    local f = assert(io.open(path, "r"))
+    local s = f:read("*a")
+    f:close()
+    return s
 end
-local helpers=assert(read('tests/refresh_continuity.lua'):match('^(.-)\ncase%('))
-local common=assert(read('tests/scroll_performance.lua'):match('local tests=%[=%[(.-)\ncase%('))
-local source=read('tests/native_viewport.lua')
-local native=assert(source:match('local tests=%[=%[(.-)\ncase%('))
-local surface=source:sub(assert(source:find('local function surface(',1,true)),assert(source:find("case('U16c all13 professions",1,true))-1)
-local tests=[=[
+local helpers = assert(read("tests/refresh_continuity.lua"):match("^(.-)\ncase%("))
+local common = assert(read("tests/scroll_performance.lua"):match("local tests = %[=%[(.-)\ncase%("))
+local source = read("tests/native_viewport.lua")
+local native = assert(source:match("local tests = %[=%[(.-)\ncase%("))
+local surface = source:sub(
+    assert(source:find("local function surface(", 1, true)),
+    assert(source:find("case('U16c all13 professions", 1, true)) - 1
+)
+local tests = [=[
 -- Install counting wrappers BEFORE construction/publication. Replacing setters
 -- after publication would deliberately invalidate exact-function tuple reuse.
 local originalWidgets=widgets
@@ -27,7 +33,8 @@ local findup
 local function measured(ui,e,c,ns,body)
     local n=private(ui.Render,'native'); local before={}
     for _,slot in ipairs(n.pool) do before[slot]=slot.generation end
-    local s={widget=0,width=0,Check=0,Token=0,Active=0,Read=0,Copy=0,Clock=0,Estimate=0,Progress=0,Palette=0,Render=0,Build=0,Sort=0,Create=0,bindings=0,Paint=0}
+    local s={widget=0,width=0,Check=0,Token=0,Active=0,Read=0,Copy=0,Clock=0,Estimate=0,Progress=0,
+        Palette=0,Render=0,Build=0,Sort=0,Create=0,bindings=0,Paint=0}
     local restore={}
     local painter,owner,index=findup(ui.Render,'nativePaint')
     debug.setupvalue(owner,index,function(...) s.Paint=s.Paint+1; return painter(...) end)
@@ -96,7 +103,8 @@ case('U17a overlap warm jumps burst drag idle and no-op retain bounded work',fun
         local verify=unchanged({root,c.fresh,ui.rows})
         local bindings={}; for _,w in ipairs(ui.widgets) do bindings[w.row]=w end
         local s=inspect(ui,e,c,ns,function() wheel(ui); frame(ui) end); normalBounds(s,3)
-        local overlaps=0; for _,w in ipairs(ui.widgets) do if bindings[w.row] then eq(w,bindings[w.row]); overlaps=overlaps+1 end end; eq(overlaps,9)
+        local overlaps=0; for _,w in ipairs(ui.widgets) do if bindings[w.row] then eq(w,bindings[w.row])
+            ; overlaps=overlaps+1 end end; eq(overlaps,9)
         for _,target in ipairs({0,3}) do
             local warm=inspect(ui,e,c,ns,function() ui:ScrollTo(target); frame(ui) end)
             normalBounds(warm,0); check(warm.widget<=96)
@@ -104,13 +112,16 @@ case('U17a overlap warm jumps burst drag idle and no-op retain bounded work',fun
             print('U17a warm rows='..n..' widget='..warm.widget..' Check='..warm.Check..' flatEqual='..warm.flatEqual)
         end
         local jump=inspect(ui,e,c,ns,function() ui:ScrollTo(n-12); frame(ui) end); normalBounds(jump,12)
-        local burst=inspect(ui,e,c,ns,function() for i=1,5 do ui.viewport.scripts.OnMouseWheel(ui.viewport,1) end; frame(ui) end)
+        local burst=inspect(ui,e,c,ns,function() for i=1,5 do ui.viewport.scripts.OnMouseWheel(ui.
+            viewport,1) end; frame(ui) end)
         normalBounds(burst,12)
-        print('U17a burst rows='..n..' widget='..burst.widget..' Check='..burst.Check..' flatEqual='..burst.flatEqual..' bindings='..burst.bindings..' Paint='..burst.Paint)
+        print('U17a burst rows='..n..' widget='..burst.widget..' Check='..burst.Check..' flatEqual='..
+            burst.flatEqual..' bindings='..burst.bindings..' Paint='..burst.Paint)
         local drag=inspect(ui,e,c,ns,function() for i=1,100 do ui:QueueScroll(i%20) end; frame(ui) end)
         check(drag.Check<=124); eq(drag.Render,0); eq(drag.Create,0)
         local idle=inspect(ui,e,c,ns,function() ui:ScrollTo(ui.offset); frame(ui) end)
-        eq(idle.bindings,0); eq(idle.Estimate,0); eq(idle.Progress,0); eq(idle.Palette,0); eq(idle.Clock,0); eq(idle.Active,0)
+        eq(idle.bindings,0); eq(idle.Estimate,0); eq(idle.Progress,0); eq(idle.Palette,0); eq(idle.Clock
+            ,0); eq(idle.Active,0)
         verify()
     end
 end)
@@ -152,7 +163,8 @@ case('U17a SAME physical positive Tool clears all decorated state on '..mode,fun
         ui:ScrollTo(target); frame(ui)
         if w.row~=row and w.row.gear.tool.toolLetter==nil then
             recycled=true; eq(cell.statLetter.text,''); check(not cell.statLetter.shown and not cell.statBacking.shown)
-            check(not cell.itemIcon.shown and not cell.qualityFrame.shown and not cell.enchantBadge.shown and not cell.itemBorder.shown)
+            check(not cell.itemIcon.shown and not cell.qualityFrame.shown and not cell.enchantBadge.
+                shown and not cell.itemBorder.shown)
             eq(cell.label.text,mode=='empty' and '' or mode=='not_applicable' and '—' or '?')
             break
         end
@@ -162,7 +174,8 @@ end)
 end
 case('U17a exact physical tuples retain function arity aliases and success only without historical growth',function()
     local ui,e,c,st,root,ns=newview(96,{positiveLetters=true})
-    local n=private(ui.Render,'native'); local setting=findup(ui.Render,'setting'); local same=findup(ui.Render,'sameSetting')
+    local n=private(ui.Render,'native'); local setting=findup(ui.Render,'setting'); local same=findup(ui
+        .Render,'sameSetting')
     local f=function() end; local other=function() end
     check(same(setting('SetText',f,''),setting('SetText',f,'')))
     check(not same(setting('SetText',f,''),setting('SetText',other,'')))
@@ -250,9 +263,11 @@ case('U17a FULL '..phase..' rejects actual source change '..mode,function()
         elseif mode=='options' then ui.options.attention='Missing enchant'
         elseif mode=='guid' then ui.options.currentPlayerGUID='other'
         elseif mode=='handle' then c.db=ns.Storage.New()
-        else local p=packs[1]; local who=assert(ns.Core.Copy(p[1])); who.guid='new-source'; check(ns.Storage.Apply(c.db,who,p[2],p[3],p[4],p[5])) end
+        else local p=packs[1]; local who=assert(ns.Core.Copy(p[1])); who.guid='new-source'; check(ns.
+            Storage.Apply(c.db,who,p[2],p[3],p[4],p[5])) end
     end
-    if phase=='entry' then change() else ui.rowRange.hook=function(_,method) if method=='SetText' and not fired then change() end end end
+    if phase=='entry' then change() else ui.rowRange.hook=function(_,method) if method=='SetText' and
+        not fired then change() end end end
     ui:ScrollTo(3); frame(ui); ui.rowRange.hook=nil
     check(fired)
     if mode~='handle' then eq(ui.rows,rows); eq(ui.completed,completed) end
@@ -266,7 +281,8 @@ case('U17a LAST full check sees new input and oldoffset without recursive drain'
         local range=false; local fired=false
         ui.rowRange.hook=function(_,method) if method=='SetText' then range=true end end
         withHook(ns.Storage,'Check',function(old) return function(...)
-            if range and not fired then fired=true; local n=private(ui.Render,'native'); eq(n.owner.scrollPermit,nil); ui:QueueScroll(target) end
+            if range and not fired then fired=true; local n=private(ui.Render,'native'); eq(n.owner.
+                scrollPermit,nil); ui:QueueScroll(target) end
             return old(...)
         end end,function() ui:ScrollTo(3); frame(ui) end)
         check(fired); eq(ui.offset,3); ui.rowRange.hook=nil; frame(ui); eq(ui.offset,target)
@@ -285,7 +301,8 @@ case('U17a actual nativeCall aliases function replacement and failed-return retr
     w.Show=function(...) show=show+1; return oldShow(...) end
     w.SetShown=function(...) shown=shown+1; return oldShown(...) end
     invoke(o,w,'SetTexture','probe'); invoke(o,w,'SetTexture','probe'); eq(texture,1)
-    invoke(o,w,'SetAtlas','probe'); eq(atlas,1); invoke(o,w,'SetTexture','probe'); eq(texture,2,'texture alias invalidates atlas')
+    invoke(o,w,'SetAtlas','probe'); eq(atlas,1); invoke(o,w,'SetTexture','probe'); eq(texture,2,
+        'texture alias invalidates atlas')
     invoke(o,w,'Show'); invoke(o,w,'Show'); eq(show,1)
     invoke(o,w,'SetShown',true); eq(shown,1); invoke(o,w,'Show'); eq(show,2,'visibility alias differs even when true')
     w.SetTexture=function(...) texture=texture+1; oldTexture(...); return false end
@@ -307,7 +324,8 @@ case('U17a ready property effects have NO root/options proof but full final vali
     end
     withHook(ns.Storage,'Check',function(fn) return function(...)
         checks=checks+1
-        if between then eq(n.owner.scrollPermit,nil,'root is checked only AFTER retiring fast permit'); between=false end
+        if between then eq(n.owner.scrollPermit,nil,'root is checked only AFTER retiring fast permit');
+            between=false end
         return fn(...)
     end end,function() ui:ScrollTo(3); frame(ui) end)
     m.SetTextColor=old
@@ -403,15 +421,21 @@ case('U17a unchanged-token nested corruption is still rejected by full direct an
         verify()
     end end
 end)
-print(string.format('U17a transactions: %d groups passed; %d failed; %d assertions (synthetic only)',passed,failed,checks))
+print(string.format('U17a transactions: %d groups passed; %d failed; %d assertions (synthetic only)',
+    passed,failed,checks))
 return passed,failed,checks
 ]=]
-local p,f,n=assert(loadstring(helpers..'\n'..common..'\n'..native..'\n'..surface..'\n'..tests,'@U17a-render-transactions'))()
-local expansion=assert(read('tests/profession_expansion.lua'):match('^(.-)\ncase%('))
-local oldwidgets=assert(read('tests/refresh_continuity.lua'):match('(local function widgets%(e%).-)\nlocal specs='))
-local model=assert(native:match('^(.-)\nlocal function frame'))
-local collection=assert(read('tests/collection_continuity.lua'):match('local tests=%[=%[(.-)\ncase%('))
-local actual=[=[
+local p, f, n = assert(
+    loadstring(
+        helpers .. "\n" .. common .. "\n" .. native .. "\n" .. surface .. "\n" .. tests,
+        "@U17a-render-transactions"
+    )
+)()
+local expansion = assert(read("tests/profession_expansion.lua"):match("^(.-)\ncase%("))
+local oldwidgets = assert(read("tests/refresh_continuity.lua"):match("(local function widgets%(e%).-)\nlocal specs ="))
+local model = assert(native:match("^(.-)\nlocal function frame"))
+local collection = assert(read("tests/collection_continuity.lua"):match("local tests = %[=%[(.-)\ncase%("))
+local actual = [=[
 case('U17a actual collectors frozen requested and coherent renewed handoff stays unchanged',function()
     for _,first in ipairs({'frame','scan','build'}) do
         local ui,r,st,e,root,cmd,scan,frame,finish,w,step=setup()
@@ -421,7 +445,8 @@ case('U17a actual collectors frozen requested and coherent renewed handoff stays
         if first=='frame' then noReset(w,frame,true) elseif first=='build' then noReset(w,step,true) end
         st.at=210; scan(); indicators(w,true,false,'100/1000'); noReset(w,frame,true)
         local verify=unchanged({root,r.fresh,ui.rows}); finish(); verify()
-        for _,current in ipairs(ui.widgets) do if current.row.guid=='PRIVATE-GUID' and current.row.id==2913 then w=current end end
+        for _,current in ipairs(ui.widgets) do if current.row.guid=='PRIVATE-GUID' and current.row.id==
+            2913 then w=current end end
         renew(r,st,220,230); indicators(w,true,true,'~110/1000')
     end
 end)
@@ -436,7 +461,14 @@ case('U17a actual failed and unknown observations never gain cyan from a reused 
 end)
 return passed,failed,checks
 ]=]
-local cp,cf,cn=assert(loadstring(expansion..'\n'..oldwidgets..'\n'..model..'\n'..collection..'\n'..actual,'@U17a-actual-collectors'))()
-p,f,n=p+cp,f+cf,n+cn
-print(string.format('U17a total: %d groups passed; %d failed; %d assertions (synthetic only)',p,f,n))
-if f>0 then os.exit(1) end
+local cp, cf, cn = assert(
+    loadstring(
+        expansion .. "\n" .. oldwidgets .. "\n" .. model .. "\n" .. collection .. "\n" .. actual,
+        "@U17a-actual-collectors"
+    )
+)()
+p, f, n = p + cp, f + cf, n + cn
+print(string.format("U17a total: %d groups passed; %d failed; %d assertions (synthetic only)", p, f, n))
+if f > 0 then
+    os.exit(1)
+end

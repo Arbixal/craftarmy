@@ -6,6 +6,10 @@ for _, file in ipairs({ "Core.lua", "Probes.lua", "SelfTests.lua" }) do
     chunk("CraftArmy_Diagnostics", namespace)
 end
 local result = namespace.RunSelfTests()
-for _, failure in ipairs(result.failures) do io.stderr:write(failure, "\n") end
+for _, failure in ipairs(result.failures) do
+    io.stderr:write(failure, "\n")
+end
 print(string.format("%d/%d pure fixture cases passed (not live-client evidence)", result.passed, result.total))
-if result.passed ~= result.total then os.exit(1) end
+if result.passed ~= result.total then
+    os.exit(1)
+end

@@ -1,12 +1,16 @@
 -- U17b actual addon functions / private rich mocks. Not native CPU/FPS evidence.
 local function read(path)
-    local f=assert(io.open(path,'r')); local s=f:read('*a'); f:close(); return s
+    local f = assert(io.open(path, "r"))
+    local s = f:read("*a")
+    f:close()
+    return s
 end
-local helpers=assert(read('tests/refresh_continuity.lua'):match('^(.-)\ncase%('))
-local common=assert(read('tests/scroll_performance.lua'):match('local tests=%[=%[(.-)\ncase%('))
-local native=assert(read('tests/native_viewport.lua'):match('local tests=%[=%[(.-)\ncase%('))
-local surface=assert(read('tests/native_viewport.lua'):match('(local function surface%(.-)\ncase%(\'U16c all13 professions'))
-local tests=[=[
+local helpers = assert(read("tests/refresh_continuity.lua"):match("^(.-)\ncase%("))
+local common = assert(read("tests/scroll_performance.lua"):match("local tests = %[=%[(.-)\ncase%("))
+local native = assert(read("tests/native_viewport.lua"):match("local tests = %[=%[(.-)\ncase%("))
+local surface =
+    assert(read("tests/native_viewport.lua"):match("(local function surface%(.-)\ncase%('U16c all13 professions"))
+local tests = [=[
 case('U17b flat zero clock cached eight-row selection completes one existing sixteen-Step frame',function()
     local ui,e,c,st,root,ns=newview(8)
     e.debugprofilestop=function() return 0 end
@@ -54,7 +58,8 @@ local function modelCounts(ns,body)
         end end)
     end end
     wrap(ns.ViewModel,'Row',function(old) return function(...) s.Row=s.Row+1; return old(...) end end)
-    for _,key in ipairs({'Active','Read'}) do wrap(ns.Storage,key,function(old) return function(...) s[key]=s[key]+1; return old(...) end end) end
+    for _,key in ipairs({'Active','Read'}) do wrap(ns.Storage,key,function(old) return function(...) s[
+        key]=s[key]+1; return old(...) end end) end
     local ok,why=xpcall(function() body(s) end,debug.traceback)
     for i=#restore,1,-1 do restore[i]() end
     assert(ok,why); return s
@@ -70,7 +75,8 @@ case('U17b actual repeated expansion and preparation rows='..count,function()
         local hot=finish(ns.ViewModel.NewBuildJob(c.db,c.fresh,ui.options,st.at,cache,'enUS'))
         eq(#hot.rows,count)
         print('U17b hot rows='..count..' expansion='..s.expanded..' Row='..s.Row..' directories='..s.directory)
-        eq(s.expanded,0,'hot source expansions'); eq(s.Row,0,'hot row preparation'); eq(s.directory,0,'selection directory')
+        eq(s.expanded,0,'hot source expansions'); eq(s.Row,0,'hot row preparation'); eq(s.directory,0,
+            'selection directory')
         eq(s.Generation,0); eq(s.Catalogue,0)
     end)
     verify()
@@ -104,7 +110,8 @@ case('U17b cached jobs match strict complete projection at exact times and filte
             local changed=finish(ns.ViewModel.NewBuildJob(c.db,c.fresh,ui.options,now,cache,'enUS'))
             eq(s.expanded,0); eq(s.Row,count); check(changed.work.maxOperations<=128)
             eq(s.Generation,0); eq(s.Catalogue,0)
-            local oracle=finish(ns.ViewModel.NewBuildJob(c.db,c.fresh,ui.options,now)); equivalent(changed.rows,oracle.rows)
+            local oracle=finish(ns.ViewModel.NewBuildJob(c.db,c.fresh,ui.options,now)); equivalent(
+                changed.rows,oracle.rows)
         end
         local opts={character='NO SUCH CHARACTER'}; s.expanded=0; s.Row=0
         local empty=finish(ns.ViewModel.NewBuildJob(c.db,c.fresh,opts,200,cache,'enUS'))
@@ -140,7 +147,8 @@ case('U17b one profession commit reuses unrelated expansion and locale Row ident
     local cache=ns.ViewModel.NewDisplayCache()
     modelCounts(ns,function(s)
         finish(ns.ViewModel.NewBuildJob(c.db,c.fresh,{},200,cache,'enUS'))
-        check(ns.Storage.Apply(c.db,{guid='native-1',name='Renamed',realm='Realm',classToken='MAGE'},packs[1][2],packs[1][3],101,'fixture'))
+        check(ns.Storage.Apply(c.db,{guid='native-1',name='Renamed',realm='Realm',classToken='MAGE'},
+            packs[1][2],packs[1][3],101,'fixture'))
         s.expanded=0; s.Row=0
         local changed=finish(ns.ViewModel.NewBuildJob(c.db,c.fresh,{},200,cache,'enUS'))
         eq(s.expanded,1); eq(s.Row,1)
@@ -154,7 +162,8 @@ case('U17b old Row and iterator callbacks never admit publish or erase newer cac
         local ui,e,c,st,root,ns=newview(2)
         local cache=ns.ViewModel.NewDisplayCache(); local newer,old; local fired=false
         local target,key=ns.ViewModel,'Row'
-        if mode=='iterator' then target,key=ns.Storage,'NewDisplayIterator' elseif mode=='copy' then target,key=ns.Core,'Copy' end
+        if mode=='iterator' then target,key=ns.Storage,'NewDisplayIterator' elseif mode=='copy' then
+            target,key=ns.Core,'Copy' end
         local fn=target[key]
         target[key]=function(...)
             if old and not fired then
@@ -167,7 +176,8 @@ case('U17b old Row and iterator callbacks never admit publish or erase newer cac
         end
         old=ns.ViewModel.NewBuildJob(c.db,c.fresh,{},200,cache,'enUS')
         while old.status=='running' do old:Step() end
-        check(fired); check(old.status=='failed' or old.status=='cancelled'); eq(old.rows,nil); eq(old.scrollEvidence,nil)
+        check(fired); check(old.status=='failed' or old.status=='cancelled'); eq(old.rows,nil); eq(old.
+            scrollEvidence,nil)
         if newer then
             local current=finish(ns.ViewModel.NewBuildJob(c.db,c.fresh,{},200,cache,'enUS'))
             eq(current.work.selectionHits,1); equivalent(current.rows,newer.rows)
@@ -176,7 +186,8 @@ case('U17b old Row and iterator callbacks never admit publish or erase newer cac
 end)
 local function findup(fn,name,seen)
     seen=seen or {}; if type(fn)~='function' or seen[fn] then return end; seen[fn]=true
-    for i=1,100 do local key,v=debug.getupvalue(fn,i); if not key then break end; if key==name then return v,fn,i end end
+    for i=1,100 do local key,v=debug.getupvalue(fn,i); if not key then break end; if key==name then
+        return v,fn,i end end
     for i=1,100 do local key,v=debug.getupvalue(fn,i); if not key then break end
         local a,b,c=findup(v,name,seen); if a~=nil then return a,b,c end
     end
@@ -192,18 +203,22 @@ case('U17b incremental selection emits at most one row and merges at most128oper
     for pass=1,2 do
         local job=ns.ViewModel.NewBuildJob(c.db,c.fresh,{},200,cache,'enUS')
         while job.status=='running' do
-            local emitted=job.work.emitted; job:Step(); check(job.work.emitted-emitted<=1); check(job.work.maxOperations<=128)
+            local emitted=job.work.emitted; job:Step(); check(job.work.emitted-emitted<=1); check(job.
+                work.maxOperations<=128)
             if job.status=='running' then eq(job.rows,nil) end
         end
         eq(job.status,'complete'); eq(#job.rows,96)
-        if pass==2 then eq(job.work.selectionHits,1); eq(job.work.operations,0); eq(job.work.expansions,0); eq(job.work.prepared,0) end
+        if pass==2 then eq(job.work.selectionHits,1); eq(job.work.operations,0); eq(job.work.expansions,
+            0); eq(job.work.prepared,0) end
     end
 end)
 case('U17b OTHER profession Apply changes ALL character templates without unrelated record misses',function()
     local ui,e,c,st,root,ns=newview(2); local cache=ns.ViewModel.NewDisplayCache()
-    check(ns.Storage.Apply(c.db,{guid='native-1',name='Before',realm='Old',classToken='MAGE'},packs[2][2],packs[2][3],100,'fixture'))
+    check(ns.Storage.Apply(c.db,{guid='native-1',name='Before',realm='Old',classToken='MAGE'},packs[2][2
+        ],packs[2][3],100,'fixture'))
     cached(ns,c.db,c.fresh,{},200,cache,'enUS')
-    check(ns.Storage.Apply(c.db,{guid='native-1',name='After',realm='New',classToken='WARRIOR'},packs[2][2],packs[2][3],101,'fixture'))
+    check(ns.Storage.Apply(c.db,{guid='native-1',name='After',realm='New',classToken='WARRIOR'},packs[2]
+        [2],packs[2][3],101,'fixture'))
     local changed=cached(ns,c.db,c.fresh,{},200,cache,'enUS')
     eq(changed.work.expansions,1); eq(changed.work.prepared,2)
     local names=0
@@ -234,13 +249,15 @@ case('U17b projection accounting and final-check callbacks cannot admit or erase
             if point=='final-check' then t[k]=fn else debug.setupvalue(t,k,fn) end
             check(fired); check(job.status=='failed' or job.status=='cancelled'); eq(job.rows,nil)
             if newer then
-                local next=cached(ns,c.db,{},nil,200,cache,'enUS'); eq(next.work.selectionHits,1); equivalent(next.rows,newer.rows)
+                local next=cached(ns,c.db,{},nil,200,cache,'enUS'); eq(next.work.selectionHits,1);
+                    equivalent(next.rows,newer.rows)
             end
         end
     end
 end)
 case('U17b callback retaining its returned Row cannot mutate the private template after preparation',function()
-    local ui,e,c,st,root,ns=newview(2); local cache=ns.ViewModel.NewDisplayCache(); local row=ns.ViewModel.Row; local returned={}
+    local ui,e,c,st,root,ns=newview(2); local cache=ns.ViewModel.NewDisplayCache(); local row=ns.
+        ViewModel.Row; local returned={}
     ns.ViewModel.Row=function(...) local r=row(...); returned[#returned+1]=r; return r end
     local first=cached(ns,c.db,{},nil,200,cache)
     for _,r in ipairs(returned) do r.cells[1]='POISON'; r.gear.tool.text='POISON' end
@@ -283,7 +300,8 @@ end)
 case('U17b >128records and active plus archive LRU never truncate account views',function()
     local ui,e,c,st,root,ns=newview(144); local cache=ns.ViewModel.NewDisplayCache()
     local large=cached(ns,c.db,{},nil,200,cache)
-    eq(#large.rows,144); eq(large.work.entries,128); check(large.work.evictions>=16); check(large.work.units<=16*1024*1024)
+    eq(#large.rows,144); eq(large.work.entries,128); check(large.work.evictions>=16); check(large.work.
+        units<=16*1024*1024)
     equivalent(large.rows,oracle(ns,c.db,{},nil,200).rows)
     for n=1,24 do check(ns.Storage.Archive(c.db,'native-'..n,packs[(n-1)%8+1][2].skillLineID,201,'fixture')) end
     local archive=cached(ns,c.db,{}, {archived=true},202,cache); eq(#archive.rows,24)
@@ -329,7 +347,8 @@ case('U17b unexpected prepared projection fails safely and never poisons reusabl
     local failed=ns.ViewModel.NewBuildJob(c.db,{},nil,201,cache); while failed.status=='running' do failed:Step() end
     eq(failed.status,'failed'); eq(failed.rows,nil)
     ns.ViewModel.Row=row
-    local good=cached(ns,c.db,{},nil,200,cache); eq(good.work.expansions,0); equivalent(good.rows,oracle(ns,c.db,{},nil,200).rows)
+    local good=cached(ns,c.db,{},nil,200,cache); eq(good.work.expansions,0); equivalent(good.rows,
+        oracle(ns,c.db,{},nil,200).rows)
 end)
 end
 case('U17b missing invalid handle and changed Row identity never silently fall back or reuse preparation',function()
@@ -349,13 +368,15 @@ case('U17b missing freshness and same-pointer changes during admission prevent f
                 if mode=='edit' then fresh.x.fields.skill=false elseif mode=='add' then fresh.y={}
                 elseif mode=='remove' then fresh.x=nil elseif mode=='cancel' then job:Cancel()
                 elseif mode=='newer' then cached(ns,c.db,{},nil,200,cache)
-                else check(ns.Storage.Apply(c.db,{guid='native-1',name='New',realm='R'},packs[1][2],packs[1][3],201,'fixture')) end
+                else check(ns.Storage.Apply(c.db,{guid='native-1',name='New',realm='R'},packs[1][2],
+                    packs[1][3],201,'fixture')) end
             end
             return row(...)
         end
         job=ns.ViewModel.NewBuildJob(c.db,fresh,nil,200,cache)
         while job.status=='running' do job:Step() end
-        check(fired); check(job.status=='failed' or job.status=='cancelled'); eq(job.rows,nil); eq(job.scrollEvidence,nil)
+        check(fired); check(job.status=='failed' or job.status=='cancelled'); eq(job.rows,nil); eq(job.
+            scrollEvidence,nil)
         ns.ViewModel.Row=row; eq(#cached(ns,c.db,{},nil,201,cache).rows,2)
     end
 end)
@@ -444,7 +465,8 @@ local function hoverSurface(ui,e)
     end
     return out
 end
-case('U17b cached known and positive Tool letter icons quality enchants bars and both hover surfaces equal strict native oracle',function()
+case('U17b cached known and positive Tool letter icons quality enchants bars and ' ..
+    'both hover surfaces equal strict native oracle',function()
     local ui,e,c,st,root,ns,settle=newview(13,{professions=true,positiveLetters=true})
     -- Identical physical histories: legacy and native refresh legitimately keep
     -- different hidden tree widths. The oracle differs ONLY in strict build path.
@@ -464,21 +486,25 @@ case('U17b cached known and positive Tool letter icons quality enchants bars and
     local tool=assert(ns.Core.Copy(g.fields.tool.last.value)); tool.enchant={status='observed',present=true,id=8005}
     check(ns.Storage.Apply(c.db,{guid='native-1',name='Tool',realm='R'},id,
         {tool=ns.Core.Observation('observed',tool,201,'fixture')},201,'fixture'))
-    ui:Refresh(); settle(); for _,w in ipairs(ui.widgets) do if w.row.guid=='native-1' then check(w.cells[ns.ViewModel.index.Tool].enchantBadge.shown) end end
+    ui:Refresh(); settle(); for _,w in ipairs(ui.widgets) do if w.row.guid=='native-1' then check(w.
+        cells[ns.ViewModel.index.Tool].enchantBadge.shown) end end
 end)
-case('U17b all seven evidenced Tool categories keep positive letters alongside quality enchant icon and Shift detail',function()
+case('U17b all seven evidenced Tool categories keep positive letters alongside ' ..
+    'quality enchant icon and Shift detail',function()
     local ui,e,c,st,root,ns,settle=newview(1,{positiveLetters=true}); local id=packs[1][2]
     local cache=ns.ViewModel.NewDisplayCache()
     for _,spec in ipairs({{'Crafting Speed','C'},{'Ingenuity','I'},{'Multicraft','M'},{'Resourcefulness','R'},
         {'Deftness','D'},{'Finesse','F'},{'Perception','P'}}) do
-        local g=assert(ns.Storage.Active(c.db,'native-1',id.skillLineID)); local tool=assert(ns.Core.Copy(g.fields.tool.last.value))
+        local g=assert(ns.Storage.Active(c.db,'native-1',id.skillLineID)); local tool=assert(ns.Core.
+            Copy(g.fields.tool.last.value))
         tool.toolStat.value=spec[1]; tool.enchant={status='observed',present=true,id=8005}
         check(ns.Storage.Apply(c.db,{guid='native-1',name='Tool',realm='R'},id,
             {tool=ns.Core.Observation('observed',tool,201,'fixture')},201,'fixture'))
         local job=cached(ns,c.db,{},nil,220,cache); local row=job.rows[1]
         eq(row.gear.tool.toolLetter,spec[2]); equivalent(job.rows,oracle(ns,c.db,{},nil,220).rows)
         ui:Refresh(); settle(); local cell=ui.widgets[1].cells[ns.ViewModel.index.Tool]
-        eq(cell.statLetter.text,spec[2]); check(cell.statLetter.shown and cell.itemIcon.shown and cell.qualityFrame.shown and cell.enchantBadge.shown)
+        eq(cell.statLetter.text,spec[2]); check(cell.statLetter.shown and cell.itemIcon.shown and cell.
+            qualityFrame.shown and cell.enchantBadge.shown)
         local h=hoverSurface(ui,e); check(#h==2)
     end
 end)
@@ -486,12 +512,14 @@ for _,state in ipairs({'unknown','empty','not_applicable'}) do
 case('U17b hot cache preserves unknown empty N/A and stale full projection '..state,function()
     local ui,e,c,st,root,ns=newview(13,{professions=true,positiveLetters=true})
     local id=packs[1][2]; local obs=ns.Core.Observation(state,nil,201,'fixture')
-    check(ns.Storage.Apply(c.db,{guid='native-1',name='State',realm='R'},id,{tool=obs,concentration=ns.Core.Observation('unknown',nil,201,'fixture')},201,'fixture'))
+    check(ns.Storage.Apply(c.db,{guid='native-1',name='State',realm='R'},id,{tool=obs,concentration=ns.
+        Core.Observation('unknown',nil,201,'fixture')},201,'fixture'))
     local cache=ns.ViewModel.NewDisplayCache(); cached(ns,c.db,c.fresh,nil,220,cache)
     local hit=cached(ns,c.db,c.fresh,nil,220,cache); equivalent(hit.rows,oracle(ns,c.db,c.fresh,nil,220).rows)
     for _,r in ipairs(hit.rows) do if r.guid=='native-1' then
         check(r.concentrationState.stale); check(not r.gear.tool.toolLetter)
-        eq(r.concentrationValue.quantity,assert(ns.Storage.Active(c.db,r.guid,r.id)).fields.concentration.last.value.quantity)
+        eq(r.concentrationValue.quantity,assert(ns.Storage.Active(c.db,r.guid,r.id)).fields.
+            concentration.last.value.quantity)
     end end
 end)
 end
@@ -503,8 +531,10 @@ local function timerCounts(ui,e,c,ns,body)
         restore[#restore+1]=function() t[k]=fn end
     end
     for _,k in ipairs({'Active','Read'}) do wrap(ns.Storage,k,k) end
-    wrap(ns.Core,'Copy','Copy',function(v) if type(v)=='table' and (v.fields or v.generation or v.kind) then s.heavy=s.heavy+1 end end)
-    wrap(c,'Now','Clock'); wrap(ns.ViewModel,'ConcentrationEstimate','Estimate'); wrap(ns.ViewModel,'NewBuildJob','Build')
+    wrap(ns.Core,'Copy','Copy',function(v) if type(v)=='table' and (v.fields or v.generation or v.kind)
+        then s.heavy=s.heavy+1 end end)
+    wrap(c,'Now','Clock'); wrap(ns.ViewModel,'ConcentrationEstimate','Estimate'); wrap(ns.ViewModel,
+        'NewBuildJob','Build')
     wrap(ns.Storage,'NewDisplayIterator','Iterator'); wrap(e,'CreateFrame','Create')
     local ok,why=xpcall(body,debug.traceback)
     for i=#restore,1,-1 do restore[i]() end
@@ -526,7 +556,8 @@ end
 for _,mode in ipairs({'nil','backward','nan','string'}) do
 case('U17b scalar timer invalid or backward clock clears cyan without inventing observations '..mode,function()
     local ui,e,c,st,root,ns=newview(48); local verify=unchanged({root,c.fresh,ui.rows})
-    if mode=='nil' then st.at=nil elseif mode=='backward' then st.at=0 elseif mode=='nan' then st.at=0/0 else st.at='invalid' end
+    if mode=='nil' then st.at=nil elseif mode=='backward' then st.at=0 elseif mode=='nan' then st.at=0/0
+        else st.at='invalid' end
     local s=timerCounts(ui,e,c,ns,function() ui.frame.scripts.OnUpdate(ui.frame,30) end)
     eq(s.Active,0); eq(s.Read,0); eq(s.Clock,1)
     for _,w in ipairs(ui.widgets) do check(not w.cells[ns.ViewModel.index.Concentration].estimate.shown) end
@@ -540,7 +571,8 @@ case('U17b scalar timer qualification rejects missing provenance or retains stri
     if mode=='missing' then scope.evidence[ui.rows[1]]=nil
     elseif mode=='wrongtoken' then scope.evidence[ui.rows[1]].token={}
     elseif mode=='GUID' then st.guid='different'; ui.options.currentPlayerGUID=st.guid
-    elseif mode=='revision' then check(ns.Storage.Apply(c.db,{guid='native-1',name='Changed',realm='R'},packs[1][2],packs[1][3],201,'fixture'))
+    elseif mode=='revision' then check(ns.Storage.Apply(c.db,{guid='native-1',name='Changed',realm='R'},
+        packs[1][2],packs[1][3],201,'fixture'))
     elseif mode=='epoch' then n.epoch=-1
     elseif mode=='dirty' then n.physicalDirty=true
     elseif mode=='pending' then ui:Refresh(); check(ui.buildJob)
@@ -548,11 +580,13 @@ case('U17b scalar timer qualification rejects missing provenance or retains stri
     local s=timerCounts(ui,e,c,ns,function()
         st.at=230; if mode=='full' then ui:Render() else ui.frame.scripts.OnUpdate(ui.frame,30) end
     end)
-    if mode=='epoch' or mode=='dirty' or mode=='full' or mode=='repair' then check(s.Active>0,'strict selected audits retained')
+    if mode=='epoch' or mode=='dirty' or mode=='full' or mode=='repair' then check(s.Active>0,
+        'strict selected audits retained')
     elseif mode=='pending' then eq(s.Clock,0); eq(s.Active,0)
     else
         check(ui.retained or n.disabled or n.physicalDirty,'unsafe evidence/context rejected')
-        for _,w in ipairs(ui.widgets) do if w.shown then check(not w.cells[ns.ViewModel.index.Concentration].estimate.shown) end end
+        for _,w in ipairs(ui.widgets) do if w.shown then check(not w.cells[ns.ViewModel.index.
+            Concentration].estimate.shown) end end
     end
 end)
 end
@@ -578,14 +612,16 @@ case('U17b cached view is never strict confirmation scope or source authority',f
         local row=ui.rows[1]; ui.selected=row; ui:Lifecycle('delete'); check(ui.confirmation)
         if mode=='wrong-generation' then ui.confirmation.scope.generation=row.generation+100
         elseif mode=='wrong-profession' then ui.confirmation.scope.id=1
-        elseif mode=='raw-corrupt' then root.characters[row.guid].professions[row.id].active.fields.skill.last.value.skillLevel='invalid' end
+        elseif mode=='raw-corrupt' then root.characters[row.guid].professions[row.id].active.fields.
+            skill.last.value.skillLevel='invalid' end
         local verify=unchanged(root)
         eq(ui:FinishConfirmation(mode~='unconfirmed'),false); verify()
     end
 end)
 case('U17b movement performs no cache construction lookup admission or directory work',function()
     local ui,e,c,st,root,ns=newview(96)
-    local registry=findup(ns.ViewModel.NewDisplayCache,'displayCaches'); local handle=next(registry); check(handle); eq(next(registry,handle),nil)
+    local registry=findup(ns.ViewModel.NewDisplayCache,'displayCaches'); local handle=next(registry);
+        check(handle); eq(next(registry,handle),nil)
     local cache=registry[handle]; local tick,units,entries=cache.tick,cache.units,#cache.entries
     local s=timerCounts(ui,e,c,ns,function() for _=1,5 do wheel(ui); frame(ui) end end)
     eq(s.Build,0); eq(s.Iterator,0); eq(s.Active,0); eq(s.Read,0); eq(s.Clock,0); eq(s.Create,0)
@@ -621,7 +657,8 @@ case('U17b display iterator cancellation duplicate requests revision and reentry
         check(it:RequestRecord())
         if mode=='cancel' then it:Cancel()
         elseif mode=='duplicate' then check(not it:RequestRecord())
-        elseif mode=='revision' then check(ns.Storage.Apply(c.db,{guid='other',name='Other',realm='R'},packs[1][2],packs[1][3],100,'fixture'))
+        elseif mode=='revision' then check(ns.Storage.Apply(c.db,{guid='other',name='Other',realm='R'},
+            packs[1][2],packs[1][3],100,'fixture'))
         else
             local copy=ns.Core.Copy; local once=false
             ns.Core.Copy=function(...) if not once then once=true; it:Step() end; return copy(...) end
@@ -654,7 +691,8 @@ case('U17b F1 retained callback payload ownership survives changed-time and hot 
         eq(changed.scrollEvidence[row].token,tokens[row.guid])
         equivalent(changed.scrollEvidence[row].provenance,strict.scrollEvidence[strict.rows[i]].provenance)
     end
-    local hot=cached(ns,c.db,{},opts,201,cache,'enUS'); eq(hot.work.selectionHits,1); eq(hot.work.prepared,0); eq(hot.work.expansions,0)
+    local hot=cached(ns,c.db,{},opts,201,cache,'enUS'); eq(hot.work.selectionHits,1); eq(hot.work.
+        prepared,0); eq(hot.work.expansions,0)
     equivalent(hot.rows,strict.rows); saved()
 end)
 end
@@ -691,7 +729,8 @@ case('U17b F2 exact usable budget boundary still renders populated='..tostring(p
     local cost,owner,index=findup(ns.ViewModel.NewBuildJob,'displayCost'); check(cost)
     local target=16*1024*1024-1024+extra; local injected=0
     debug.setupvalue(owner,index,function(value,...)
-        if type(value)=='table' and value.fields and value.identity and value.identity.skillLineID==packs[1][2].skillLineID then
+        if type(value)=='table' and value.fields and value.identity and value.identity.skillLineID==
+            packs[1][2].skillLineID then
             injected=injected+1; return target-variant-512
         end
         return cost(value,...)
@@ -704,7 +743,8 @@ case('U17b F2 exact usable budget boundary still renders populated='..tostring(p
     check(registry[cache].units<=16*1024*1024)
     local found; for _,v in ipairs(registry[cache].entries) do if v.descriptor.guid=='native-1' then found=v end end
     if extra==0 then check(found); eq(found.cost,target); eq(registry[cache].units,16*1024*1024)
-    else eq(found,nil); if populated then eq(#registry[cache].entries,1,'impossible candidate must not evict unrelated entry') end end
+    else eq(found,nil); if populated then eq(#registry[cache].entries,1,
+        'impossible candidate must not evict unrelated entry') end end
 end)
 end end
 case('U17b F3 FINAL selection cost reentry preserves newer completed identity accounting and next hot reuse',function()
@@ -714,7 +754,8 @@ case('U17b F3 FINAL selection cost reentry preserves newer completed identity ac
     local newerOpts={sortColumn=1,sortDescending=true}
     debug.setupvalue(owner,index,function(value,...)
         local result=cost(value,...)
-        if old and not fired and old.phase=='verify-freshness' and type(value)=='table' and value.options and value.sessions and value.revision then
+        if old and not fired and old.phase=='verify-freshness' and type(value)=='table' and value.
+            options and value.sessions and value.revision then
             fired=true; newer=cached(ns,c.db,{},newerOpts,210,handle,'enUS')
             selection=state.selection; units=state.units; check(selection)
         end
@@ -745,17 +786,21 @@ case('U17b F4 build-clock reentry leaves newer pending cache owner alive and nex
     ui:Refresh(); c.Now=now; ns.ViewModel.NewBuildJob=constructor
     check(fired); eq(ui.buildJob,replacement); eq(#jobs,1,'retired outer setup must not construct another cache owner')
     settle(); eq(replacement.status,'complete'); check(not ui.retained)
-    ui:Refresh(); local hot=ui.buildJob; settle(); eq(hot.status,'complete'); eq(hot.work.selectionHits,1); eq(hot.work.prepared,0)
+    ui:Refresh(); local hot=ui.buildJob; settle(); eq(hot.status,'complete'); eq(hot.work.selectionHits,
+        1); eq(hot.work.prepared,0)
 end)
-print(string.format('U17b display cache: %d groups passed; %d failed; %d assertions (synthetic only)',passed,failed,checks))
+print(string.format('U17b display cache: %d groups passed; %d failed; %d assertions (synthetic only)',
+    passed,failed,checks))
 return passed,failed,checks
 ]=]
-local p,f,n=assert(loadstring(helpers..'\n'..common..'\n'..native..'\n'..surface..'\n'..tests,'@U17b-display-cache'))()
-local expansion=assert(read('tests/profession_expansion.lua'):match('^(.-)\ncase%('))
-local oldwidgets=assert(read('tests/refresh_continuity.lua'):match('(local function widgets%(e%).-)\nlocal specs='))
-local model=assert(native:match('^(.-)\nlocal function frame'))
-local collection=assert(read('tests/collection_continuity.lua'):match('local tests=%[=%[(.-)\ncase%('))
-local actual=[=[
+local p, f, n = assert(
+    loadstring(helpers .. "\n" .. common .. "\n" .. native .. "\n" .. surface .. "\n" .. tests, "@U17b-display-cache")
+)()
+local expansion = assert(read("tests/profession_expansion.lua"):match("^(.-)\ncase%("))
+local oldwidgets = assert(read("tests/refresh_continuity.lua"):match("(local function widgets%(e%).-)\nlocal specs ="))
+local model = assert(native:match("^(.-)\nlocal function frame"))
+local collection = assert(read("tests/collection_continuity.lua"):match("local tests = %[=%[(.-)\ncase%("))
+local actual = [=[
 local function same(a,b)
     eq(type(a),type(b)); if type(a)~='table' then eq(a,b); return end
     for k,v in pairs(a) do same(v,b[k]) end
@@ -817,7 +862,14 @@ case('U17b actual collector unknown has no invented zero cyan sort attention or 
 end)
 return passed,failed,checks
 ]=]
-local cp,cf,cn=assert(loadstring(expansion..'\n'..oldwidgets..'\n'..model..'\n'..collection..'\n'..actual,'@U17b-actual-producers'))()
-p,f,n=p+cp,f+cf,n+cn
-print(string.format('U17b total: %d groups passed; %d failed; %d assertions (synthetic only)',p,f,n))
-if f>0 then os.exit(1) end
+local cp, cf, cn = assert(
+    loadstring(
+        expansion .. "\n" .. oldwidgets .. "\n" .. model .. "\n" .. collection .. "\n" .. actual,
+        "@U17b-actual-producers"
+    )
+)()
+p, f, n = p + cp, f + cf, n + cn
+print(string.format("U17b total: %d groups passed; %d failed; %d assertions (synthetic only)", p, f, n))
+if f > 0 then
+    os.exit(1)
+end

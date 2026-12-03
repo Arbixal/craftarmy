@@ -1,10 +1,13 @@
 -- U16c private ScrollFrame model / actual addon callbacks, not client API evidence.
 local function read(path)
-    local f=assert(io.open(path,'r')); local s=f:read('*a'); f:close(); return s
+    local f = assert(io.open(path, "r"))
+    local s = f:read("*a")
+    f:close()
+    return s
 end
-local helpers=assert(read('tests/refresh_continuity.lua'):match('^(.-)\ncase%('))
-local common=assert(read('tests/scroll_performance.lua'):match('local tests=%[=%[(.-)\ncase%('))
-local tests=[=[
+local helpers = assert(read("tests/refresh_continuity.lua"):match("^(.-)\ncase%("))
+local common = assert(read("tests/scroll_performance.lua"):match("local tests = %[=%[(.-)\ncase%("))
+local tests = [=[
 local legacyWidgets=widgets
 widgets=function(e)
     legacyWidgets(e)
@@ -44,10 +47,12 @@ widgets=function(e)
             eq(template,nil,'template-free viewport')
             e.nativeFrames[#e.nativeFrames+1]=w
             w.vertical=0
-            function w:SetScrollChild(child) return invoke(self,'SetScrollChild',function() self.child=child; child:SetParent(self) end) end
+            function w:SetScrollChild(child) return invoke(self,'SetScrollChild',function() self.child=
+                child; child:SetParent(self) end) end
             function w:GetScrollChild() return invoke(self,'GetScrollChild',function() return self.child end) end
             function w:GetVerticalScrollRange() return invoke(self,'GetVerticalScrollRange',function()
-                return control.range~=nil and control.range or math.max(0,(self.child and self.child.height or 0)-self.height)
+                return control.range~=nil and control.range or math.max(0,(self.child and self.child.
+                    height or 0)-self.height)
             end) end
             function w:GetVerticalScroll() return invoke(self,'GetVerticalScroll',function()
                 return control.offset~=nil and control.offset or self.vertical
@@ -67,7 +72,8 @@ widgets=function(e)
             if control.missing then w[control.missing]=false end
             if control.inherited then
                 local sm=setmetatable({}, {__index=m})
-                for _,key in ipairs({'SetScrollChild','GetScrollChild','SetVerticalScroll','GetVerticalScroll','GetVerticalScrollRange','UpdateScrollChildRect'}) do
+                for _,key in ipairs({'SetScrollChild','GetScrollChild','SetVerticalScroll',
+                    'GetVerticalScroll','GetVerticalScrollRange','UpdateScrollChildRect'}) do
                     sm[key]=w[key]; w[key]=nil
                 end
                 setmetatable(w,{__index=sm})
@@ -83,25 +89,28 @@ local function private(fn,name)
 end
 local function newview(count,control,fallback)
     local ns={}
-    for _,name in ipairs({'Core','Storage','Data','Knowledge','Collectors','KnowledgeCheck','Details','ViewModel','Dashboard','SelfTests','Commands'}) do
+    for _,name in ipairs({'Core','Storage','Data','Knowledge','Collectors','KnowledgeCheck','Details',
+        'ViewModel','Dashboard','SelfTests','Commands'}) do
         local chunk
         if name=='Dashboard' and control and control.omitNativeLetters then
             -- Sensitivity ONLY: isolated in-memory native painter mutation. The
             -- production file and the legacy oracle are never edited or switched.
             local f=assert(io.open('CraftArmy/Dashboard.lua','r')); local source=f:read('*a'); f:close()
             local start=assert(source:find('    local function nativePaint(',1,true))
-            local finish=assert(source:find('    nativeInvalidate=function(',start,true))
+            local finish=assert(source:find('    nativeInvalidate = function(',start,true))
             local painter=source:sub(start,finish-1)
-            local statement='local letter=role=="tool" and exists and gear.toolLetter or nil'
+            local statement='local letter = role == "tool" and exists and gear.toolLetter or nil'
             local at=assert(painter:find(statement,1,true),'exact native letter statement')
             check(not painter:find(statement,at+#statement,true),'one native-only statement')
             painter=painter:sub(1,at-1)..'local letter=nil'..painter:sub(at+#statement)
-            chunk=assert(loadstring(source:sub(1,start-1)..painter..source:sub(finish),'@U16c-F5-native-omission-probe'))
+            chunk=assert(loadstring(source:sub(1,start-1)..painter..source:sub(finish),
+                '@U16c-F5-native-omission-probe'))
         else chunk=assert(loadfile('CraftArmy/'..name..'.lua')) end
         chunk('CraftArmy',ns)
     end
     local function letterTool(slot,category)
-        return {role='tool',slot=slot,exists=true,metadataReady=true,itemID=123,icon=123,link='item:123:0:0',rarity=3,rank=3,
+        return {role='tool',slot=slot,exists=true,metadataReady=true,itemID=123,icon=123,link=
+            'item:123:0:0',rarity=3,rank=3,
             enchant={status='observed',present=false,id=0},toolStat={status='observed',observedAt=100,attemptedAt=100,
                 source='C_Item.GetItemStats:unenchant-link-v1',value=category}}
     end
@@ -123,12 +132,14 @@ local function newview(count,control,fallback)
         if control and control.professions and n>8 then
             local all={{2912,182,4},{2916,186,6},{2917,393,11},{2908,185,5},{2911,356,10}}
             local spec=all[(n-9)%5+1]; local id={skillLineID=spec[1],parentID=spec[2],profession=spec[3],expansionID=11}
-            local fields={skill=ns.Core.Observation('observed',{skillLevel=80,maxSkillLevel=100,skillModifier=5},100,'native fixture')}
+            local fields={skill=ns.Core.Observation('observed',{skillLevel=80,maxSkillLevel=100,
+                skillModifier=5},100,'native fixture')}
             fields.tool=ns.Core.Observation('observed',{role='tool',slot=spec[3]==5 and 26 or spec[3]==10 and 28 or 23,
                 exists=true,metadataReady=true,itemID=123,icon=123,link='item:123:0:0',rarity=3,rank=3,
                 enchant={status='observed',present=false,id=0}},100,'native fixture')
             if spec[3]~=5 and spec[3]~=10 then fields=toolFixture(fields,n,true) end
-            check(ns.Storage.Apply(db,{guid='native-'..n,name='Secondary'..n,realm='Fixture',classToken='MAGE'},id,fields,100,'fixture'))
+            check(ns.Storage.Apply(db,{guid='native-'..n,name='Secondary'..n,realm='Fixture',classToken=
+                'MAGE'},id,fields,100,'fixture'))
         else
             local p=packs[(n-1)%8+1]; local who=assert(ns.Core.Copy(p[1])); who.guid='native-'..n
             local fields=p[3]
@@ -142,7 +153,8 @@ local function newview(count,control,fallback)
         end
     end
     local st={at=200,guid='native-1',combat=false}
-    local e={nativeControl=control or {},UnitGUID=function() return st.guid end,InCombatLockdown=function() return st.combat end,
+    local e={nativeControl=control or {},UnitGUID=function() return st.guid end,InCombatLockdown=
+        function() return st.combat end,
         C_ClassColor={GetClassColor=function() return {r=.25,g=.50,b=.75} end}}
     if fallback then legacyWidgets(e) else widgets(e) end
     local c={db=db,fresh={},serial=0,revision=0,reason='native fixture'}
@@ -233,7 +245,8 @@ case('U16c runtime method and invalid readback retire and migrate same twelve ex
         elseif mode=='offset' then e.nativeControl.offset=10000
         elseif mode=='fractional' then e.nativeControl.offset=.5
         elseif mode=='range' then e.nativeControl.range=math.huge
-        else e.nativeControl.before=function(_,key) if key=='SetVerticalScroll' then error('runtime API fault') end end end
+        else e.nativeControl.before=function(_,key) if key=='SetVerticalScroll' then error(
+            'runtime API fault') end end end
         ui:ScrollTo(3); frame(ui)
         eq(ui.viewport.kind,'Frame','real legacy migration '..mode); eq(#ui.widgets,12)
         local reused=0; for _,w in ipairs(ui.widgets) do if pool[w] then reused=reused+1 end end
@@ -243,7 +256,8 @@ case('U16c runtime method and invalid readback retire and migrate same twelve ex
 end)
 local function measured(ui,e,c,ns,body)
     local pool=private(ui.Render,'native')
-    local stats={widget=0,Check=0,Token=0,Active=0,Read=0,Copy=0,Clock=0,Estimate=0,Progress=0,Palette=0,Render=0,Build=0,Sort=0,Create=0,width=0,bindings=0}
+    local stats={widget=0,Check=0,Token=0,Active=0,Read=0,Copy=0,Clock=0,Estimate=0,Progress=0,Palette=0
+        ,Render=0,Build=0,Sort=0,Create=0,width=0,bindings=0}
     local restore={}
     local function wrap(t,k,label)
         local old=t[k]; check(type(old)=='function',k)
@@ -282,7 +296,8 @@ local function bounds(s,k)
     if k==0 then eq(s.Progress,0); eq(s.Estimate,0); eq(s.Palette,0) end
 end
 local function counts(label,count,s)
-    print(string.format('U16c %s rows=%d widget=%d Check=%d Token=%d bindings=%d Active=%d Read=%d Copy=%d Clock=%d Estimate=%d Progress=%d Palette=%d',
+    print(string.format('U16c %s rows=%d widget=%d Check=%d Token=%d bindings=%d Active=%d Read=%d ' ..
+        'Copy=%d Clock=%d Estimate=%d Progress=%d Palette=%d',
         label,count,s.widget,s.Check,s.Token,s.bindings,s.Active,s.Read,s.Copy,s.Clock,s.Estimate,s.Progress,s.Palette))
 end
 case('U16c cold and warm cached movement bounded independently at48 and96 rows',function()
@@ -354,7 +369,8 @@ case('U16c due timer shared epoch only paints changed Concentration cells and fi
         st.at=230
         local timer=measured(ui,e,c,ns,function() ui.frame.scripts.OnUpdate(ui.frame,30) end)
         counts('timer',count,timer)
-        eq(timer.Clock,1); eq(timer.Active,0); eq(timer.Read,0); eq(timer.Render,0); eq(timer.Build,0); eq(timer.Create,0)
+        eq(timer.Clock,1); eq(timer.Active,0); eq(timer.Read,0); eq(timer.Render,0); eq(timer.Build,0);
+            eq(timer.Create,0)
         eq(timer.Palette,0); eq(timer.width,0); eq(timer.Progress,12); check(timer.Estimate<=12)
         check(timer.Token<=48); check(timer.Check<=2*timer.widget+256)
         local none=measured(ui,e,c,ns,function() frame(ui) end)
@@ -382,7 +398,8 @@ case('U16c pending refresh freezes current dot cyan and label then pending movem
     end
     settle(); check(not ui.retained)
 end)
-case('U16c resumed old native callback cannot retire newer publication and NEXT actual move restores physical state',function()
+case('U16c resumed old native callback cannot retire newer publication and NEXT ' ..
+    'actual move restores physical state',function()
     for _,throws in ipairs({false,true}) do
         local ui,e,c,st,root,ns=newview(48)
         local fired=false; local newerRows,newerCompleted,newerRoster
@@ -442,8 +459,10 @@ local function surface(ui)
         for col,cell in ipairs(w.cells) do
             roles[cell]='row'..i..'.cell'..col
             for _,part in ipairs(parts) do if cell[part] then roles[cell[part]]=roles[cell]..'.'..part end end
-            if cell.bar then roles[cell.bar.textureWidget]=roles[cell]..'.bartexture'; roles[cell.bar.background]=roles[cell]..'.barbackground' end
-            if cell.enchantBadge then roles[cell.enchantBadge.backing]=roles[cell]..'.badgeback'; roles[cell.enchantBadge.label]=roles[cell]..'.badgelabel' end
+            if cell.bar then roles[cell.bar.textureWidget]=roles[cell]..'.bartexture'; roles[cell.bar.
+                background]=roles[cell]..'.barbackground' end
+            if cell.enchantBadge then roles[cell.enchantBadge.backing]=roles[cell]..'.badgeback'; roles[
+                cell.enchantBadge.label]=roles[cell]..'.badgelabel' end
         end
         for n,b in ipairs(w.bars) do
             local texture=b:GetStatusBarTexture() -- resolve the mock's lazy native object in BOTH modes
@@ -458,7 +477,8 @@ local function surface(ui)
     local function props(w)
         if not w then return false end
         return {text=w.text,shown=w.shown,width=w.width,height=w.height,value=w.value,texture=w.texture,atlas=w.atlas,
-            font=copy(w.font),points=copy(w.points),textColor=copy(w.style.SetTextColor),fill=copy(w.style.SetColorTexture),
+            font=copy(w.font),points=copy(w.points),textColor=copy(w.style.SetTextColor),fill=copy(w.
+                style.SetColorTexture),
             border=copy(w.style.SetBackdropBorderColor),barColor=copy(w.style.SetStatusBarColor)}
     end
     for i,w in ipairs(ui.widgets) do if w.row then
@@ -467,7 +487,8 @@ local function surface(ui)
             local x={}; r.cells[col]=x
             for _,part in ipairs(parts) do x[part]=props(cell[part]) end
             if cell.bar then x.barTexture=props(cell.bar.textureWidget); x.barBackground=props(cell.bar.background) end
-            if cell.enchantBadge then x.badgeBack=props(cell.enchantBadge.backing); x.badgeLabel=props(cell.enchantBadge.label) end
+            if cell.enchantBadge then x.badgeBack=props(cell.enchantBadge.backing); x.badgeLabel=props(
+                cell.enchantBadge.label) end
         end
         for n,b in ipairs(w.bars) do r.trees[n]={props(b),props(b.label),props(b.textureWidget),props(b.background)} end
     end end
@@ -505,7 +526,8 @@ case('U16c all13 professions full14cell8tree3gear native and legacy surface at S
     for _,r in ipairs(ui.rows) do cooking=cooking or r.id==2908; fishing=fishing or r.id==2911 end
     check(cooking); check(not fishing)
 end)
-case('U16c schema1 and nested or overbound options decline to genuine legacy without traversing nested options in native checks',function()
+case('U16c schema1 and nested or overbound options decline to genuine legacy ' ..
+    'without traversing nested options in native checks',function()
     for _,control in ipairs({{schema1=true},{options={extension={safe='legacy'}}},{options=setmetatable({},{})}}) do
         if getmetatable(control.options) then
             -- Existing legacy Core.Copy rejects metatables. Native qualification
@@ -531,7 +553,8 @@ case('U16c schema1 and nested or overbound options decline to genuine legacy wit
     eq(ui.viewport.kind,'Frame'); check(ui.completed and not ui.retained)
 end)
 case('U16c all six required method identities are qualified before movement',function()
-    for _,key in ipairs({'SetScrollChild','GetScrollChild','SetVerticalScroll','GetVerticalScroll','GetVerticalScrollRange','UpdateScrollChildRect'}) do
+    for _,key in ipairs({'SetScrollChild','GetScrollChild','SetVerticalScroll','GetVerticalScroll',
+        'GetVerticalScrollRange','UpdateScrollChildRect'}) do
         local ui,e,c,st,root,ns=newview(48)
         local old=ui.viewport[key]; ui.viewport[key]=function(...) return old(...) end
         wheel(ui); frame(ui); eq(ui.viewport.kind,'Frame',key..' replacement retires native')
@@ -551,7 +574,8 @@ case('U16c delayed current ACK is accepted while fractional nonfinite and extern
         eq(ui.viewport.kind,'Frame','unowned native offset cannot expose partial/wrong rows')
     end
 end)
-case('U16c source context freshness revision options GUID and token drift are data rejection not API retirement',function()
+case('U16c source context freshness revision options GUID and token drift are data ' ..
+    'rejection not API retirement',function()
     for _,mode in ipairs({'serial','revision','fresh','store','options','guid','token','row','roster','binding'}) do
         local ui,e,c,st,root,ns=newview(48)
         local n=private(ui.Render,'native'); local w=ui.widgets[1]
@@ -561,7 +585,8 @@ case('U16c source context freshness revision options GUID and token drift are da
         elseif mode=='store' or mode=='token' then
             local r=w.row
             check(ns.Storage.Apply(c.db,{guid=r.guid,name=r.name,realm=r.realm},
-                {skillLineID=r.id,parentID=ns.Data.expansions[r.id].parentID,profession=r.professionFamily,expansionID=11},
+                {skillLineID=r.id,parentID=ns.Data.expansions[r.id].parentID,profession=r.
+                    professionFamily,expansionID=11},
                 {unspent=ns.Core.Observation('observed',7,201,'drift')},201,'fixture'))
         elseif mode=='options' then ui.options.attention='Moxie'
         elseif mode=='guid' then ui.options.currentPlayerGUID='different'
@@ -619,7 +644,8 @@ case('U16c nil text normalization remains guarded against throws invalid values 
             check(w.cells[ns.ViewModel.index.Name].currentDot.shown)
         elseif mode=='nil-reentry' then eq(ui.rows,newer)
         else
-            for _,w in ipairs(ui.widgets) do check(not w.shown or not w.cells[ns.ViewModel.index.Concentration].estimate.shown) end
+            for _,w in ipairs(ui.widgets) do check(not w.shown or not w.cells[ns.ViewModel.index.
+                Concentration].estimate.shown) end
         end
     end
 end)
@@ -628,7 +654,8 @@ case('U16c migration combat reparent and painter failures keep unsafe content in
         local ui,e,c,st,root,ns=newview(48)
         if mode=='painter' then
             local pool=private(ui.Render,'native').pool
-            for _,slot in ipairs(pool) do slot.widget.cells[ns.ViewModel.index.Name].label.SetText=function() error('painter write fault') end end
+            for _,slot in ipairs(pool) do slot.widget.cells[ns.ViewModel.index.Name].label.SetText=
+                function() error('painter write fault') end end
         else
             if mode=='parent' then
                 local m=getmetatable(e.UIParent).__index; m.SetParent=function() error('reparent failure') end
@@ -645,7 +672,8 @@ case('U16c migration combat reparent and painter failures keep unsafe content in
     end
 end)
 case('U16c actual boundary before and after reentry preserves newer build paint queue and Hide ownership',function()
-    for _,boundary in ipairs({'SetVerticalScroll','GetVerticalScroll','GetVerticalScrollRange','UpdateScrollChildRect','GetScrollChild'}) do
+    for _,boundary in ipairs({'SetVerticalScroll','GetVerticalScroll','GetVerticalScrollRange',
+        'UpdateScrollChildRect','GetScrollChild'}) do
     for _,when in ipairs({'before','after'}) do for _,mode in ipairs({'paint','build','queue','source','Hide'}) do
         local ui,e,c,st,root,ns,settle=newview(48)
         local fired=false; local newerRows,newerCompleted,newerRoster
@@ -695,7 +723,8 @@ case('U16c exact shared surface remains correct after marked selection unknown s
         check(not w.cells[ns.ViewModel.index.Concentration].estimate.shown)
     end
     local native=private(ui.Render,'native')
-    for _,w in ipairs(ui.widgets) do check(not w.nativeSlot.paint.dot,'archive cannot lend an active-generation dot') end
+    for _,w in ipairs(ui.widgets) do check(not w.nativeSlot.paint.dot,
+        'archive cannot lend an active-generation dot') end
 end)
 case('U16c normal native item hover Shift diagnostics tree hover and status path are source-owned',function()
     local ui,e,c,st,root,ns=newview(8)
@@ -727,7 +756,8 @@ case('U16c no-op mileage LRU bounds clipping and steady allocation remain accoun
         eq(noop.widget,0); eq(noop.Check,0); eq(noop.Token,0); eq(noop.Clock,0)
         for i=1,50 do
             ui:ScrollTo((i*7)%(count-11)); frame(ui)
-            for _,w in ipairs(ui.widgets) do check(originals[w]); check(clipped(ui,w)); eq(w.row,ui.rows[ui.offset+_]) end
+            for _,w in ipairs(ui.widgets) do check(originals[w]); check(clipped(ui,w)); eq(w.row,ui.rows
+                [ui.offset+_]) end
         end
         eq(#pool,16); check(ui.viewport.child.height<=448)
         for r,t in pairs(token) do eq(ns.Storage.Token(c.db,r.guid,r.id),t) end
@@ -743,7 +773,8 @@ case('U16c inherited capabilities work and inherited method replacement retires 
 end)
 case('U16c setup exceptions before and after every six-method native side effect choose legacy',function()
     for _,when in ipairs({'before','after'}) do
-        for _,key in ipairs({'SetScrollChild','GetScrollChild','SetVerticalScroll','GetVerticalScroll','GetVerticalScrollRange','UpdateScrollChildRect'}) do
+        for _,key in ipairs({'SetScrollChild','GetScrollChild','SetVerticalScroll','GetVerticalScroll',
+            'GetVerticalScrollRange','UpdateScrollChildRect'}) do
             local control={}
             control[when]=function(_,method) if method==key then error('setup '..when..key) end end
             local ui,e,c,st,root,ns=newview(1,control)
@@ -751,7 +782,8 @@ case('U16c setup exceptions before and after every six-method native side effect
         end
     end
 end)
-case('U16c self-only opaque Render return and throw cannot poison newer native records queue or next physical restoration',function()
+case('U16c self-only opaque Render return and throw cannot poison newer native ' ..
+    'records queue or next physical restoration',function()
     for _,throws in ipairs({false,true}) do
         local ui,e,c,st,root,ns,settle=newview(48)
         local production=ui.Render; local fired=false; local rows,completed,roster,victim
@@ -839,7 +871,8 @@ case('U16c F2 input serial precedes native numeric qualification on drag direct 
         check(fired); frame(ui); eq(ui.offset,9,'newer input during earliest numeric qualification '..mode)
     end
 end)
-case('U16c F3 retired offset and range ACKs from multiple geometries cannot retire healthy current publication',function()
+case('U16c F3 retired offset and range ACKs from multiple geometries cannot retire ' ..
+    'healthy current publication',function()
     local ui,e,c,st,root,ns=newview(48)
     local sf=ui.viewport; e.nativeControl.delay=true
     ui:ScrollTo(3); frame(ui); eq(sf.vertical,84)
@@ -930,7 +963,8 @@ case('U16c F4 failed alternative ancestors use guarded Dashboard Hide as last re
     check(hiddenDashboard>0,'last ancestor containment is actually exercised')
     check(not ui.frame.shown and not ui:ActionsReady()); check(n.unsafe)
     check(ui:DisplayStatus():find('viewport unavailable',1,true),'explicit unavailable status')
-    for _,row in ipairs(originals) do check(not effective(row),'all original frames are contained, including reparented rows') end
+    for _,row in ipairs(originals) do check(not effective(row),
+        'all original frames are contained, including reparented rows') end
     eq(#ui.widgets,12,'pool/roster ownership retained, never vacuously emptied')
 end)
 case('U16c F4 retired containment cannot discard a newer publication or its queued target',function()
@@ -992,7 +1026,8 @@ case('U16c F5 positive-letter oracle rejects native-only omission sensitivity mu
     check(tostring(why):find('positive intrinsic Tool letter',1,true),'sensitivity fails on actual positive appearance')
     print('U16c F5 sensitivity RED expected: '..tostring(why))
 end)
-case('U16c F5 SAME positive physical Tool slot clears its letter on real unknown empty and explicit N/A recycling',function()
+case('U16c F5 SAME positive physical Tool slot clears its letter on real unknown ' ..
+    'empty and explicit N/A recycling',function()
     for _,mode in ipairs({'unknown','empty','not_applicable'}) do
         local ui,e,c,st,root,ns=newview(48,{positiveLetters=true,recycleLetter=mode})
         local w=ui.widgets[1]; local original,generation=w.row,w.nativeSlot.generation
@@ -1028,7 +1063,8 @@ case('U16c R1 LAST publication validation adopts newest compatible input without
     frame(ui); eq(ui.offset,9,'input from LASTpublication guard commits NEXT callback')
 end)
 for _,place in ipairs({'canvas','viewport','slot','alternative'}) do for _,throws in ipairs({false,true}) do
-    case('U16c R2 '..place..' resumed Hide after NEWpublication '..tostring(throws)..' is physically repaired on real next move',function()
+    case('U16c R2 '..place..' resumed Hide after NEWpublication '..tostring(throws)..
+        ' is physically repaired on real next move',function()
         local ui,e,c,st,root,ns,settle=newview(48)
         local n=private(ui.Render,'native'); local originals={}
         for _,slot in ipairs(n.pool) do originals[#originals+1]=slot.widget end
@@ -1059,9 +1095,11 @@ for _,place in ipairs({'canvas','viewport','slot','alternative'}) do for _,throw
         if ui:ActionsReady() then
             local cell=ui.widgets[1].cells[ns.ViewModel.index.Tool]
             cell.scripts.OnEnter(cell); falseReady=not e.GameTooltip.shown
-        else check(ui:DisplayStatus():find('viewport unavailable',1,true),'deferred view must be explicit, not false ready') end
+        else check(ui:DisplayStatus():find('viewport unavailable',1,true),
+            'deferred view must be explicit, not false ready') end
         local verify=unchanged({root,c.fresh,ui.rows}); local builds=0
-        withHook(ns.ViewModel,'NewBuildJob',function(fn) return function(...) builds=builds+1; return fn(...) end end,function()
+        withHook(ns.ViewModel,'NewBuildJob',function(fn) return function(...) builds=builds+1; return
+            fn(...) end end,function()
             frame(ui) -- consume the exact newer queued request; real movement must repair physical ownership
         end)
         eq(ui.offset,9); eq(builds,0,'physical recovery never rebuilds account/collector data')
@@ -1075,15 +1113,18 @@ for _,place in ipairs({'canvas','viewport','slot','alternative'}) do for _,throw
             visible[w]=true; check(effective(w),'current row and every ancestor are effectively visible')
             eq(w.row,rows[ui.offset+i]); check(w.nativeSlot.legacy,'legacy physical membership established')
         end
-        for _,w in ipairs(originals) do if not visible[w] then check(not effective(w),'unused pool frames stay inert') end end
+        for _,w in ipairs(originals) do if not visible[w] then check(not effective(w),
+            'unused pool frames stay inert') end end
         local cell=ui.widgets[1].cells[ns.ViewModel.index.Tool]
         cell.scripts.OnEnter(cell); check(e.GameTooltip.shown and e.GameTooltip.link,'owned native item hover restored')
         local name=ui.widgets[1].cells[ns.ViewModel.index.Name]
-        name.scripts.OnMouseDown(name,'LeftButton'); eq(ui.selected,ui.widgets[1].row,'selection is functional, not just identities')
+        name.scripts.OnMouseDown(name,'LeftButton'); eq(ui.selected,ui.widgets[1].row,
+            'selection is functional, not just identities')
         verify()
     end)
 end end
-case('U16c R1 LAST publication validation rejects incompatible input and cannot inherit across a new publication',function()
+case('U16c R1 LAST publication validation rejects incompatible input and cannot ' ..
+    'inherit across a new publication',function()
     for _,mode in ipairs({'serial','fresh','guid','publication'}) do
         local ui,e,c,st,root,ns,settle=newview(48)
         local rangeWritten=false; local checks=0; local fired=false; local newerRows,newerCompleted
@@ -1118,7 +1159,8 @@ local function deferredRepair()
     check(fired and not ui:ActionsReady(),'reentry defers and gates physical repair')
     return ui,e,c,st,root,ns,n
 end
-case('U16c R2 combat defer preserves source selection status and exact compatible queue until bounded recovery',function()
+case('U16c R2 combat defer preserves source selection status and exact compatible ' ..
+    'queue until bounded recovery',function()
     local ui,e,c,st,root,ns,n=deferredRepair()
     local rows,completed,context,status=ui.rows,ui.completed,ui.completed.context,ui.reason.text
     local selected=rows[2]; ui.selected=selected
@@ -1134,7 +1176,8 @@ case('U16c R2 combat defer preserves source selection status and exact compatibl
     local viewport=n.fallbackViewport
     ui:Render(); eq(creates,1,'future rendering reuses the same ancestor/pool'); eq(n.fallbackViewport,viewport)
 end)
-case('U16c R2 latest compatible input during physical repair is rebased only after LASTguard and waits a callback',function()
+case('U16c R2 latest compatible input during physical repair is rebased only after ' ..
+    'LASTguard and waits a callback',function()
     local ui,e,c,st,root,ns,n=deferredRepair()
     local fired=false; local rangeWritten=false; local finalShown=false; local checks=0
     ui.rowRange.hook=function(_,key) if key=='SetText' then rangeWritten=true end end
@@ -1157,7 +1200,8 @@ case('U16c R2 latest compatible input during physical repair is rebased only aft
     check(ui:ActionsReady()); for _,w in ipairs(ui.widgets) do check(effective(w)) end
 end)
 for _,throws in ipairs({false,true}) do
-    case('U16c R2 CURRENTrepair effect resumed after newer publication '..tostring(throws)..' preserves it for next bounded repair',function()
+    case('U16c R2 CURRENTrepair effect resumed after newer publication '..tostring(throws)..
+        ' preserves it for next bounded repair',function()
         local ui,e,c,st,root,ns,n=deferredRepair()
         local function settle()
             local i=0
@@ -1198,7 +1242,8 @@ case('U16c R2 recovery fault stays explicitly unavailable without retiring newer
     check(not ui:ActionsReady()); check(ui:DisplayStatus():find('viewport unavailable',1,true))
     eq(ui.rows,rows); eq(ui.completed,completed); eq(ui.completed.context,context)
     eq(ui.selected,selected); eq(ui.reason.text,status)
-    for _,slot in ipairs(n.pool) do check(not effective(slot.widget),'independent repair containment covers original pool') end
+    for _,slot in ipairs(n.pool) do check(not effective(slot.widget),
+        'independent repair containment covers original pool') end
     victim.SetParent=original; frame(ui); eq(ui.offset,9); check(ui:ActionsReady())
 end)
 case('U16c R2 physical reconciliation NEVER reopens a newer explicit Dashboard Hide',function()
@@ -1251,14 +1296,16 @@ local transitions={
     {name='sort',count=48,before={},after={sortColumn=2,sortDescending=true},old=48,new=48},
 }
 for _,spec in ipairs(transitions) do for _,throws in ipairs({false,true}) do
-    case('U16c R4 COMPLETE current dashboard layout and controls after '..spec.name..' throwing='..tostring(throws),function()
+    case('U16c R4 COMPLETE current dashboard layout and controls after '..spec.name..' throwing='..
+        tostring(throws),function()
             local ui,e,c,st,root,ns,settle=newview(spec.count,{options=assert(C.Copy(spec.before))})
             eq(#ui.rows,spec.old)
             e.UIParent:SetSize(1000,560) -- current repair must recompute constrained scale, not old scale
             local n=private(ui.Render,'native'); local hide=n.canvas.Hide; local fired=false
             n.canvas.Hide=function(w)
                 if not fired then
-                    fired=true; ui.options=assert(ns.Core.Copy(spec.after)); ui:Refresh(); settle(); eq(#ui.rows,spec.new)
+                    fired=true; ui.options=assert(ns.Core.Copy(spec.after)); ui:Refresh(); settle(); eq(
+                        #ui.rows,spec.new)
                 end
                 local result=hide(w); n.canvas.Hide=hide
                 if throws then error('old retiring Hide resumes after changed current view') end
@@ -1271,7 +1318,8 @@ for _,spec in ipairs(transitions) do for _,throws in ipairs({false,true}) do
             -- Identical actual before→after view history in both modes. Legacy
             -- intentionally retains some HIDDEN geometry; capture it all rather
             -- than compare a recycled native frame to a pristine legacy frame.
-            local legacy,le,lc,lst,lroot,lns,lsettle=newview(spec.count,{options=assert(ns.Core.Copy(spec.before))},true)
+            local legacy,le,lc,lst,lroot,lns,lsettle=newview(spec.count,{options=assert(ns.Core.Copy(
+                spec.before))},true)
             le.UIParent:SetSize(1000,560); legacy.options=assert(lns.Core.Copy(spec.after)); legacy:Refresh(); lsettle()
             equivalent(dashboardSurface(ui,e),dashboardSurface(legacy,le),'FULLdashboard.'..spec.name)
             equivalent(surface(ui),surface(legacy),'FULLrows.'..spec.name)
@@ -1288,7 +1336,8 @@ case('U16c R3 repaired visible cache contains EVERY current visible binding and 
         eq(entry.guid,entry.row.guid); eq(entry.id,entry.row.id); eq(entry.generation,entry.row.generation)
     end
 end)
-case('U16c R3 repaired cache never certifies archived N/A unknown unsafe-clock or mismatched-provenance estimates',function()
+case('U16c R3 repaired cache never certifies archived N/A unknown unsafe-clock or ' ..
+    'mismatched-provenance estimates',function()
     for _,mode in ipairs({'archive','N/A','unknown','clock','provenance'}) do
         local ui,e,c,st,root,ns,settle=newview(13,{professions=true,unknown=mode=='unknown'})
         local n=private(ui.Render,'native'); local hide=n.canvas.Hide; local fired=false; local bad
@@ -1328,13 +1377,15 @@ case('U16c R3 full repaired candidate stays within24selected Active audits and z
     local ui,e,c,st,root,ns,n=deferredRepair()
     local active,builds=0,0; local verify=unchanged({root,c.fresh,ui.rows})
     withHook(ns.Storage,'Active',function(fn) return function(...) active=active+1; return fn(...) end end,function()
-        withHook(ns.ViewModel,'NewBuildJob',function(fn) return function(...) builds=builds+1; return fn(...) end end,function()
+        withHook(ns.ViewModel,'NewBuildJob',function(fn) return function(...) builds=builds+1; return
+            fn(...) end end,function()
             frame(ui)
         end)
     end)
     check(ui:ActionsReady()); eq(active,24,'entry and final full audits ONLY12selected records each')
     eq(builds,0); verify()
-    print('U16c physical repair selectedActive='..active..' builds='..builds..' pool='..#n.pool..' visible='..#ui.widgets)
+    print('U16c physical repair selectedActive='..active..' builds='..builds..' pool='..#n.pool..
+        ' visible='..#ui.widgets)
 end)
 case('U16c R4 transparent self-only Layout wrapper consumes guarded private-target adapter',function()
     local ui,e,c,st,root,ns,n=deferredRepair()
@@ -1347,7 +1398,8 @@ case('U16c R4 transparent self-only Layout wrapper consumes guarded private-targ
     equivalent(dashboardSurface(ui,e),dashboardSurface(legacy,le),'selfOnlyLayout')
 end)
 for _,boundary in ipairs({'pre-entry','after-entry','screen-query'}) do for _,throws in ipairs({false,true}) do
-    case('U16c R4 Layout '..boundary..' resumed effect throwing='..tostring(throws)..' preserves successor and forces complete next repair',function()
+    case('U16c R4 Layout '..boundary..' resumed effect throwing='..tostring(throws)..
+        ' preserves successor and forces complete next repair',function()
         local ui,e,c,st,root,ns,n=deferredRepair()
         local layout=ui.Layout; local fired=false; local rows,completed,selected,status
         local function settle()
@@ -1432,7 +1484,8 @@ for _,boundary in ipairs({'dequeued-source','pretransaction-visibility'}) do
             ui:QueueScroll(0)
         end
         if boundary=='dequeued-source' then
-            withHook(ns.Storage,'Check',function(fn) return function(...) submit(); return fn(...) end end,function() frame(ui) end)
+            withHook(ns.Storage,'Check',function(fn) return function(...) submit(); return fn(...) end
+                end,function() frame(ui) end)
         else
             ui.frame.hook=function(_,key) if key=='IsShown' then submit() end end
             frame(ui); ui.frame.hook=nil
@@ -1458,7 +1511,8 @@ case('U16c R5 TRUEidle and ordinary not-yet-dequeued cancellation retain ZEROpai
     end
 end)
 for _,repair in ipairs({false,true}) do
-    case('U16c R5 LASTguard oldoffset input cannot inherit incompatible or NEWpublication repair='..tostring(repair),function()
+    case('U16c R5 LASTguard oldoffset input cannot inherit incompatible or NEWpublication repair='..
+        tostring(repair),function()
         for _,mode in ipairs({'serial','fresh','guid','publication'}) do
             local ui,e,c,st,root,ns,settle
             if repair then ui,e,c,st,root,ns=deferredRepair()
@@ -1472,7 +1526,8 @@ for _,repair in ipairs({false,true}) do
                 else
                     ui:Refresh()
                     local ticks=0
-                    while ui.buildJob do ticks=ticks+1; check(ticks<10000); ui.buildDriver.scripts.OnUpdate(ui.buildDriver,.016) end
+                    while ui.buildJob do ticks=ticks+1; check(ticks<10000); ui.buildDriver.scripts.
+                        OnUpdate(ui.buildDriver,.016) end
                     rows,completed=ui.rows,ui.completed
                     ui:QueueScroll(6)
                 end
@@ -1498,12 +1553,12 @@ case('U16c genuinely unknown skill and Concentration keep neutral surface withou
 end)
 return passed,failed,checks
 ]=]
-local p,f,n=assert(loadstring(helpers..'\n'..common..'\n'..tests,'@U16c-native-viewport'))()
-local expansion=assert(read('tests/profession_expansion.lua'):match('^(.-)\ncase%('))
-local oldwidgets=assert(read('tests/refresh_continuity.lua'):match('(local function widgets%(e%).-)\nlocal specs='))
-local model=assert(tests:match('^(.-)\nlocal function frame'))
-local collection=assert(read('tests/collection_continuity.lua'):match('local tests=%[=%[(.-)\ncase%('))
-local actual=[=[
+local p, f, n = assert(loadstring(helpers .. "\n" .. common .. "\n" .. tests, "@U16c-native-viewport"))()
+local expansion = assert(read("tests/profession_expansion.lua"):match("^(.-)\ncase%("))
+local oldwidgets = assert(read("tests/refresh_continuity.lua"):match("(local function widgets%(e%).-)\nlocal specs ="))
+local model = assert(tests:match("^(.-)\nlocal function frame"))
+local collection = assert(read("tests/collection_continuity.lua"):match("local tests = %[=%[(.-)\ncase%("))
+local actual = [=[
 local function recoveredActual(mode)
     local ui,r,st,e,root,cmd,scan,frame,finish,w,step,queue=setup(mode)
     local n
@@ -1520,7 +1575,8 @@ local function recoveredActual(mode)
     for _,v in ipairs(ui.widgets) do if v.row and v.row.id==2913 and v.row.guid=='PRIVATE-GUID' then w=v end end
     return ui,r,st,e,root,cmd,scan,frame,finish,w,step,queue
 end
-case('U16c R3 IMMEDIATE ordinary Refresh after physical recovery freezes actual dot cyan and approximate label',function()
+case('U16c R3 IMMEDIATE ordinary Refresh after physical recovery freezes actual dot ' ..
+    'cyan and approximate label',function()
     local ui,r,st,e,root,cmd,scan,frame,finish,w,step=recoveredActual()
     indicators(w,true,true); local label=w.cells[V.index.Concentration].label.text
     check(label:sub(1,1)=='~'); noReset(w,function() ui:Refresh() end,true)
@@ -1542,10 +1598,12 @@ case('U16c R3 unknown and backward-clock recovered cells cannot lend invented or
         local ui,r,st,e,root,cmd,scan,frame,finish,w=recoveredActual(mode=='unknown' and 'unknown' or nil)
         if mode=='clock' then st.at=99 end
         ui:Refresh(); frame(); check(not w.cells[V.index.Concentration].estimate.shown)
-        st.at=250; ui:Render(); check(not w.cells[V.index.Concentration].estimate.shown,'no pending poisoned-clock revival')
+        st.at=250; ui:Render(); check(not w.cells[V.index.Concentration].estimate.shown,
+            'no pending poisoned-clock revival')
     end
 end)
-case('U16c F1 actual renewed positive cell backward clock clears PHYSICAL cyan and approximate label without dot loss or revival',function()
+case('U16c F1 actual renewed positive cell backward clock clears PHYSICAL cyan and ' ..
+    'approximate label without dot loss or revival',function()
     local ui,r,st,e,root,cmd,scan,frame,finish,w=setup()
     renew(r,st,210,220); indicators(w,true,true,'~110/1000')
     st.at=209; ui:Render(); indicators(w,true,false,'100/1000')
@@ -1595,7 +1653,14 @@ case('U16c actual closed-profession pending and native nil gear labels preserve 
 end)
 return passed,failed,checks
 ]=]
-local cp,cf,cn=assert(loadstring(expansion..'\n'..oldwidgets..'\n'..model..'\n'..collection..'\n'..actual,'@U16c-actual-collection'))()
-p,f,n=p+cp,f+cf,n+cn
-print(string.format('U16c native viewport: %d groups passed; %d failed; %d assertions (synthetic only)',p,f,n))
-if f>0 then os.exit(1) end
+local cp, cf, cn = assert(
+    loadstring(
+        expansion .. "\n" .. oldwidgets .. "\n" .. model .. "\n" .. collection .. "\n" .. actual,
+        "@U16c-actual-collection"
+    )
+)()
+p, f, n = p + cp, f + cf, n + cn
+print(string.format("U16c native viewport: %d groups passed; %d failed; %d assertions (synthetic only)", p, f, n))
+if f > 0 then
+    os.exit(1)
+end

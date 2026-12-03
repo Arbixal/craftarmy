@@ -1,12 +1,15 @@
 -- P04 actual modules with private synthetic items/APIs/widgets only. IDs and stat
 -- amounts below are NOT the user's Cooking enchant ID/rank or native base stats.
 local function read(path)
-    local f=assert(io.open(path,"r")); local text=f:read("*a"); f:close(); return text
+    local f = assert(io.open(path, "r"))
+    local text = f:read("*a")
+    f:close()
+    return text
 end
 -- Reuse helpers only, never execute or change previous runners' case lists.
-local helpers=assert(read("tests/profession_completion.lua"):match("^(.-)\ncase%("))
-local native=assert(read("tests/refresh_continuity.lua"):match("(local function widgets%(e%).-)\nlocal specs="))
-local tests=[=[
+local helpers = assert(read("tests/profession_completion.lua"):match("^(.-)\ncase%("))
+local native = assert(read("tests/refresh_continuity.lua"):match("(local function widgets%(e%).-)\nlocal specs ="))
+local tests = [=[
 local cooking,fishing=specs[4],specs[5]
 case('P04 exact Cooking eligibility and Fishing still pending',function()
     eq(D.Capabilities(identity(cooking)).enchantAttentionMode,'enabled')
@@ -37,7 +40,8 @@ local function missing(db,r,wanted,fresh)
     eq(#rows(db,r and r.fresh,{attention='Missing enchant'}),wanted and 1 or 0,'filter')
     local count=0
     for _,w in ipairs(row.warnings) do if w.category=='Missing enchant' then
-        count=count+1; eq(w.fresh,fresh); eq(w.label,fresh and 'confirmed Missing enchant' or 'last observed Missing enchant')
+        count=count+1; eq(w.fresh,fresh); eq(w.label,fresh and 'confirmed Missing enchant' or
+            'last observed Missing enchant')
     end end; eq(count,wanted and 1 or 0)
     return row
 end
@@ -90,7 +94,8 @@ case('P04 positive Multicraft other and uncatalogued presence never missing',fun
     end end
 end)
 local unknownModes={'unknown-existence','loading','missing-link','missing-id','cache-error','item-error',
-    'missing-cache-api','stats-error','conflict','malformed-enchant','missing-enchant-field','missing-slots','missing-tool'}
+    'missing-cache-api','stats-error','conflict','malformed-enchant','missing-enchant-field',
+        'missing-slots','missing-tool'}
 local function unavailable(e,st,mode)
     if mode=='unknown-existence' then st.unknown=true
     elseif mode=='loading' then st.loading=true
@@ -137,7 +142,8 @@ case('P04 same instance failure retains absent or positive history without fresh
 end)
 case('P04 changed unidentifiable and removed instances cannot inherit prior absence or badge',function()
     for _,schema in ipairs({1,2}) do for _,id in ipairs({0,8005}) do
-        for _,mode in ipairs({'new-loading','new-conflict','missing-link','unknown-existence','missing-slots','missing-tool'}) do
+        for _,mode in ipairs({'new-loading','new-conflict','missing-link','unknown-existence',
+            'missing-slots','missing-tool'}) do
             local db,saved,e,st,r=make(schema,cooking,'item:123:'..id..':0:0')
             check(r:Scan(),r.reason); st.at=200
             if mode=='new-loading' then st.link='item:124:0:0:0'; st.itemID=124; st.loading=true
@@ -195,7 +201,8 @@ case('P04 Tool absence independent from present accessory and accessory absence 
     end end
 end)
 case('P04 Fishing pending includes confirmed absence unknown positive and historical data',function()
-    for _,schema in ipairs({1,2}) do for _,mode in ipairs({'zero','empty','positive','loading','conflict','missing-tool'}) do
+    for _,schema in ipairs({1,2}) do for _,mode in ipairs({'zero','empty','positive','loading',
+        'conflict','missing-tool'}) do
         local link=mode=='positive' and 'item:123:8005:0:0' or mode=='empty' and 'item:123::0:0' or nil
         local db,saved,e,st,r=make(schema,fishing,link)
         unavailable(e,st,mode); check(r:Scan(),r.reason); local row=missing(db,r,false)
@@ -214,8 +221,10 @@ case('P04 Cooking slots and secondary N/A Skill semantics unchanged',function()
     for _,schema in ipairs({1,2}) do for _,s in ipairs({cooking,fishing}) do
         local db,saved,e,st,r=make(schema,s); check(r:Scan(),r.reason)
         local row=rows(db,r.fresh)[1]; local g=active(db,s)
-        local seen={}; for _,slot in ipairs(st.reads) do seen[slot]=true; check(slot==(s==cooking and 26 or 28) or s==cooking and slot==27) end
-        check(seen[s==cooking and 26 or 28]); if s==cooking then check(seen[27]); eq(g.fields.accessory1.last.value.slot,27) end
+        local seen={}; for _,slot in ipairs(st.reads) do seen[slot]=true; check(slot==(s==cooking and 26
+            or 28) or s==cooking and slot==27) end
+        check(seen[s==cooking and 26 or 28]); if s==cooking then check(seen[27]); eq(g.fields.accessory1
+            .last.value.slot,27) end
         eq(g.fields.tool.last.value.slot,s==cooking and 26 or 28)
         check(row.gear.accessory2.notApplicable); eq(g.fields.accessory2.attempt.status,'not_applicable')
         for _,column in ipairs({V.index.Moxie,V.index.Concentration,V.index.Knowledge,V.index.Unspent}) do
@@ -225,12 +234,14 @@ case('P04 Cooking slots and secondary N/A Skill semantics unchanged',function()
         eq(#rows(db,r.fresh,{attention='Progression'}),1,'secondary below cap still included')
         eq(g.fields.skill.last.value.skillLevel,1); eq(g.fields.skill.last.value.maxSkillLevel,100)
         local verify=unchanged(saved); st.at=200
-        e.C_TradeSkillUI.GetChildProfessionInfo=function() return {professionID=s[1],parentProfessionID=s[2],profession=s[3],isPrimaryProfession=false,skillLevel=1,maxSkillLevel=0} end
+        e.C_TradeSkillUI.GetChildProfessionInfo=function() return {professionID=s[1],parentProfessionID=
+            s[2],profession=s[3],isPrimaryProfession=false,skillLevel=1,maxSkillLevel=0} end
         check(not r:Scan(),'invalid cap remains rejected'); verify()
     end end
 end)
 case('P04 real native-compatible widgets warning filter and normal versus Shift hovers read only',function()
-    for _,schema in ipairs({1,2}) do for _,mode in ipairs({'absence','positive','unknown','history','archive','fishing'}) do
+    for _,schema in ipairs({1,2}) do for _,mode in ipairs({'absence','positive','unknown','history',
+        'archive','fishing'}) do
         local s=mode=='fishing' and fishing or cooking
         local db,saved,e,st,r=make(schema,s,mode=='positive' and 'item:123:8005:0:0' or nil)
         if mode=='unknown' then st.loading=true end
@@ -239,10 +250,12 @@ case('P04 real native-compatible widgets warning filter and normal versus Shift 
         if mode=='archive' then check(S.Archive(db,char.guid,s[1],200,'fixture')) end
         widgets(e)
         local tip=e.GameTooltip; local hyperlink=tip.SetHyperlink; local clear=tip.ClearLines
-        tip.SetHyperlink=function(self,link) hyperlink(self,link); self.lines={'Synthetic native item','Synthetic third-party line'} end
+        tip.SetHyperlink=function(self,link) hyperlink(self,link); self.lines={'Synthetic native item',
+            'Synthetic third-party line'} end
         tip.ClearLines=function(self) clear(self); self.link=nil end
         local attempts=0
-        for _,key in ipairs({'Scan','Request','Context'}) do r[key]=function() attempts=attempts+1; error('UI acquisition forbidden') end end
+        for _,key in ipairs({'Scan','Request','Context'}) do r[key]=function() attempts=attempts+1;
+            error('UI acquisition forbidden') end end
         local verify=unchanged({saved,r.fresh}); local token=S.Token(db,char.guid,s[1])
         local queries,reads,currencies=#st.queries,#st.reads,st.currencyReads
         local ui=NS.Dashboard.New(e,r); ui.options.archived=mode=='archive'; ui:Toggle(); settle(ui)
@@ -260,9 +273,11 @@ case('P04 real native-compatible widgets warning filter and normal versus Shift 
         e.IsShiftKeyDown=function() return true end; cell.scripts.OnEnter(cell)
         local text=table.concat(tip.lines,'\n')
         if mode=='absence' then check(text:find('confirmed Missing enchant',1,true))
-        elseif mode=='history' then check(text:find('last observed Missing enchant',1,true)); check(not text:find('confirmed Missing enchant',1,true))
+        elseif mode=='history' then check(text:find('last observed Missing enchant',1,true)); check(not
+            text:find('confirmed Missing enchant',1,true))
         else check(not text:find('Missing enchant',1,true),'no false Shift warning') end
-        if mode=='positive' then check(text:find('Multicraft',1,true)); check(text:find('amount/rank unknown',1,true)) end
+        if mode=='positive' then check(text:find('Multicraft',1,true)); check(text:find(
+            'amount/rank unknown',1,true)) end
         cell.scripts.OnLeave(cell); check(not tip.shown)
         check(ui:Render()); rowFrozen()
         ui.options.attention='Missing enchant'; ui:Refresh(); settle(ui)
@@ -274,7 +289,8 @@ case('P04 real native-compatible widgets warning filter and normal versus Shift 
         eq(attempts,0); eq(#st.queries,queries); eq(#st.reads,reads); eq(st.currencyReads,currencies)
     end end
 end)
-print(string.format('P04 additive: %d groups passed; %d failed; %d assertions (synthetic, not native evidence)',passed,failed,checks))
+print(string.format('P04 additive: %d groups passed; %d failed; %d assertions (synthetic, not ' ..
+    'native evidence)',passed,failed,checks))
 if failed>0 then os.exit(1) end
 ]=]
-assert(loadstring(helpers..'\n'..native..'\n'..tests,'@P04-cooking-enchant'))()
+assert(loadstring(helpers .. "\n" .. native .. "\n" .. tests, "@P04-cooking-enchant"))()

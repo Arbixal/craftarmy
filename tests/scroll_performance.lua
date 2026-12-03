@@ -1,11 +1,14 @@
 -- U16a: actual production callbacks, private rich schema2 roots and native-compatible
 -- widgets. Operation bounds are NOT native latency/API or estimate-accuracy evidence.
 local function read(path)
-    local f=assert(io.open(path,'r')); local s=f:read('*a'); f:close(); return s
+    local f = assert(io.open(path, "r"))
+    local s = f:read("*a")
+    f:close()
+    return s
 end
 -- Helpers only: no previous runner's case list is executed or rewritten.
-local helpers=assert(read('tests/refresh_continuity.lua'):match('^(.-)\ncase%('))
-local tests=[=[
+local helpers = assert(read("tests/refresh_continuity.lua"):match("^(.-)\ncase%("))
+local tests = [=[
 local packs={}
 withHook(C,'Apply',function(old) return function(db,who,id,obs,at,build)
     local g,why=old(db,who,id,obs,at,build)
@@ -14,7 +17,8 @@ withHook(C,'Apply',function(old) return function(db,who,id,obs,at,build)
 end end,function()
     local found
     for _,entry in ipairs(NS.SelfTests.cases) do
-        if entry.name=='K09 combined eight complete native-derived snapshots unchanged50000 budget' then found=entry; break end
+        if entry.name=='K09 combined eight complete native-derived snapshots unchanged50000 budget' then
+            found=entry; break end
     end
     check(found,'retained eight-pack fixture'); found.fn()
 end)
@@ -39,7 +43,8 @@ local function rich(count,tap)
     else ui:Toggle() end
     local function settle()
         local frames=0
-        while ui.buildJob do frames=frames+1; check(frames<20000); ui.buildDriver.scripts.OnUpdate(ui.buildDriver,.016) end
+        while ui.buildJob do frames=frames+1; check(frames<20000); ui.buildDriver.scripts.OnUpdate(ui.
+            buildDriver,.016) end
         check(ui.completed and not ui.retained,'actual completed build')
     end
     settle(); eq(#ui.rows,count); eq(#ui.widgets,12)
@@ -109,7 +114,8 @@ case('U16a rich48/96 five actual wheel paints reject old expansion and duplicate
                 deltas[#deltas+1]=delta
             end
         end)
-        print(string.format('U16a wheel rows=%d paints=%d Active=%d Read=%d Check=%d Copy=%d heavy=%d widgets=%d Estimate=%d Clock=%d',
+        print(string.format('U16a wheel rows=%d paints=%d Active=%d Read=%d Check=%d Copy=%d heavy=%d '
+            .. 'widgets=%d Estimate=%d Clock=%d',
             count,s.Render,s.Active,s.Read,s.Check,s.Copy,s.heavy,s.widget,s.Estimate,s.Clock))
         for _,delta in ipairs(deltas) do assertReadyStats(delta,1) end
         assertReadyStats(s,5); check(s.Check<=24000,'five paints check ceiling'); eq(ui.offset,15)
@@ -138,9 +144,11 @@ case('U16a scalar row evidence bounded detached and built only for included rows
     local job
     local ui,e,c,st,root=rich(48,function(j) job=j end)
     eq(job.status,'complete'); eq(job.rows,ui.rows)
-    local allowed={guid=true,id=true,generation=true,family=true,token=true,eligible=true,concentration=true,provenance=true}
+    local allowed={guid=true,id=true,generation=true,family=true,token=true,eligible=true,concentration=
+        true,provenance=true}
     local provenanceKeys={status=true,generation=true,observedAt=true,source=true,build=true,attemptedStatus=true,
-        attemptedAt=true,attemptedSource=true,id=true,quantity=true,maxQuantity=true,rechargingCycleDurationMS=true,rechargingAmountPerCycle=true}
+        attemptedAt=true,attemptedSource=true,id=true,quantity=true,maxQuantity=true,
+            rechargingCycleDurationMS=true,rechargingAmountPerCycle=true}
     local count=0
     for r,x in pairs(job.scrollEvidence) do
         count=count+1; check(r==ui.rows[count] or r.key,'row-reference map key')
@@ -181,7 +189,8 @@ case('U16a evidence archive and N/A explicit eligibility with cancelled failed r
     eq(j.status,'cancelled'); eq(j.scrollEvidence,nil); eq(j.rows,nil)
     j=V.NewBuildJob(c.db,c.fresh,{},st.at)
     while j.phase~='rows' do j:Step() end
-    check(S.Apply(c.db,{guid='own',name='Fixture',realm='Fixture'},identity(specs[1]),{unspent=C.Observation('observed',1,201,'fixture')},201,'fixture'))
+    check(S.Apply(c.db,{guid='own',name='Fixture',realm='Fixture'},identity(specs[1]),{unspent=C.
+        Observation('observed',1,201,'fixture')},201,'fixture'))
     j:Step(); eq(j.status,'failed'); eq(j.scrollEvidence,nil); eq(j.rows,nil)
 end)
 case('U16a metadata uses existing one-row units without extra expansion or preparation phase',function()
@@ -309,7 +318,8 @@ case('U16a observed zero full unknown N/A invalid and backward clocks match ordi
         eq(s.Active,12); eq(s.Clock,1); check(equal(surface(ui),fast),mode)
         for _,w in ipairs(ui.widgets) do
             if w.row.id==2908 or w.row.id==2911 or w.row.id==2912 or w.row.id==2916 or w.row.id==2917 then
-                eq(w.cells[V.index.Concentration].label.text,'—'); check(not w.cells[V.index.Concentration].estimate.shown)
+                eq(w.cells[V.index.Concentration].label.text,'—'); check(not w.cells[V.index.
+                    Concentration].estimate.shown)
             end
         end
         verify()
@@ -359,7 +369,8 @@ case('U16a unannounced selected compact record or catalogue corruption cannot bo
         end
         eq(S.Token(c.db,row.guid,row.id),token,'raw nested drift does not change token')
         local verify=unchanged(root); local reads=0
-        withHook(S,'Active',function(old) return function(...) reads=reads+1; return old(...) end end,function() ui:Refresh() end)
+        withHook(S,'Active',function(old) return function(...) reads=reads+1; return old(...) end end,
+            function() ui:Refresh() end)
         check(reads>0 and reads<=12,'unchanged full audit rejected source')
         fallen(ui); verify(); eq(S.Token(c.db,row.guid,row.id),token)
     end
@@ -399,7 +410,8 @@ case('U16a SAME_OWNER protected clock queue then throw paints observed and prese
     end,function() ui:ScrollTo(1) end)
     check(not ui.retained,'protected clock failure is not native paint failure')
     eq(ui.widgets[1].row,ui.rows[2],'observed destination must finish painting after failed clock')
-    for _,w in ipairs(ui.widgets) do check(not w.cells[V.index.Concentration].estimate.shown,'no estimate without clock') end
+    for _,w in ipairs(ui.widgets) do check(not w.cells[V.index.Concentration].estimate.shown,
+        'no estimate without clock') end
     local s=observe(ui,e,c,function() ui.frame.scripts.OnUpdate(ui.frame,0) end)
     assertReadyStats(s,1); eq(ui.offset,17,'latest same-view target survives protected clock failure')
     verify()
@@ -553,9 +565,11 @@ case('U16a optimized paint then actual collector whole-cell handoff remains cohe
         local f=assert(io.open(path,'r')); local s=f:read('*a'); f:close(); return s
     end
     local base=assert(readHelper('tests/profession_expansion.lua'):match('^(.-)\ncase%('))
-    local native=assert(readHelper('tests/refresh_continuity.lua'):match('(local function widgets%(e%).-)\nlocal specs='))
-    local collection=assert(readHelper('tests/collection_continuity.lua'):match('local tests=%[=%[(.-)\ncase%('))
-    local setup,renew,otherNS=assert(loadstring(base..'\n'..native..'\n'..collection..'\nreturn setup,renew,NS','u16a-collector-helpers'))()
+    local native=assert(readHelper('tests/refresh_continuity.lua'):match(
+        '(local function widgets%(e%).-)\nlocal specs ='))
+    local collection=assert(readHelper('tests/collection_continuity.lua'):match('local tests = %[=%[(.-)\ncase%('))
+    local setup,renew,otherNS=assert(loadstring(base..'\n'..native..'\n'..collection..
+        '\nreturn setup,renew,NS','u16a-collector-helpers'))()
     local ui,c,st,e,root,cmd,scan,frame,settle,w=setup()
     local otherS=otherNS.Storage
     local reads=0
@@ -572,11 +586,15 @@ case('U16a optimized paint then actual collector whole-cell handoff remains cohe
     local cc=w.cells[V.index.Concentration]
     check(w.cells[V.index.Name].currentDot.shown); check(cc.estimate.shown); eq(cc.label.text,'~160/1000')
     local verify=unchanged(root); local text=cc.label.text; st.at=300
-    while ui.buildJob do frame(); eq(cc.label.text,text); check(cc.estimate.shown); ui.buildDriver.scripts.OnUpdate(ui.buildDriver,.016) end
+    while ui.buildJob do frame(); eq(cc.label.text,text); check(cc.estimate.shown); ui.buildDriver.
+        scripts.OnUpdate(ui.buildDriver,.016) end
     verify(); eq(cc.label.text,'~240/1000','new observation projected normally after publication')
 end)
-print(string.format('U16a additive: %d groups passed; %d failed; %d assertions (synthetic, not native evidence)',passed,failed,checks))
+print(string.format('U16a additive: %d groups passed; %d failed; %d assertions (synthetic, not ' ..
+    'native evidence)',passed,failed,checks))
 return failed
 ]=]
-local failed=assert(loadstring(helpers..'\n'..tests,'scroll-performance'))()
-if failed>0 then os.exit(1) end
+local failed = assert(loadstring(helpers .. "\n" .. tests, "scroll-performance"))()
+if failed > 0 then
+    os.exit(1)
+end
