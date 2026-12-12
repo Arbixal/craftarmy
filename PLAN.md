@@ -43,7 +43,12 @@ knowledge progression and generates shopping lists exportable to Auctionator.
 - Public [Arbixal/craftarmy](https://github.com/Arbixal/craftarmy) exists; historical bootstrap/
   checkpoint permissions are not continuing authority. Current scoped Git operations and
   recovery receipts live in TASKS; no future commit/push/release/install/copy/deployment
-  authority follows from a completed checkpoint or local/native acceptance.
+   authority follows from a completed checkpoint or local/native acceptance.
+
+Current engineering priority: the user authorized the testing redesign after L02 was
+completed/pushed, then approved the first foundation file manifest. This scoped work precedes
+further guide implementation; it does not reopen accepted dashboard checks or authorize Git
+publication, installation or native actions. See D13 and the active TR01 contract in TASKS.
 
 Delivery provenance: [polish/sign-off](docs/sessions/dashboard-polish-2026-11-17-18.md),
 [profession expansion/refresh](docs/sessions/profession-refresh-2026-11-18-20.md),
@@ -53,7 +58,7 @@ records, not executable queues. Requirements and evidence limits remain below/in
 ## Decisions
 
 `🔨` marks requirements with unfinished implementation or acceptance, not a claim that
-the entire decision is unbuilt. All twelve decision IDs and current requirements remain
+the entire decision is unbuilt. All thirteen decision IDs and current requirements remain
 hot. Later confirmed refinements supersede older wording; original text survives in the
 [pre-rebalance decision snapshot](docs/decisions/requirements-2026-11-22.md).
 
@@ -406,6 +411,40 @@ decisions. [D07 history](docs/decisions/D07-history.md), [Q05](docs/questions/Q0
   dashboard and unaffected guide sections usable.
 - Source: user accepted Round 4 recommendations 2/3, 2026-11-05.
 - Refines D08/D09; histories: [Q09](docs/questions/Q09.md), [Q10](docs/questions/Q10.md).
+
+### D13 — Meaningful, efficient tests through one maintained runner 🔨
+
+- Use pinned, development-only **LuaUnit 3.5**, vendored with licence/provenance under
+  `tests/vendor/`; evolve `tools/run_validation.py`, not task-specific execution wrappers.
+  Automatic discovery plus one reviewed component/dependency map selects affected tests,
+  including dependents. Explain selections; unmapped code blocks for primary clarification.
+- Profiles: `affected`, `unit`, `integration`, `full` (unit/integration plus routine static
+  checks), and `extended`. Implementer runs relevant tests; primary runs the complete normal
+  gate on the finished candidate and again after corrections, with mapped high-risk extended
+  checks. Interim foundation verification is not final redesign acceptance.
+- Targets, not measured claims or cutoffs: affected units <=10s, all units <=60s, normal
+  primary full gate <=5min. Report/optimize overruns without silently dropping protection.
+  Consolidation/replacement needs a behavior/risk map and review evidence; assertion-count
+  parity is not required. Small behavior-preserving production extractions need scoped tasks.
+- Prefer minimal fixtures, fresh mutable state, deterministic clocks/events, focused
+  assertions, reliable cleanup and meaningful negative/fault-sensitivity cases. Avoid expensive
+  discovery, repeated whole-addon setup, substring extraction/private-binding coupling and
+  routine debug-hook instrumentation. Keep extended stress protection for mapped risks.
+- Prefer tests of maintained code behavior over project-setup snapshots. Tool configuration
+  may evolve: do not require fixed ignore patterns, configuration text/layout or formatting
+  options merely to keep regressions green. Test relevant discovery/selection/failure behavior;
+  ordinary lint/style remain validation tools. Retain separately justified dependency integrity
+  and execution-safety checks; this is not blanket retirement authority for setup protections.
+- Production `CraftArmy` must contain no code solely for testing/validation; retain genuine
+  runtime safety and saved-data checks. Move pure selftests to host profiles; justified real-
+  client checks belong in optional development-only `CraftArmy_Tests` (proposed `/catest`),
+  explicitly enabled/invoked, never autorun. No production forwarding stub/test-only API or
+  framework dependency. Leave Diagnostics and GuideProbe functionality/selftests intact.
+- No new agent/skill is needed. Use existing implementer/verifier roles. Existing instruction
+  edits require separately approved exact wording; the first foundation scope excludes them.
+- Source: three-round testing interview and user start/resume authorization; first-checkpoint
+  manifest explicitly approved2026-12-04. [Strategy/evidence](docs/references/testing-redesign.md),
+  [testing handbook](docs/testing.md), [current execution contract](TASKS.md#tr01--testing-foundation).
 
 ## Open questions
 

@@ -563,3 +563,61 @@ No automatic cooling rules promoted yet.
   `python3 -B tools/check_diagnostics.py` (9 required files/packaging) and `git diff --check`.
   These are documentation/structure checks only, not Lua execution, target-client API evidence
   or native performance acceptance. Exact output and scope limits remain in the local packet.
+
+### 2026-12-11 — approved TASKS history eviction (7945 → 1388 lines)
+
+- User requested TASKS.md cleanup and, after the living-plan interview, explicitly approved
+  the 25-section eviction manifest as proposed, including exactly two approved stale-wording
+  fixes (Inscription run-state/Resume/Blockers paragraphs and Deferred item 1 G01/GP01
+  wording). No active implementation writer; TR06 piece 4 remains BLOCKED and the prepared
+  bounded4S proposal awaits implementation approval (the user's Yes covered scoping only).
+- Config inspected first: TASKS stood at 7,945 lines / 62,701 words / 641,615 bytes, above
+  the 5,000-word warning. Only fully checked, unreferenced completed queues were eligible;
+  the active TR06 contract, run state, open issues, deferred work, live gates and recovery
+  pointers stay hot. No warning threshold or cooling rule was changed.
+- 25 NEW archives and their exact source ranges are in the
+  [2026-12-11 extraction map](tasks/README.md#2026-12-11-extraction-map). U17b was archived as
+  `U17b-2026-12-11.md`; the existing `U17b.md` is the untouched 2026-11-22 pre-cleanup
+  snapshot. Its native-feedback gate was consumed by the 2026-11-29 "sufficient for now"
+  decision, and the Done-index row that claimed it "remains hot above" was corrected to point
+  at the new archive. No existing archive was overwritten. The misleading
+  `## Active implementation queue` wrapper was evicted with L01; the L01 stub keeps only its
+  `###` heading.
+- All 7,945 original lines survive byte-exactly across archives and stubs; only relative link
+  targets were rebased (41 substitutions of `](docs/`, `](artifacts/`, `](PLAN.md` with a
+  `../../../` prefix). Round-trip byte comparison PASS. Current TASKS: 1,388 lines / 10,655
+  words / 115,397 bytes (−82.5% lines / −83.0% words / −82.0% bytes). The 5,000-word warning
+  threshold is still exceeded because the active TR06 contract remains hot; reported honestly,
+  not hidden. All 25 stubs keep original heading lines byte-identical, with explicit anchors
+  copied into stubs and preserved byte-exactly in archives; `g01-feasibility-contract` stays
+  hot and untouched. All 12 externally referenced anchors verified resolving (U22 startup
+  docs → stub heading, PLAN → TR01 stub, guides → G01 anchor). TASKS also keeps a Done-index
+  subsection for the 24 evicted queues and a maintenance recovery bullet naming the evidence
+  directory and backup hash.
+- Hot state retained: TR06 run state (PARTIAL — revision2; bounded4E2 invocation completed
+  FAIL; 3/8 pieces done; piece 4 BLOCKED by 8 post-AUTO constructor-budget assertion
+  failures; static accounting records 313 constructors — 212 row/cell + 101 tree-slot —
+  which cannot carry the <=200 legacy bound unchanged; bounded4S prepared, not
+  implementation/execution approved; no active writer/test/probe), the unchecked U22
+  standalone-Lua SIGSEGV
+  open issue (never marked resolved), the live BLOCKED gate, deferred work, command inventory
+  and recovery pointers. Only the two approved wording fixes were applied; the Inscription
+  status line (~1001) was deliberately left untouched as an observation. Pre-existing
+  missing-space typos were not broadly reformatted.
+- Evidence: ignored `artifacts/tasks-eviction-2026-12-11/` holds the pre-cleanup TASKS backup
+  (SHA256 `b045064914835e4dc8c7b9f58ac8037af82445191ee1b0cecb5cb6ba660f4075`) and
+  `extract.py`. The archive directory holds 64 files, exactly 25 with mtime 2026-12-11.
+- Validation: `python3 -B tools/check_diagnostics.py` PASS (9 required files, exact packaging).
+  `python3 -B tools/check_dashboard.py` FAILs with 845 findings, none caused by document
+  content changes here: 5 diagnostic-baseline drifts entered with HEAD commit 57ded1c, which
+  reformatted the diagnostic Lua without updating `docs/diagnostics/evidence.md` (last touched
+  at the initial commit); 9 `self,` false positives sit in three untracked reference documents
+  dated Dec 3–8; 729 broken links come from artifacts/ snapshots dated Dec 3–7 that the
+  checker scans without exclusion. This maintenance adds 100 depth-induced failures inside
+  today's ignored backup copy and 2 inherited `self,` false positives in the byte-preserved
+  L02 archive (same Lua prose as backup TASKS lines 2380/2440). The current TASKS.md,
+  docs/tasks/README.md and the other 24 new archives have zero findings. Observation for a
+  future separately scoped pass: the checker's rglob does not exclude the ignored artifacts/
+  tree.
+- No Lua/native/source/test changes, no writer delegation, no staging/commit/push/tag. All
+  changes remain uncommitted in the working tree alongside the existing TR06 work.

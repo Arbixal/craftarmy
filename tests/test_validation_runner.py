@@ -8,6 +8,7 @@ import io
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -114,7 +115,13 @@ class PlanningTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         plan = json.loads(result.stdout)
         self.assertEqual(plan["status"], "PLAN_ONLY")
-        self.assertEqual(len(plan["commands"]), 18)
+        self.assertEqual(plan["profile"], "full")
+        self.assertEqual(plan["schema_version"], 4)
+        self.assertEqual(plan["discovered"], 29)  # Reviewed startup retired;25 normal,1 E and3 historical.
+        self.assertEqual(plan["normal_discovered"], 25)
+        self.assertEqual(plan["execution_status"], "READY")
+        self.assertFalse(any(c["blocked_reason"] for c in plan["commands"]))
+        self.assertEqual(len(plan["historical_snapshots"]), 3)
 
     def test_plan_and_help_have_no_side_effects(self):
         runner = load_runner()
@@ -137,15 +144,31 @@ class PlanningTests(unittest.TestCase):
 
     def test_exact_full_manifest(self):
         runner = load_runner()
-        old = ("display_cache render_transactions native_viewport render_diff scroll_performance "
-               "cooking_enchant fontstring_continuity collection_continuity refresh_continuity "
-               "profession_completion gathering_activation profession_expansion dashboard run").split()
-        expected = [["python3", "-B", "tests/test_validation_runner.py"]]
-        expected += [["lua5.1", "tests/" + name + ".lua"] for name in old]
-        expected += [["python3", "tools/check_dashboard.py"], ["python3", "tools/check_diagnostics.py"],
-                     ["git", "diff", "--no-ext-diff", "--check"]]
-        self.assertEqual([c["requested_argv"] for c in runner.commands()], expected)
-        self.assertEqual(len(set(c["id"] for c in runner.commands())), 18)
+        plan = runner.plan(SCRIPT.parent.parent)
+        legacy = [c["requested_argv"] for c in plan["commands"] if c["kind"] == "legacy_integration"]
+        paths = sorted(str(p.relative_to(SCRIPT.parent.parent)) for p in
+                       (SCRIPT.parent.parent / "tests").glob("*.lua") if p.name != "run_profile.lua")
+        self.assertEqual(legacy, [["lua5.1", p] for p in paths])
+        self.assertEqual(len(legacy), 16)  # Only reviewed Cooking/startup retired; all other inherited suites remain.
+        self.assertNotIn(["lua5.1", "tests/cooking_enchant.lua"], legacy)
+        self.assertNotIn(["lua5.1", "tests/startup_recovery.lua"], legacy)
+        argv = [c["requested_argv"] for c in plan["commands"]]
+        for path in ("tests/test_validation_runner.py", "tests/test_current_structure.py",
+                     "tools/check_current_structure.py", "tools/check_diagnostics.py"):
+            self.assertIn(["python3", "-B", path], argv)
+        for path in runner.HISTORICAL_BLOCKERS:
+            self.assertNotIn(["python3", "-B", path], argv)
+        self.assertIn(["git", "diff", "--no-ext-diff", "--check"], argv)
+        self.assertIn(["luacheck", "--config", ".luacheckrc", *runner.LUA_ROOTS], argv)
+        self.assertIn(["stylua", "--check", "--config-path", ".stylua.toml", *runner.LUA_ROOTS], argv)
+        parses = [c for c in plan["commands"] if c["id"].startswith("parse:")]
+        self.assertEqual(len(parses), 46)  # Retired startup removed; E source still parsed, never run by full.
+        self.assertNotIn("parse:tests/cooking_enchant.lua", [c["id"] for c in parses])
+        self.assertNotIn("parse:tests/startup_recovery.lua", [c["id"] for c in parses])
+        self.assertEqual([c["path"] for c in plan["commands"] if c["kind"] == "host"],
+                          ["tests/integration/test_cooking_enchant.lua", "tests/integration/test_startup_recovery.lua", "tests/unit/test_item_enchants.lua",
+                           "tests/unit/test_profession_capabilities.lua", "tests/unit/test_startup_recovery.lua"])
+        self.assertEqual(len(set(c["id"] for c in plan["commands"])), len(plan["commands"]))
 
     def test_invalid_cli_never_executes(self):
         runner = load_runner()
@@ -163,9 +186,28 @@ class PlanningTests(unittest.TestCase):
     def test_cli_actor_is_declared_only(self):
         runner = load_runner()
         for actor in runner.ACTORS:
-            with mock.patch.object(runner, "execute", return_value=19) as execute:
-                self.assertEqual(runner.main(["--execute", "--actor", actor]), 19)
-                execute.assert_called_once_with(SCRIPT.resolve().parent.parent, actor)
+            with mock.patch.object(runner, "execute", return_value=19) as execute, redirect_stdout(io.StringIO()):
+                self.assertEqual(runner.main(["--profile", "full", "--execute", "--actor", actor]), 19)
+                self.assertEqual(execute.call_args.args, (SCRIPT.resolve().parent.parent, actor))
+                self.assertEqual(execute.call_args.kwargs["_plan"]["execution_status"], "READY")
+
+    def test_cli_displays_exact_selection_reasons_before_execute_or_any_child(self):
+        runner = load_runner()
+        selected = {"status": "PLAN_ONLY", "profile": "affected", "execution_status": "READY",
+                    "commands": [{"id": "fixture", "requested_argv": ["python3", "fixture.py"],
+                                  "reasons": ["changed -> owner -> consumer"]}]}
+        output = io.StringIO()
+        def execute(root, actor, **kwargs):
+            self.assertEqual(json.loads(output.getvalue()), selected)
+            self.assertEqual(kwargs["_plan"], selected)
+            self.assertLessEqual(kwargs["_gate_started"], time.monotonic())
+            self.assertEqual(actor, "implementer")
+            return 17
+        with mock.patch.object(runner, "plan", return_value=selected), \
+                mock.patch.object(runner, "execute", side_effect=execute), \
+                mock.patch.object(runner.subprocess, "Popen", side_effect=AssertionError("unexpected child")), \
+                redirect_stdout(output):
+            self.assertEqual(runner.main(["--profile", "affected", "--execute", "--actor", "implementer"]), 17)
 
 
 def temp_base():
@@ -355,6 +397,100 @@ class FixtureTests(unittest.TestCase):
         self.assertFalse((directory / "probe_1.stdout.log").exists())
         self.assertEqual(len(self.system.children), 1)
 
+    def test_current_checker_failure_stays_visible_and_historical_context_is_not_a_command(self):
+        path = "tools/check_current_structure.py"
+        (self.root / path).write_text("raise SystemExit(4)\n")
+        self.system.names.append(path)
+        selected = {"schema_version": 4, "profile": "affected", "execution_status": "READY", "hints": [],
+                    "historical_snapshots": [{"path": "tools/check_dashboard.py", "kind": "historical_snapshot",
+                        "executed": False, "execution_status": "PROHIBITED", "reason": "frozen context only"}],
+                    "commands": [{"id": "current", "requested_argv": [sys.executable, "-B", path],
+                        "reasons": ["current structural dependency"], "layer": "static"},
+                        {"id": "later", "requested_argv": [sys.executable, "-B", "-c", "pass"],
+                         "reasons": ["pending"], "layer": "integration"}]}
+        with mock.patch.object(self.runner, "plan", return_value=selected), redirect_stdout(io.StringIO()):
+            self.assertEqual(self.runner.execute(self.root, "implementer", _plan=selected, _system=self.system), 1)
+        report, _ = self.report()
+        self.assertEqual(report["selection"], selected)
+        self.assertEqual(report["selection"]["schema_version"], 4)
+        self.assertEqual(report["status"], "FAIL")
+        self.assertEqual(report["commands"][0]["exit_code"], 4)
+        self.assertEqual(report["commands"][1]["status"], "NOT_RUN")
+        self.assertEqual(len(report["commands"]), 2)
+        self.assertFalse(report["selection"]["historical_snapshots"][0]["executed"])
+
+    def test_selected_reporting_progress_durations_reasons_and_plan_drift(self):
+        manifest = self.manifest("pass")
+        selected = {"profile": "affected", "execution_status": "READY", "hints": [], "commands": [
+            {"id": manifest[0][0], "requested_argv": list(manifest[0][1]),
+             "reasons": ["changed -> owner -> consumer"], "layer": "unit"}]}
+        with mock.patch.object(self.runner, "plan", return_value=selected), \
+                redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(self.runner.execute(self.root, "implementer", _plan=selected, _system=self.system), 0)
+        report, _ = self.report()
+        self.assertEqual(report["selection"], selected)
+        self.assertEqual(report["commands"][0]["selection_reasons"], ["changed -> owner -> consumer"])
+        self.assertIn("CHECK 1/1 START", output.getvalue())
+        self.assertIn("CHECK 1/1 PASS", output.getvalue())
+        self.assertIn("SLOW CHECKS", output.getvalue())
+        self.assertEqual(report["slow_checks"][0]["id"], manifest[0][0])
+        self.assertGreaterEqual(report["timing"]["unit_seconds"], 0)
+        children = len(self.system.children)
+        changed = copy.deepcopy(selected)
+        changed["hints"] = ["unmapped-new-code.lua"]
+        with mock.patch.object(self.runner, "plan", return_value=changed), redirect_stdout(io.StringIO()):
+            self.assertEqual(self.runner.execute(self.root, "implementer", _plan=selected, _system=self.system), 2)
+        self.assertEqual(len(self.system.children), children)
+        self.assertIn("selection/input changed", self.system.reports[-1]["reasons"][0])
+
+    def test_complete_gate_clock_includes_snapshots_reports_and_pre_execute_time_not_child_sum(self):
+        clock = [10.0]
+        original = self.system.write_report
+        def report_time(directory, value):
+            original(directory, value)
+            clock[0] += 50.0  # Controlled bookkeeping delay; not a benchmark/sleep.
+        self.system.write_report = report_time
+        self.system.on_snapshot = lambda _: clock.__setitem__(0, clock[0] + 100.0)
+        manifest = self.manifest("pass")
+        selected = {"profile": "full", "execution_status": "READY", "hints": [], "commands": [
+            {"id": manifest[0][0], "requested_argv": list(manifest[0][1]), "reasons": ["profile:full"], "layer": "unit"}]}
+        with mock.patch.object(self.runner.time, "monotonic", side_effect=lambda: clock[0]), \
+                mock.patch.object(self.runner, "plan", return_value=selected), redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(self.runner.execute(self.root, "implementer", _plan=selected,
+                                                _system=self.system, _gate_started=0.0), 0)
+        report, _ = self.report()
+        timing = report["timing"]
+        self.assertEqual(timing["child_seconds"], 0)
+        self.assertEqual(timing["unit_seconds"], 0)
+        self.assertGreater(timing["gate_seconds"], 300)
+        self.assertEqual(timing["bookkeeping_seconds"], timing["gate_seconds"])
+        self.assertEqual(timing["target_basis"], "gate_seconds")
+        self.assertTrue(timing["target_overrun"])
+        self.assertIn("TARGET OVERRUN", output.getvalue())
+        self.assertEqual(self.system.reports[-2]["status"], "FINALIZING")
+        self.assertIsNone(self.system.reports[-2]["timing"]["gate_seconds"])
+        self.assertEqual(self.system.reports[-1]["status"], "PASS")
+
+    def test_protection_comparison_detects_unowned_new_deleted_bytes_and_metadata(self):
+        before = self.system.snapshot(self.root)
+        after = copy.deepcopy(before)
+        after["files"][0]["sha256"] = "changed"
+        path = after["files"][0]["path"]
+        proof = self.runner.compare_protection(before, after, [path])
+        self.assertEqual(proof["changed"], [path])
+        for mutate in (lambda b: b["files"].pop(),
+                       lambda b: b["files"].append({"path": "new.lua", "state": "REGULAR", "sha256": "new"}),
+                       lambda b: b["files"][0].update(sha256="changed"),
+                       lambda b: b.update(head="new"),
+                       lambda b: b["index"].update(sha256="new"),
+                       lambda b: b.update(coverage="reduced"),
+                       lambda b: b["excluded"].append({"path": "private", "reason": "new"}),
+                       lambda b: b["files"].append(b["files"][0])):
+            changed = copy.deepcopy(before)
+            mutate(changed)
+            with self.assertRaises(self.runner.Blocked):
+                self.runner.compare_protection(before, changed, [])
+
     @unittest.skipUnless(os.name == "posix", "negative signal return codes on POSIX")
     def test_signal_failure_is_not_pass(self):
         probe = "import os,signal; os.kill(os.getpid(),signal.SIGTERM)"
@@ -393,7 +529,7 @@ class FixtureTests(unittest.TestCase):
         self.assertEqual(self.system.children, [])
 
     def test_report_failure_initial_start_completion_final_no_retry(self):
-        for target in (1, 3, 4, 5):
+        for target in (1, 3, 4, 5, 6):  # Includes final timing publication: FINALIZING is never PASS.
             with self.subTest(write_number=target):
                 calls = []
                 original = self.runner.System.write_report
@@ -687,6 +823,1429 @@ class FixtureTests(unittest.TestCase):
         self.assertEqual(self.run_fixtures(), 0)
         self.assertTrue(all(args[0] in ("rev-parse", "status", "ls-files", "check-ignore")
                             for args in self.system.git_calls))
+
+
+class CatalogTests(unittest.TestCase):
+    def setUp(self):
+        self.runner = load_runner()
+        self.temp = tempfile.TemporaryDirectory(prefix="tr01-map-", dir=temp_base())
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.components = {
+            "a": {"paths": ["CraftArmy/A.lua"], "dependencies": [], "kind": "code"},
+            "b": {"paths": ["CraftArmy/B.lua"], "dependencies": ["a", "b"], "kind": "code"},
+            "fixture.first": {"paths": ["tests/first.lua"], "dependencies": ["b"], "kind": "fixture"},
+            "fixture.second": {"paths": ["tests/second.lua"], "dependencies": ["fixture.first"], "kind": "fixture"},
+            "validation.host": {"paths": ["tests/run_profile.lua"], "dependencies": [], "kind": "host"},
+        }
+        self.catalog = {"schema_version": 2, "components": self.components, "retirements": {},
+                        "extended_risks": {"atomicity": {"triggers": ["a"], "suites": ["fixture.second"], "reason": "saved data"}}}
+        self.names = []
+        for component in self.components.values():
+            self.put(component["paths"][0], "error('planning must never execute this input')\n")
+        self.system = mock.Mock()
+        self.system.git.return_value = b""
+
+    def put(self, path, text):
+        target = self.root / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(text)
+        if path not in self.names:
+            self.names.append(path)
+
+    def plan(self, profile="affected", hints=()):
+        return self.runner.plan(self.root, profile, hints, _system=self.system,
+                                _catalog=self.catalog, _names=self.names)
+
+    def test_transitive_dependents_helper_edges_cycles_and_determinism(self):
+        plan = self.plan(hints=["CraftArmy/A.lua"])
+        self.assertEqual(plan["execution_status"], "READY", plan)
+        self.assertEqual([c["path"] for c in plan["commands"] if c["kind"] == "legacy_integration"],
+                         ["tests/first.lua", "tests/second.lua"])
+        self.assertTrue(any("CraftArmy/A.lua -> a -> dependent:fixture.second" in c["reasons"]
+                            for c in plan["commands"]))
+        self.assertEqual(plan["required_extended"][0]["id"], "atomicity")
+        self.names.reverse()
+        self.assertEqual(plan, self.plan(hints=["CraftArmy/A.lua"]))
+        helper = self.plan(hints=["tests/first.lua"])
+        self.assertEqual(len([c for c in helper["commands"] if c["kind"] == "legacy_integration"]), 2)
+
+    def test_automatic_head_changes_and_untracked_are_additive_not_replaceable(self):
+        self.system.git.side_effect = [b"CraftArmy/A.lua\0", b"CraftArmy/B.lua\0", b"tests/first.lua\0"]
+        plan = self.plan(hints=["docs/new.md"])
+        self.assertEqual(plan["changes"], ["CraftArmy/A.lua", "CraftArmy/B.lua", "docs/new.md", "tests/first.lua"])
+        self.assertEqual(self.system.git.call_args_list,
+                          [mock.call(self.root, "diff", "--no-ext-diff", "--no-renames", "--name-only", "-z", "--cached", "HEAD", "--"),
+                           mock.call(self.root, "diff", "--no-ext-diff", "--no-renames", "--name-only", "-z", "--"),
+                           mock.call(self.root, "ls-files", "--others", "--exclude-standard", "-z")])
+        self.assertEqual(len(plan["classifications"]), 1)
+
+    def changed_inventory(self, staged=b"", unstaged=b"", untracked=b""):
+        queries = {
+            ("diff", "--no-ext-diff", "--no-renames", "--name-only", "-z", "--cached", "HEAD", "--"): staged,
+            ("diff", "--no-ext-diff", "--no-renames", "--name-only", "-z", "--"): unstaged,
+            ("ls-files", "--others", "--exclude-standard", "-z"): untracked,
+        }
+        self.system.git.reset_mock()
+        def git(root, *args):
+            self.assertEqual(root, self.root)
+            self.assertIn(args, queries, "must use lossless separate staged/unstaged no-renames inventories")
+            return queries[args]
+        self.system.git.side_effect = git
+        return queries
+
+    def assert_instruction_blocked_before_children(self, source):
+        selected = self.plan(hints=["docs/additive.md"])
+        self.assertEqual(selected["execution_status"], "BLOCKED", selected)
+        self.assertIn("instruction/release input requires primary classification: " + source, selected["reasons"])
+        self.assertEqual(len(self.system.git.call_args_list), 3)
+        with mock.patch.object(self.runner.System, "popen", side_effect=AssertionError("test child launched")), \
+                mock.patch.object(self.runner, "new_directory", side_effect=AssertionError("execution output created")), \
+                redirect_stdout(io.StringIO()):
+            self.assertEqual(self.runner.execute(self.root, "implementer", _plan=selected), 2)
+
+    def test_rename_instruction_or_workflow_source_to_allowed_docs_blocks_before_children(self):
+        for source in ("AGENTS.md", ".github/workflows/check.yml", ".opencode/agents/implementer.md"):
+            for phase in ("staged", "unstaged"):
+                with self.subTest(source=source, phase=phase):
+                    # --no-renames emits both deletion/source and addition/destination names.
+                    data = (source + "\0docs/renamed.md\0").encode()
+                    self.changed_inventory(**{phase: data})
+                    self.assert_instruction_blocked_before_children(source)
+
+    def test_staged_reverted_instruction_changes_cannot_cancel_before_classification(self):
+        for source in ("AGENTS.md", ".github/workflows/check.yml", ".opencode/agents/implementer.md"):
+            with self.subTest(source=source):
+                # HEAD and working bytes agree; index differs. A combined HEAD->working diff is empty.
+                data = (source + "\0").encode()
+                self.changed_inventory(staged=data, unstaged=data)
+                self.assert_instruction_blocked_before_children(source)
+
+    def test_code_rename_endpoints_and_staged_reverted_code_stay_affected_with_untracked_hints(self):
+        queries = self.changed_inventory(staged=b"CraftArmy/A.lua\0CraftArmy/B.lua\0",
+                                         unstaged=b"CraftArmy/A.lua\0", untracked=b"tests/first.lua\0")
+        selected = self.plan(hints=["docs/additive.md"])
+        self.assertEqual(selected["execution_status"], "READY", selected)
+        self.assertEqual(selected["changes"], ["CraftArmy/A.lua", "CraftArmy/B.lua", "docs/additive.md", "tests/first.lua"])
+        self.assertEqual([c["path"] for c in selected["commands"] if c["kind"] == "legacy_integration"],
+                         ["tests/first.lua", "tests/second.lua"])
+        self.assertEqual([call.args[1:] for call in self.system.git.call_args_list], list(queries))
+        self.changed_inventory(staged=b"CraftArmy/A.lua\0", unstaged=b"CraftArmy/A.lua\0")
+        reverted = self.plan()
+        self.assertEqual(reverted["changes"], ["CraftArmy/A.lua"])
+        self.assertTrue(any("CraftArmy/A.lua -> a -> dependent:fixture.second" in c["reasons"]
+                            for c in reverted["commands"]))
+
+    def test_each_changed_inventory_requires_complete_nul_delimited_names(self):
+        for phase in ("staged", "unstaged", "untracked"):
+            with self.subTest(phase=phase):
+                self.changed_inventory(**{phase: b"CraftArmy/A.lua"})
+                selected = self.plan()
+                self.assertEqual(selected["execution_status"], "BLOCKED")
+                self.assertEqual(selected["reasons"], ["malformed changed-path inventory"])
+
+    def test_empty_unit_and_docs_are_explicit_not_pass(self):
+        for plan in (self.plan("unit"), self.plan(hints=["docs/new.md"])):
+            self.assertEqual(plan["execution_status"], "EMPTY")
+            self.assertEqual(plan["status"], "PLAN_ONLY")
+            with mock.patch.object(self.runner.System, "popen", side_effect=AssertionError("child")), \
+                    mock.patch.object(self.runner, "new_directory", side_effect=AssertionError("output")), \
+                    redirect_stdout(io.StringIO()):
+                self.assertEqual(self.runner.execute(self.root, "implementer", _plan=plan), 2)
+
+    def test_unmapped_changed_deleted_new_instruction_and_unsafe_inputs_block(self):
+        for path in ("CraftArmy/New.lua", "tests/test_new.py", "tools/new.sh", "AGENTS.md", ".github/a.yml",
+                     ".opencode/agents/implementer.md", "../x", "/x", "tests/./first.lua", "tests//first.lua",
+                     "tests/first.lua/", "tests\\first.lua", "tests/vendor/../x", "artifacts/private.lua"):
+            with self.subTest(path=path):
+                self.assertEqual(self.plan(hints=[path])["execution_status"], "BLOCKED")
+        self.names.remove("CraftArmy/A.lua")
+        deleted = self.plan(hints=["CraftArmy/A.lua"])
+        self.assertEqual(deleted["execution_status"], "BLOCKED")
+        self.assertIn("missing mapped input", deleted["reasons"][0])
+
+    def test_new_suite_discovery_needs_owner_and_does_not_load_tests(self):
+        self.put("tests/unit/test_new.lua", "error('never load while planning')")
+        self.assertEqual(self.plan("unit")["execution_status"], "BLOCKED")
+        self.components["fixture.unit"] = {"paths": ["tests/unit/test_new.lua"], "dependencies": ["a"], "kind": "fixture"}
+        self.assertEqual(self.plan("unit")["execution_status"], "BLOCKED")
+        self.components["fixture.unit"]["dependencies"].append("validation.host")
+        unit = self.plan("unit")
+        self.assertEqual(unit["execution_status"], "READY")
+        self.assertEqual(unit["commands"][0]["requested_argv"],
+                         ["lua5.1", "tests/run_profile.lua", "tests/unit/test_new.lua"])
+        self.assertEqual(self.plan("integration")["discovered"], 3)
+
+    def test_new_python_suite_discovered_without_command_list(self):
+        path = "tests/test_added.py"
+        self.put(path, "raise AssertionError('planning must not import tests')")
+        self.components["fixture.python"] = {"paths": [path], "dependencies": ["a"], "kind": "python_test"}
+        selected = self.plan("integration")
+        self.assertIn(["python3", "-B", path], [e["requested_argv"] for e in selected["commands"]])
+
+    def test_extended_keeps_normal_protection_and_discloses_overlap(self):
+        extended = self.plan("extended")
+        self.assertEqual([e["path"] for e in extended["commands"]], ["tests/second.lua"])
+        normal = self.plan("integration")
+        self.assertIn("tests/second.lua", [e["path"] for e in normal["commands"]])
+        self.assertIn("no extra case workload", extended["required_extended"][0]["coverage"])
+
+    def test_historical_blockers_are_nonoverridable_and_preflight_before_all_children(self):
+        for path in self.runner.HISTORICAL_BLOCKERS:
+            with self.subTest(path=path):
+                self.components["historical"] = {"paths": [path], "dependencies": [],
+                                                "kind": "historical_snapshot"}
+                self.put(path, "raise AssertionError('never execute historical checks')")
+                selected = self.plan("full")
+                self.assertEqual(selected["execution_status"], "READY")
+                self.assertEqual(selected["historical_snapshots"][0]["path"], path)
+                self.assertFalse(any(c["path"] == path for c in selected["commands"]))
+                with mock.patch.object(self.runner.System, "popen", side_effect=AssertionError("any child")), \
+                        mock.patch.object(self.runner, "new_directory", side_effect=AssertionError("output")), \
+                        redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+                    # Fault injection cannot turn a known historical path into a normal child.
+                    selected["commands"].insert(0, {"id": "injected", "path": path, "kind": "structure",
+                        "requested_argv": ["python3", "-B", path], "blocked_reason": None})
+                    self.assertEqual(self.runner.execute(self.root, "implementer", _plan=selected), 2)
+                    for alias in (path, "./" + path, "tests/../" + path, str(self.root / path)):
+                        self.assertEqual(self.runner.execute(self.root, "implementer", _manifest=(
+                            ("injected", ("python3", "-B", alias)),)), 2)
+                    snapshot_plan = copy.deepcopy(selected)
+                    snapshot_plan["commands"] = [selected["historical_snapshots"][0]]
+                    self.assertNotIn("requested_argv", snapshot_plan["commands"][0])
+                    self.assertEqual(self.runner.execute(self.root, "implementer", _plan=snapshot_plan), 2)
+                self.names.remove(path)
+                del self.components["historical"]
+
+    def test_duplicate_owner_inventory_symlinks_and_unsupported_suite_rejected(self):
+        self.names.append(self.names[0])
+        self.assertEqual(self.plan()["execution_status"], "BLOCKED")
+        self.names.pop()
+        self.components["duplicate"] = copy.deepcopy(self.components["a"])
+        self.assertEqual(self.plan()["execution_status"], "BLOCKED")
+        del self.components["duplicate"]
+        path = self.root / "CraftArmy/A.lua"
+        path.unlink()
+        path.symlink_to(self.root / "CraftArmy/B.lua")
+        self.assertEqual(self.plan()["execution_status"], "BLOCKED")
+        path.unlink()
+        path.write_text("-- fixture")
+        self.put("tests/unknown.sh", "exit 0")
+        self.components["unknown"] = {"paths": ["tests/unknown.sh"], "dependencies": [], "kind": "code"}
+        self.assertEqual(self.plan()["execution_status"], "BLOCKED")
+
+    def test_suite_paths_cannot_be_relabelled_as_plain_code_or_instructions_as_static(self):
+        for path in ("tests/missed.lua", "tests/helpers/missed.lua"):
+            self.put(path, "error('unclassified test')")
+            self.components["missed"] = {"paths": [path], "dependencies": [], "kind": "code"}
+            self.assertEqual(self.plan("full")["execution_status"], "BLOCKED")
+            self.names.remove(path)
+        del self.components["missed"]
+        self.put(".github/workflow.json", "{}")
+        self.components["instructions"] = {"paths": [".github/workflow.json"], "dependencies": [], "kind": "static"}
+        self.assertEqual(self.plan(hints=[".github/workflow.json"])["execution_status"], "BLOCKED")
+
+    def test_excluded_catalog_path_is_rejected_before_stat_or_read(self):
+        self.components["private"] = {"paths": [".env"], "dependencies": [], "kind": "static"}
+        self.put(self.runner.CATALOG, json.dumps(self.catalog))
+        original = self.runner.checked_path
+        def safe_check(root, name):
+            self.assertNotEqual(name, ".env", "catalog must not stat excluded path")
+            return original(root, name)
+        with mock.patch.object(self.runner, "checked_path", side_effect=safe_check), \
+                self.assertRaisesRegex(self.runner.Blocked, "excluded"):
+            self.runner.load_catalog(self.root)
+
+    def test_catalog_schema_duplicate_json_keys_and_unknown_dependencies(self):
+        self.put(self.runner.CATALOG, json.dumps(self.catalog))
+        self.assertEqual(self.runner.load_catalog(self.root), self.catalog)
+        target = self.root / self.runner.CATALOG
+        invalid = ["{\"schema_version\":1,\"schema_version\":1}", "[]"]
+        for change in (lambda c: c.update(schema_version=99),
+                       lambda c: c["components"]["a"].update(dependencies=["missing"]),
+                       lambda c: c["components"]["a"].update(paths=["../x"]),
+                       lambda c: c["components"]["a"].update(command=["true"]),
+                       lambda c: c["components"]["a"].update(paths=["CraftArmy/*.lua"]),
+                       lambda c: c["components"].update(alias=copy.deepcopy(c["components"]["a"]))):
+            changed = copy.deepcopy(self.catalog)
+            change(changed)
+            invalid.append(json.dumps(changed))
+        for content in invalid:
+            target.write_text(content)
+            with self.subTest(content=content), self.assertRaises((self.runner.Blocked, TypeError)):
+                self.runner.load_catalog(self.root)
+
+    def test_discovery_prunes_private_outputs_and_rejects_links_without_reading_them(self):
+        (self.root / "artifacts").symlink_to(self.root / "unavailable-private-target")
+        (self.root / ".env").symlink_to(self.root / "unavailable-private-target")
+        found = self.runner.inventory(self.root)
+        self.assertEqual(found, sorted(self.names))
+        (self.root / "tests/link.lua").symlink_to(self.root / "unavailable-private-target")
+        with self.assertRaises(self.runner.Blocked):
+            self.runner.inventory(self.root)
+
+    def test_actual_tooling_affected_plan_never_selects_addon_runtime(self):
+        system = mock.Mock()
+        system.git.return_value = b""
+        for path in ("tools/run_validation.py", "tests/validation_catalog.json", "tests/run_profile.lua",
+                     "tests/vendor/luaunit/luaunit.lua", ".luacheckrc", ".styluaignore", ".stylua.toml"):
+            with self.subTest(path=path):
+                selected = self.runner.plan(SCRIPT.parent.parent, "affected", [path], _system=system)
+                self.assertEqual(selected["execution_status"], "READY", selected)
+                self.assertFalse(any(c["kind"] == "legacy_integration" for c in selected["commands"]))
+                self.assertFalse(any(c["blocked_reason"] for c in selected["commands"]))
+                self.assertIn("tests/test_validation_runner.py", [e["path"] for e in selected["commands"]])
+                if path in (".luacheckrc", ".styluaignore", ".stylua.toml"):
+                    self.assertTrue({"foundation_integrity", "luacheck", "stylua", "whitespace"} <=
+                                    {c["id"] for c in selected["commands"]})
+                    self.assertFalse(any(c["kind"] in ("host", "legacy_integration")
+                                         for c in selected["commands"]))
+        policy = self.runner.plan(SCRIPT.parent.parent, "affected", [".gitignore"], _system=system)
+        self.assertEqual(policy["execution_status"], "READY")
+        self.assertNotIn("tools/check_guide_probe.py", [e["path"] for e in policy["commands"]])
+        self.assertIn("tools/check_guide_probe.py", [e["path"] for e in policy["historical_snapshots"] if e["affected"]])
+
+    def current_checker_fixture(self):
+        self.components["structure.current"] = {"paths": ["tools/check_current_structure.py"], "dependencies": [], "kind": "structure"}
+        self.components["current.tests"] = {"paths": ["tests/test_current_structure.py"], "dependencies": ["structure.current"], "kind": "python_test"}
+        for path in ("tools/check_current_structure.py", "tests/test_current_structure.py"):
+            self.put(path, "raise AssertionError('planning must not execute checker/tests')\n")
+
+    def test_all_current_documents_select_bounded_static_not_addon_or_python_runtime(self):
+        self.current_checker_fixture()
+        for path in self.runner.CURRENT_DOCUMENTS:
+            with self.subTest(path=path):
+                selected = self.plan(hints=[path])
+                if path == "AGENTS.md":
+                    self.assertEqual(selected["execution_status"], "BLOCKED")
+                    continue
+                self.assertEqual(selected["schema_version"], 4)
+                self.assertEqual(selected["execution_status"], "READY", selected)
+                self.assertEqual({c["id"] for c in selected["commands"]}, {
+                    "structure:tools/check_current_structure.py", "foundation_integrity", "whitespace"})
+                self.assertTrue(all(c["layer"] == "static" for c in selected["commands"]))
+                command = next(c for c in selected["commands"] if c["path"])
+                self.assertIn(path + " -> current-document policy -> tools/check_current_structure.py", command["reasons"])
+                self.assertIn("no product-runtime evidence", selected["classifications"][0]["classification"])
+        self.assertEqual(self.plan(hints=["docs/unknown-new.md"])["execution_status"], "EMPTY")
+
+    def test_current_doc_requires_current_owner_and_genuine_missing_checker_blocks(self):
+        selected = self.plan(hints=["README.md"])
+        self.assertEqual(selected["execution_status"], "BLOCKED")
+        self.assertIn("mapped current structural checker", selected["reasons"][0])
+        self.current_checker_fixture()
+        self.names.remove("tools/check_current_structure.py")
+        selected = self.plan(hints=["README.md"])
+        self.assertEqual(selected["execution_status"], "BLOCKED")
+        self.assertIn("missing mapped input", selected["reasons"][0])
+
+    def test_unknown_code_and_instruction_still_block_with_current_doc_selection(self):
+        self.current_checker_fixture()
+        for path in ("CraftArmy/Unmapped.lua", "tests/test_unknown.py", "AGENTS.md", ".github/check.yml"):
+            with self.subTest(path=path):
+                selected = self.plan(hints=["README.md", path])
+                self.assertEqual(selected["execution_status"], "BLOCKED")
+                self.assertEqual(selected["commands"], [])
+
+    def test_historical_kind_is_exact_known_paths_not_arbitrary_coverage_escape(self):
+        original = copy.deepcopy(self.catalog)
+        for path in ("tests/first.lua", "CraftArmy/A.lua", "tests/hidden.py", "tools/check_hidden.py"):
+            self.catalog = copy.deepcopy(original)
+            self.components = self.catalog["components"]
+            for component in self.components.values():
+                if path in component["paths"]:
+                    component["kind"] = "historical_snapshot"
+                    break
+            else:
+                self.components["hidden"] = {"paths": [path], "dependencies": [], "kind": "historical_snapshot"}
+                self.put(path, "raise AssertionError('not an exemption')\n")
+            with self.subTest(path=path):
+                selected = self.plan("full")
+                self.assertEqual(selected["execution_status"], "BLOCKED")
+                self.assertIn("reserved for exactly three known paths", selected["reasons"][0])
+        self.catalog = original
+        self.components = original["components"]
+        for path in self.runner.HISTORICAL_BLOCKERS:
+            self.components["wrong"] = {"paths": [path], "dependencies": [], "kind": "python_test"}
+            self.assertEqual(self.plan("full")["execution_status"], "BLOCKED")
+        del self.components["wrong"]
+
+    def test_schema3_all_profile_historical_visibility_and_normal_inventory(self):
+        root = SCRIPT.parent.parent
+        system = mock.Mock(); system.git.return_value = b""
+        for profile in self.runner.PROFILES:
+            selected = self.runner.plan(root, profile, _system=system)
+            with self.subTest(profile=profile):
+                self.assertEqual(selected["schema_version"], 4)
+                self.assertEqual(selected["execution_status"], "EMPTY" if profile == "affected" else "READY", selected)
+                self.assertEqual({e["path"] for e in selected["historical_snapshots"]}, set(self.runner.HISTORICAL_BLOCKERS))
+                for entry in selected["historical_snapshots"]:
+                    self.assertEqual(entry["kind"], "historical_snapshot")
+                    self.assertEqual(entry["execution_status"], "PROHIBITED")
+                    self.assertFalse(entry["executed"])
+                    self.assertNotIn("requested_argv", entry)
+                    self.assertTrue(entry["current_replacements"])
+                    self.assertIn("old source/context only", entry["context_limit"])
+                self.assertFalse(any(e["path"] in self.runner.HISTORICAL_BLOCKERS for e in selected["commands"]))
+                if profile in ("full", "integration"):
+                    self.assertEqual(len([c for c in selected["commands"] if c["kind"] == "legacy_integration"]), 16)
+                    self.assertEqual(len([c for c in selected["commands"] if c["kind"] == "host"]), 5 if profile == "full" else 2)
+                    self.assertIn("tests/test_current_structure.py", [c["path"] for c in selected["commands"]])
+                if profile == "unit":
+                    self.assertEqual(len([c for c in selected["commands"] if c["kind"] == "host"]), 3)
+
+    def test_startup_support_unit_edges_risks_and_retirement_are_current(self):
+        root = SCRIPT.parent.parent
+        catalog = self.runner.load_catalog(root)
+        self.assertEqual(catalog["schema_version"], 2)
+        self.assertEqual(catalog["components"]["support.startup"], {
+            "paths": ["tests/fixtures/startup_recovery.lua"], "dependencies": [], "kind": "support"})
+        self.assertEqual(catalog["components"]["unit.startup"], {
+            "paths": ["tests/unit/test_startup_recovery.lua"], "dependencies": [
+                "validation.host", "support.startup", "ca.core", "ca.storage", "ca.data", "ca.viewmodel", "ca.dashboard"],
+            "kind": "fixture"})
+        expected = {
+            "display_ownership": (["ca.dashboard"], ["fixture.native", "fixture.transactions", "fixture.diff",
+                "fixture.scroll", "fixture.legacy", "fixture.setter", "unit.startup", "integration.startup", "extended.startup"]),
+            "collection_continuity": (["ca.collectors", "ca.commands"], ["fixture.collection", "fixture.refresh",
+                "fixture.fontstring", "fixture.cache", "unit.startup", "integration.startup", "extended.startup"]),
+        }
+        for risk, (triggers, suites) in expected.items():
+            self.assertEqual(catalog["extended_risks"][risk]["triggers"], triggers)
+            self.assertEqual(catalog["extended_risks"][risk]["suites"], suites)
+        self.assertEqual(catalog["retirements"], {
+            "tests/cooking_enchant.lua": {
+                "replacements": ["unit.capabilities", "unit.enchants", "integration.cooking"],
+                "evidence": "docs/references/testing-redesign.md#tr02-coverage-map"},
+            "tests/startup_recovery.lua": {
+                "replacements": ["unit.startup", "integration.startup", "extended.startup"],
+                "evidence": "docs/references/test-categorisation.md#tr06-startup-retirement-mapping"},
+        })
+        system = mock.Mock(); system.git.return_value = b""
+        selected = self.runner.plan(root, "affected", ["tests/fixtures/startup_recovery.lua"], _system=system)
+        self.assertEqual(selected["execution_status"], "READY", selected)
+        self.assertEqual([c["path"] for c in selected["commands"] if c["kind"] == "host"],
+                         ["tests/unit/test_startup_recovery.lua"])
+        self.assertFalse(any(c["kind"] == "legacy_integration" for c in selected["commands"]))
+        self.assertFalse(any(c["path"] == "tests/fixtures/startup_recovery.lua" for c in selected["commands"]))
+        self.assertIn("parse:tests/fixtures/startup_recovery.lua", [c["id"] for c in selected["commands"]])
+        self.assertTrue(any("tests/fixtures/startup_recovery.lua -> support.startup -> dependent:unit.startup" in r
+                            for c in selected["commands"] for r in c["reasons"]))
+        dashboard = self.runner.plan(root, "affected", ["CraftArmy/Dashboard.lua"], _system=system)
+        self.assertIn("tests/unit/test_startup_recovery.lua", [c["path"] for c in dashboard["commands"]])
+        self.assertNotIn("tests/startup_recovery.lua", [c["path"] for c in dashboard["commands"]])
+        self.assertEqual({c["path"] for c in dashboard["historical_snapshots"]}, set(self.runner.HISTORICAL_BLOCKERS))
+
+    def test_startup_staged_unstaged_support_and_retired_inputs_remain_lossless(self):
+        root = SCRIPT.parent.parent
+        system = mock.Mock()
+        system.git.side_effect = [b"tests/fixtures/startup_recovery.lua\0", b"tests/cooking_enchant.lua\0",
+                                  b"tests/unit/test_startup_recovery.lua\0"]
+        selected = self.runner.plan(root, "affected", _system=system)
+        self.assertEqual(selected["execution_status"], "READY", selected)
+        self.assertEqual({c["path"] for c in selected["commands"] if c["kind"] == "host"}, {
+            "tests/unit/test_startup_recovery.lua", "tests/unit/test_profession_capabilities.lua",
+            "tests/unit/test_item_enchants.lua", "tests/integration/test_cooking_enchant.lua"})
+        self.assertFalse(any(c["kind"] == "legacy_integration" for c in selected["commands"]))
+        self.assertEqual(selected["changes"], ["tests/cooking_enchant.lua", "tests/fixtures/startup_recovery.lua",
+                                              "tests/unit/test_startup_recovery.lua"])
+        self.assertEqual(len(system.git.call_args_list), 3)
+        system.git.side_effect = None; system.git.return_value = b""
+        unknown = self.runner.plan(root, "affected", ["tests/fixtures/startup_unknown.lua"], _system=system)
+        self.assertEqual(unknown["execution_status"], "BLOCKED")
+        self.assertIn("unmapped changed path", unknown["reasons"][0])
+
+    def test_historical_changes_are_explained_without_reading_old_source_bodies(self):
+        root = SCRIPT.parent.parent
+        system = mock.Mock(); system.git.return_value = b""
+        original = self.runner.input_stream
+        def safe(path):
+            self.assertNotIn(path.relative_to(root).as_posix(), self.runner.HISTORICAL_BLOCKERS)
+            return original(path)
+        with mock.patch.object(self.runner, "input_stream", side_effect=safe):
+            for path in self.runner.HISTORICAL_BLOCKERS:
+                selected = self.runner.plan(root, "affected", [path], _system=system)
+                self.assertEqual(selected["execution_status"], "READY", selected)
+                historical = next(e for e in selected["historical_snapshots"] if e["path"] == path)
+                self.assertTrue(historical["affected"])
+                self.assertTrue(any(path in reason for reason in historical["reasons"]))
+                self.assertFalse(any(c["path"] in self.runner.HISTORICAL_BLOCKERS for c in selected["commands"]))
+
+    def test_current_tooling_edges_select_regressions_without_addon_runtime(self):
+        root = SCRIPT.parent.parent
+        system = mock.Mock(); system.git.return_value = b""
+        for path in ("tools/check_current_structure.py", "tools/run_validation.py", "tests/validation_catalog.json"):
+            selected = self.runner.plan(root, "affected", [path], _system=system)
+            self.assertEqual(selected["execution_status"], "READY", selected)
+            self.assertTrue({"tests/test_validation_runner.py", "tests/test_current_structure.py", "tools/check_current_structure.py"}
+                            <= {c["path"] for c in selected["commands"]})
+            self.assertFalse(any(c["kind"] in ("host", "legacy_integration") for c in selected["commands"]))
+
+    def test_pinned_vendor_identity_and_foundation_refuses_changes(self):
+        root = SCRIPT.parent.parent
+        for path, sha in self.runner.VENDOR.items():
+            self.assertEqual(hashlib.sha256((root / path).read_bytes()).hexdigest(), sha)
+        with mock.patch.object(self.runner, "load_catalog", return_value={}), \
+                mock.patch.object(self.runner, "hash_file", return_value="unexpected bytes"):
+            with self.assertRaisesRegex(self.runner.Blocked, "pinned vendor bytes changed"):
+                self.runner.validate_foundation(root)
+
+    def test_real_discovery_tracks_owned_lua_additions_and_missing_inputs(self):
+        additions = {
+            "CraftArmy/Nested/Added.lua": ("added.ca", "code"),
+            "CraftArmy_Diagnostics/Nested/Added.lua": ("added.diag", "code"),
+            "CraftArmy_GuideProbe/Nested/Added.lua": ("added.probe", "code"),
+            "tests/fixtures/added.lua": ("added.support", "support"),
+        }
+        for path in additions:
+            self.put(path, "error('planning must never execute this input')\n")
+        unowned = self.runner.plan(self.root, "full", _system=self.system, _catalog=self.catalog)
+        self.assertEqual(unowned["execution_status"], "BLOCKED", unowned)
+        self.assertEqual(unowned["commands"], [])
+        self.assertEqual(unowned["reasons"], ["unmapped discovery input: CraftArmy/Nested/Added.lua"])
+        for path, (owner, kind) in additions.items():
+            self.components[owner] = {"paths": [path], "dependencies": [], "kind": kind}
+        expected_lua = sorted([
+            "CraftArmy/A.lua", "CraftArmy/B.lua", "tests/first.lua",
+            "tests/second.lua", "tests/run_profile.lua",
+            "CraftArmy/Nested/Added.lua", "CraftArmy_Diagnostics/Nested/Added.lua",
+            "CraftArmy_GuideProbe/Nested/Added.lua", "tests/fixtures/added.lua",
+        ])
+        expected_parses = {"parse:" + path: ["luac5.1", "-p", path] for path in expected_lua}
+        roots = {"CraftArmy", "CraftArmy_Diagnostics", "CraftArmy_GuideProbe", "tests"}
+        for profile, hints in (("full", ()), ("affected", tuple(additions))):
+            selected = self.runner.plan(self.root, profile, hints,
+                                        _system=self.system, _catalog=self.catalog)
+            self.assertEqual(selected["status"], "PLAN_ONLY")
+            self.assertEqual(selected["execution_status"], "READY", selected)
+            self.assertEqual(selected["lua_paths"], expected_lua)
+            self.assertEqual({c["id"]: c["requested_argv"] for c in selected["commands"]
+                              if c["id"].startswith("parse:")}, expected_parses)
+            for tool in ("luacheck", "stylua"):
+                command = next(c for c in selected["commands"] if c["id"] == tool)
+                self.assertTrue(roots <= set(command["requested_argv"]))
+            self.assertFalse(any(c["path"] in additions for c in selected["commands"]))
+        (self.root / "tests/fixtures/added.lua").unlink()
+        missing = self.runner.plan(self.root, "full", _system=self.system, _catalog=self.catalog)
+        self.assertEqual(missing["execution_status"], "BLOCKED", missing)
+        self.assertEqual(missing["commands"], [])
+        self.assertEqual(missing["reasons"], ["missing mapped input: tests/fixtures/added.lua"])
+        with mock.patch.object(self.runner, "new_directory",
+                               side_effect=AssertionError("blocked plan created output")) as output, \
+                mock.patch.object(self.runner.System, "popen",
+                                  side_effect=AssertionError("blocked plan launched child")) as child, \
+                redirect_stdout(io.StringIO()):
+            self.assertEqual(self.runner.execute(self.root, "implementer", _plan=missing), 2)
+        output.assert_not_called()
+        child.assert_not_called()
+
+    def test_retired_cooking_hint_selects_three_hosts_and_preserves_profession_risk_coverage(self):
+        system = mock.Mock()
+        system.git.return_value = b""
+        inputs = ["tests/cooking_enchant.lua"]
+        selected = self.runner.plan(SCRIPT.parent.parent, "affected", inputs, _system=system)
+        self.assertEqual(selected["execution_status"], "READY", selected)
+        self.assertEqual([c["path"] for c in selected["commands"] if c["kind"] == "legacy_integration"],
+                         [])
+        self.assertEqual({c["component"] for c in selected["commands"] if c["kind"] == "host"},
+                         {"unit.capabilities", "unit.enchants", "integration.cooking"})
+        self.assertFalse(any(c["blocked_reason"] for c in selected["commands"]))
+        catalog = self.runner.load_catalog(SCRIPT.parent.parent)
+        self.assertEqual(selected["retirements"], [{
+            "path": "tests/cooking_enchant.lua",
+            "replacements": ["unit.capabilities", "unit.enchants", "integration.cooking"],
+            "evidence": "docs/references/testing-redesign.md#tr02-coverage-map"}, {
+            "path": "tests/startup_recovery.lua",
+            "replacements": ["unit.startup", "integration.startup", "extended.startup"],
+            "evidence": "docs/references/test-categorisation.md#tr06-startup-retirement-mapping"}])
+        for command in selected["commands"]:
+            if command["kind"] == "host":
+                self.assertTrue(any("tests/cooking_enchant.lua -> retirement:docs/references/testing-redesign.md#tr02-coverage-map"
+                                    in reason for reason in command["reasons"]))
+        self.assertNotIn("fixture.cooking", catalog["components"])
+        self.assertNotIn("fixture.cooking", catalog["extended_risks"]["profession_evidence"]["suites"])
+        self.assertTrue({"unit.capabilities", "unit.enchants", "integration.cooking"}
+                         <= set(catalog["extended_risks"]["profession_evidence"]["suites"]))
+        self.assertFalse((SCRIPT.parent.parent / "tests/cooking_enchant.lua").exists())
+        self.assertFalse(any(c["id"] == "parse:tests/cooking_enchant.lua" for c in selected["commands"]))
+        # A deletion discovered by the preserved staged/unstaged union has the same closure
+        # as an additive retired-path hint. No real Git mutation or old-source execution.
+        system.git.side_effect = [b"tests/cooking_enchant.lua\0", b"", b""]
+        automatic = self.runner.plan(SCRIPT.parent.parent, "affected", _system=system)
+        for field in ("commands", "changes", "retirements", "execution_status"):
+            self.assertEqual(automatic[field], selected[field])
+
+    def retirement_fixture(self):
+        paths = ["tests/unit/test_one.lua", "tests/unit/test_two.lua", "tests/integration/test_three.lua"]
+        replacements = []
+        for index, path in enumerate(paths):
+            owner = "host." + str(index)
+            replacements.append(owner)
+            self.components[owner] = {"paths": [path], "dependencies": ["validation.host", "a"], "kind": "fixture"}
+            self.put(path, "error('planning must not load replacements')\n")
+        self.put("docs/coverage.md", '<a id="coverage-map"></a>\n')
+        self.catalog["retirements"] = {"tests/retired.lua": {
+            "replacements": replacements, "evidence": "docs/coverage.md#coverage-map"}}
+        return replacements
+
+    def assert_plan_blocked_before_children(self):
+        selected = self.plan("unit")
+        self.assertEqual(selected["execution_status"], "BLOCKED", selected)
+        with mock.patch.object(self.runner.System, "popen", side_effect=AssertionError("child")), \
+                mock.patch.object(self.runner, "new_directory", side_effect=AssertionError("output")), \
+                redirect_stdout(io.StringIO()):
+            self.assertEqual(self.runner.execute(self.root, "implementer", _plan=selected), 2)
+
+    def test_support_is_exact_nonrunnable_lua_with_dependent_selection_and_parse(self):
+        path = "tests/fixtures/helper.lua"
+        self.put(path, "error('support must not be executed during discovery')\n")
+        self.components["support"] = {"paths": [path], "dependencies": [], "kind": "support"}
+        self.components["fixture.first"]["dependencies"].append("support")
+        selected = self.plan(hints=[path])
+        self.assertEqual(selected["execution_status"], "READY", selected)
+        self.assertIn(path, selected["lua_paths"])
+        self.assertIn("parse:" + path, [c["id"] for c in selected["commands"]])
+        self.assertFalse(any(c["path"] == path for c in selected["commands"]))
+        self.assertEqual([c["path"] for c in selected["commands"] if c["kind"] == "legacy_integration"],
+                         ["tests/first.lua", "tests/second.lua"])
+        self.assertEqual(self.plan("unit")["execution_status"], "EMPTY")
+        self.names.remove(path)
+        self.assert_plan_blocked_before_children()
+
+    def test_support_cannot_relabel_runnable_or_arbitrary_inputs(self):
+        for path in ("tests/first.lua", "tests/unit/test_hidden.lua", "tests/helpers/hidden.lua",
+                     "CraftArmy/A.lua", "tests/fixtures/bad-name.lua", "tests/fixtures/hidden.py",
+                     "tests/run_profile.lua", "tests/vendor/luaunit/luaunit.lua", "AGENTS.md"):
+            with self.subTest(path=path):
+                original = copy.deepcopy(self.catalog)
+                for component in self.components.values():
+                    if path in component["paths"]:
+                        component["kind"] = "support"
+                        break
+                else:
+                    self.components["hidden"] = {"paths": [path], "dependencies": [], "kind": "support"}
+                self.assert_plan_blocked_before_children()
+                self.catalog = original
+                self.components = self.catalog["components"]
+
+    def test_retired_hint_and_staged_deletion_seed_all_replacements_and_dependents(self):
+        replacements = self.retirement_fixture()
+        dependent = "tests/unit/test_dependent.lua"
+        self.put(dependent, "error('not executed')\n")
+        self.components["host.dependent"] = {"paths": [dependent], "dependencies": [replacements[0], "validation.host"], "kind": "fixture"}
+        hinted = self.plan(hints=["tests/retired.lua"])
+        self.assertEqual(hinted["execution_status"], "READY", hinted)
+        hosts = [c for c in hinted["commands"] if c["kind"] == "host"]
+        self.assertEqual({c["component"] for c in hosts}, set(replacements + ["host.dependent"]))
+        for command in hosts:
+            self.assertTrue(any("tests/retired.lua -> retirement:docs/coverage.md#coverage-map" in r for r in command["reasons"]))
+        self.assertEqual(hinted["retirements"], [{"path": "tests/retired.lua", **self.catalog["retirements"]["tests/retired.lua"]}])
+        self.changed_inventory(staged=b"tests/retired.lua\0")
+        automatic = self.plan()
+        for field in ("commands", "changes", "retirements", "execution_status"):
+            self.assertEqual(hinted[field], automatic[field])
+        self.assertEqual(len([c for c in self.plan("unit")["commands"] if c["kind"] == "host"]), 3)
+        self.assertEqual(len([c for c in self.plan("integration")["commands"] if c["kind"] == "host"]), 1)
+        self.assertEqual(len([c for c in self.plan("full")["commands"] if c["kind"] == "host"]), 4)
+
+    def test_retirement_does_not_relax_ordinary_missing_inputs(self):
+        self.retirement_fixture()
+        self.names.remove("CraftArmy/A.lua")
+        selected = self.plan(hints=["tests/retired.lua"])
+        self.assertEqual(selected["execution_status"], "BLOCKED")
+        self.assertIn("missing mapped input", selected["reasons"][0])
+
+    def test_retirement_schema_fields_replacements_and_source_collisions_fail_closed(self):
+        replacements = self.retirement_fixture()
+        original = copy.deepcopy(self.catalog)
+        changes = (
+            lambda c: c.update(schema_version=1),
+            lambda c: c.update(retirements=[]),
+            lambda c: c.pop("retirements"),
+            lambda c: c.update(extra=True),
+            lambda c: c["retirements"]["tests/retired.lua"].update(extra=True),
+            lambda c: c["retirements"]["tests/retired.lua"].update(replacements=[]),
+            lambda c: c["retirements"]["tests/retired.lua"].update(replacements=[replacements[0]] * 2),
+            lambda c: c["retirements"]["tests/retired.lua"].update(replacements=["missing"]),
+            lambda c: c["retirements"]["tests/retired.lua"].update(replacements=["validation.host"]),
+            lambda c: c["retirements"]["tests/retired.lua"].update(replacements=["fixture.first"]),
+            lambda c: c["components"][replacements[0]].update(paths=["tests/retired.lua"]),
+            lambda c: c["components"][replacements[0]].update(dependencies=["missing"]),
+            lambda c: c["components"][replacements[0]].update(dependencies=[replacements[0], "validation.host"]),
+            lambda c: c["components"][replacements[0]].update(dependencies=["b", "validation.host"]),
+        )
+        for change in changes:
+            self.catalog = copy.deepcopy(original)
+            self.components = self.catalog["components"]
+            change(self.catalog)
+            with self.subTest(catalog=self.catalog):
+                self.assert_plan_blocked_before_children()
+        self.catalog, self.components = original, original["components"]
+        self.put("tests/retired.lua", "-- source present\n")
+        self.assert_plan_blocked_before_children()
+        (self.root / "tests/retired.lua").unlink()
+        self.names.remove("tests/retired.lua")
+        replacement = self.components[replacements[0]]["paths"][0]
+        (self.root / replacement).unlink()
+        self.assert_plan_blocked_before_children()
+
+    def test_retired_path_safety_and_historical_escape_are_not_overridable(self):
+        self.retirement_fixture()
+        rule = self.catalog["retirements"]["tests/retired.lua"]
+        for path in ("../retired.lua", "/retired.lua", "tests/./retired.lua", "tests//retired.lua",
+                     "tests/run_profile.lua", "tests/unit/test_retired.lua", "tests/vendor/retired.lua",
+                     "AGENTS.md", "tests/interface_metadata.py", "tools/check_dashboard.py",
+                     "artifacts/retired.lua", "tests/retired.py", "tests/first.lua"):
+            self.catalog["retirements"] = {path: rule}
+            with self.subTest(path=path):
+                self.assert_plan_blocked_before_children()
+        self.catalog["retirements"] = {"tests/retired.lua": rule}
+        self.components["historical"] = {"paths": ["tests/interface_metadata.py"], "dependencies": [], "kind": "python_test"}
+        self.put("tests/interface_metadata.py", "raise AssertionError('never execute')\n")
+        self.components[rule["replacements"][0]]["dependencies"].append("historical")
+        self.assert_plan_blocked_before_children()
+
+    def test_retirement_evidence_requires_safe_existing_anchor_no_links_or_private_reads(self):
+        self.retirement_fixture()
+        rule = self.catalog["retirements"]["tests/retired.lua"]
+        for evidence in (None, "docs/coverage.md", "docs/coverage.md#missing", "docs/missing.md#coverage-map",
+                         "docs/../coverage.md#coverage-map", "docs/coverage.md#coverage-map#x",
+                         "AGENTS.md#coverage-map", "artifacts/private.md#coverage-map", "docs/.env#coverage-map"):
+            rule["evidence"] = evidence
+            with self.subTest(evidence=evidence):
+                self.assert_plan_blocked_before_children()
+        rule["evidence"] = "docs/coverage.md#coverage-map"
+        evidence_path = self.root / "docs/coverage.md"
+        evidence_path.unlink()
+        evidence_path.symlink_to(self.root / "unavailable")
+        with mock.patch.object(self.runner, "input_stream", wraps=self.runner.input_stream) as stream:
+            self.assert_plan_blocked_before_children()
+            self.assertNotIn(mock.call(evidence_path), stream.call_args_list)
+        evidence_path.unlink()
+        evidence_path.write_text("# Coverage map\n")
+        self.assertEqual(self.plan("unit")["execution_status"], "READY")
+        source = self.root / "tests/retired.lua"
+        source.symlink_to(self.root / "unavailable")
+        self.assert_plan_blocked_before_children()
+
+    def test_schema2_roundtrip_duplicate_retirement_keys_and_actual_retirement_is_exact(self):
+        self.retirement_fixture()
+        self.put(self.runner.CATALOG, json.dumps(self.catalog))
+        self.assertEqual(self.runner.load_catalog(self.root), self.catalog)
+        content = json.dumps(self.catalog).replace('"retirements": {', '"retirements": {}, "retirements": {', 1)
+        (self.root / self.runner.CATALOG).write_text(content)
+        with self.assertRaisesRegex(self.runner.Blocked, "duplicate catalog key"):
+            self.runner.load_catalog(self.root)
+        actual = self.runner.load_catalog(SCRIPT.parent.parent)
+        self.assertEqual(actual["schema_version"], 2)
+        self.assertEqual(actual["retirements"], {
+            "tests/cooking_enchant.lua": {
+                "replacements": ["unit.capabilities", "unit.enchants", "integration.cooking"],
+                "evidence": "docs/references/testing-redesign.md#tr02-coverage-map"},
+            "tests/startup_recovery.lua": {
+                "replacements": ["unit.startup", "integration.startup", "extended.startup"],
+                "evidence": "docs/references/test-categorisation.md#tr06-startup-retirement-mapping"},
+        })
+
+    def extended_fixture(self):
+        self.components["support.ext"] = {"paths": ["tests/fixtures/extended_helper.lua"],
+                                          "dependencies": [], "kind": "support"}
+        self.components["fixture.ext"] = {"paths": ["tests/extended/test_matrix.lua"],
+            "dependencies": ["validation.host", "support.ext"], "kind": "fixture"}
+        for owner in ("support.ext", "fixture.ext"):
+            self.put(self.components[owner]["paths"][0], "error('planning must never load extended input')\n")
+        self.catalog["extended_risks"]["atomicity"]["suites"].append("fixture.ext")
+
+    def test_extended_only_normal_exclusion_static_inclusion_and_schema4_inventories(self):
+        self.extended_fixture()
+        for profile in self.runner.PROFILES:
+            self.system.git.reset_mock()
+            selected = self.plan(profile, ["CraftArmy/A.lua"] if profile == "affected" else [])
+            self.assertIn(selected["execution_status"], ("READY", "EMPTY"), selected)
+            self.assertEqual(selected["schema_version"], 4)
+            self.assertEqual(selected["normal_discovered"], 2)
+            self.assertEqual(selected["extended_only_discovered"], 1)
+            self.assertEqual(selected["historical_discovered"], 0)
+            self.assertEqual(selected["discovered"], 3)
+            self.assertEqual([e["path"] for e in selected["normal_inventory"]], ["tests/first.lua", "tests/second.lua"])
+            self.assertEqual([e["path"] for e in selected["extended_only_inventory"]], ["tests/extended/test_matrix.lua"])
+            executed = [e["path"] for e in selected["commands"] if e["kind"] == "host"]
+            self.assertEqual(executed, ["tests/extended/test_matrix.lua"] if profile in ("extended", "affected") else [])
+            self.assertEqual(selected["extended_approval"]["required"], profile in ("extended", "affected"))
+            if profile in ("full", "affected"):
+                self.assertIn("parse:tests/extended/test_matrix.lua", [c["id"] for c in selected["commands"]])
+            if profile in ("full", "extended", "affected"):
+                risk = selected["required_extended"][0]
+                self.assertEqual(risk["normal_suites"], ["fixture.second"])
+                self.assertEqual(risk["extended_only_suites"], ["fixture.ext"])
+                self.assertIn("separately required", risk["coverage"])
+        # Default full advertises ALL risks, but cannot turn its normal PASS into E execution.
+        full = self.plan("full")
+        self.assertFalse(full["extended_approval"]["required"])
+        self.assertIsNone(full["extended_approval"]["token"])
+        self.assertIn("does not certify", full["extended_approval"]["warning"])
+        self.system.git.assert_not_called()  # non-affected displays never query Git
+
+    def test_extended_mandatory_risk_direct_helper_and_tooling_impacts_have_reasons(self):
+        self.extended_fixture()
+        for path in ("CraftArmy/A.lua", "tests/extended/test_matrix.lua", "tests/fixtures/extended_helper.lua"):
+            selected = self.plan(hints=[path])
+            ext = next(c for c in selected["commands"] if c["path"] == "tests/extended/test_matrix.lua")
+            self.assertTrue(any(path in r and "mandatory-extended:fixture.ext" in r for r in ext["reasons"]))
+            self.assertEqual(selected["required_extended"][0]["id"], "atomicity")
+        support = self.plan(hints=["tests/fixtures/extended_helper.lua"])
+        self.assertFalse(any(c["kind"] == "legacy_integration" for c in support["commands"]))
+        tooling = self.plan(hints=["tests/run_profile.lua"])
+        self.assertFalse(any(c["kind"] == "legacy_integration" for c in tooling["commands"]))
+        self.assertTrue(tooling["extended_approval"]["required"])
+        # Triggered NORMAL overlap remains dependency-selected, not a forced unrelated addon batch.
+        self.assertEqual([c["path"] for c in self.plan(hints=["CraftArmy/A.lua"])["commands"]
+                          if c["kind"] == "legacy_integration"], ["tests/first.lua", "tests/second.lua"])
+
+    def test_extended_orphan_mixed_owner_bad_risk_and_missing_inputs_block_every_profile(self):
+        self.extended_fixture()
+        original = copy.deepcopy(self.catalog)
+        changes = (
+            lambda c: c["extended_risks"]["atomicity"].update(suites=["fixture.second"]),
+            lambda c: c["extended_risks"]["atomicity"].update(triggers=[]),
+            lambda c: c["extended_risks"]["atomicity"].update(triggers=["missing"]),
+            lambda c: c["extended_risks"]["atomicity"].update(suites=["a", "fixture.ext"]),
+            lambda c: c["extended_risks"]["atomicity"].update(suites=["support.ext", "fixture.ext"]),
+            lambda c: c["extended_risks"]["atomicity"].update(suites=["missing"]),
+            lambda c: c["components"]["fixture.ext"]["paths"].append("tests/first.lua"),
+            lambda c: c["components"]["fixture.ext"]["paths"].append("tests/unit/test_normal.lua"),
+            lambda c: c["components"]["fixture.ext"]["paths"].append(".stylua.toml"),
+            lambda c: c["components"]["fixture.ext"].update(dependencies=["support.ext"]),
+            lambda c: c["components"]["fixture.ext"].update(kind="code"),
+        )
+        for change in changes:
+            self.catalog = copy.deepcopy(original)
+            self.components = self.catalog["components"]
+            change(self.catalog)
+            for profile in self.runner.PROFILES:
+                with self.subTest(change=change, profile=profile):
+                    self.assertEqual(self.plan(profile)["execution_status"], "BLOCKED")
+        self.catalog, self.components = original, original["components"]
+        self.names.remove("tests/extended/test_matrix.lua")
+        for profile in self.runner.PROFILES:
+            self.assertIn("missing mapped input", self.plan(profile)["reasons"][0])
+
+    def test_extended_exact_ascii_no_follow_unowned_and_historical_risk_guards(self):
+        self.extended_fixture()
+        for path in ("tests/extended/test_bad-name.lua", "tests/extended/test_é.lua", "tests/extended/other.lua",
+                     "tests/extended/test_a.py", "tests/extended/../test_a.lua", "tests//extended/test_a.lua",
+                     "tests/extended/.env", "artifacts/tests/extended/test_a.lua"):
+            self.components["fixture.ext"]["paths"] = [path]
+            self.assertEqual(self.plan("unit")["execution_status"], "BLOCKED", path)
+        self.components["fixture.ext"]["paths"] = ["tests/extended/test_matrix.lua"]
+        self.put("tests/extended/test_unowned.lua", "error('unowned')\n")
+        self.assertEqual(self.plan("full")["execution_status"], "BLOCKED")
+        self.names.remove("tests/extended/test_unowned.lua")
+        ext = self.root / "tests/extended/test_matrix.lua"
+        ext.unlink(); ext.symlink_to(self.root / "private-never-read")
+        for profile in self.runner.PROFILES:
+            self.assertEqual(self.plan(profile)["execution_status"], "BLOCKED")
+        ext.unlink(); ext.write_text("error('not loaded')\n")
+        self.components["historical"] = {"paths": ["tests/interface_metadata.py"],
+                                         "dependencies": [], "kind": "historical_snapshot"}
+        self.put("tests/interface_metadata.py", "raise AssertionError('never import')\n")
+        self.catalog["extended_risks"]["atomicity"]["suites"].append("historical")
+        self.assertIn("risk suite must be runnable", self.plan("full")["reasons"][0])
+
+    def test_extended_mixed_retirement_preserves_normal_and_seeds_every_risk_replacement(self):
+        normal = self.retirement_fixture()
+        self.extended_fixture()
+        rule = self.catalog["retirements"]["tests/retired.lua"]
+        rule["replacements"].append("fixture.ext")
+        hinted = self.plan(hints=["tests/retired.lua"])
+        hosts = [c for c in hinted["commands"] if c["kind"] == "host"]
+        self.assertEqual({c["component"] for c in hosts}, set(normal + ["fixture.ext"]))
+        for c in hosts:
+            self.assertTrue(any("tests/retired.lua -> retirement:" in r for r in c["reasons"]))
+        self.assertTrue(hinted["extended_approval"]["required"])
+        self.assertEqual(hinted["required_extended"][0]["extended_only_suites"], ["fixture.ext"])
+        self.changed_inventory(staged=b"tests/retired.lua\0")
+        automatic = self.plan()
+        for key in ("commands", "retirements", "required_extended", "extended_approval"):
+            self.assertEqual(automatic[key], hinted[key])
+        rule["replacements"] = ["fixture.ext"]
+        self.assertIn("normal host replacement", self.plan("unit")["reasons"][0])
+        rule["replacements"] = [normal[0], "fixture.ext"]
+        self.components["fixture.ext"]["dependencies"].append("fixture.ext")
+        self.assertIn("cyclic retirement", self.plan("unit")["reasons"][0])
+
+    def test_schema4_live_catalog_membership_inventory_and_gate_scope_are_exact(self):
+        root = SCRIPT.parent.parent
+        system = mock.Mock(); system.git.return_value = b""
+        for profile, count in (("full", 75), ("integration", 20), ("unit", 3), ("extended", 23)):
+            selected = self.runner.plan(root, profile, _system=system)
+            self.assertEqual(len(selected["commands"]), count)
+            self.assertEqual(selected["schema_version"], 4)
+            self.assertEqual((selected["discovered"], selected["normal_discovered"],
+                                 selected["extended_only_discovered"], selected["historical_discovered"]), (29, 25, 1, 3))
+            self.assertEqual([e["component"] for e in selected["extended_only_inventory"]], ["extended.startup"])
+            self.assertEqual(len(selected["normal_inventory"]), 25)
+            self.assertEqual(len(selected["lua_paths"]), 46)
+            approval = selected["extended_approval"]
+            self.assertEqual(approval["required"], profile == "extended")
+            self.assertIn("UNKNOWN", approval["estimate"])
+            scope = {"profile": profile, "catalog_sha256": selected["catalog_sha256"],
+                     "commands": [{"id": e["id"], "requested_argv": e["requested_argv"]} for e in selected["commands"]]}
+            self.assertEqual(approval["scope"], scope)
+            expected = hashlib.sha256((json.dumps(scope, indent=2, sort_keys=True, ensure_ascii=True) + "\n").encode()).hexdigest()
+            self.assertEqual(approval["token"], expected if profile == "extended" else None)
+            if profile in ("full", "extended"):
+                self.assertEqual(len(selected["required_extended"]), 8)
+                for risk in selected["required_extended"]:
+                    self.assertEqual(risk["extended_only_suites"], ["extended.startup"] if risk["id"] in
+                                     ("display_ownership", "collection_continuity") else [])
+                    self.assertEqual(risk["normal_suites"], [s for s in risk["suites"] if s != "extended.startup"])
+        system.git.assert_not_called()
+
+    def test_startup_replacement_owners_edges_and_retirement_are_current(self):
+        root = SCRIPT.parent.parent
+        catalog = self.runner.load_catalog(root)
+        components = catalog["components"]
+        self.assertEqual(components["support.startup_dashboard"], {
+            "paths": ["tests/fixtures/startup_dashboard.lua"], "dependencies": [
+                "support.cooking", "ca.core", "ca.storage", "ca.data", "ca.knowledge", "ca.collectors",
+                "ca.details", "ca.viewmodel", "ca.dashboard"], "kind": "support"})
+        self.assertEqual(components["integration.startup"], {
+            "paths": ["tests/integration/test_startup_recovery.lua"],
+            "dependencies": ["validation.host", "support.startup_dashboard", "support.cooking"], "kind": "fixture"})
+        self.assertEqual(components["extended.startup"], {
+            "paths": ["tests/extended/test_startup_recovery.lua"],
+            "dependencies": ["validation.host", "support.startup_dashboard", "support.cooking"], "kind": "fixture"})
+        self.assertTrue((root / "tests/extended/test_startup_recovery.lua").is_file())
+        self.assertEqual(catalog["retirements"]["tests/startup_recovery.lua"], {
+            "replacements": ["unit.startup", "integration.startup", "extended.startup"],
+            "evidence": "docs/references/test-categorisation.md#tr06-startup-retirement-mapping"})
+        self.assertNotIn("fixture.startup", components)
+        self.assertFalse((root / "tests/startup_recovery.lua").exists())
+        system = mock.Mock(); system.git.return_value = b""
+        for hint in ("tests/fixtures/startup_dashboard.lua", "tests/integration/test_startup_recovery.lua"):
+            selected = self.runner.plan(root, "affected", [hint], _system=system)
+            self.assertEqual(selected["execution_status"], "READY", selected)
+            shared = hint == "tests/fixtures/startup_dashboard.lua"
+            self.assertEqual([c["component"] for c in selected["commands"] if c["kind"] == "host"],
+                             ["extended.startup", "integration.startup"] if shared else ["integration.startup"])
+            self.assertEqual(selected["extended_approval"]["required"], shared)
+            self.assertFalse(any(c["kind"] == "legacy_integration" for c in selected["commands"]))
+        helper = self.runner.plan(root, "affected", ["tests/fixtures/cooking_enchant.lua"], _system=system)
+        self.assertTrue({"integration.cooking", "integration.startup", "unit.capabilities", "unit.enchants"} <=
+                         {c["component"] for c in helper["commands"] if c["kind"] == "host"})
+
+    def test_retired_startup_hint_and_deleted_inventory_select_all_replacements_and_gate(self):
+        root = SCRIPT.parent.parent
+        retired = "tests/startup_recovery.lua"
+        evidence = "docs/references/test-categorisation.md#tr06-startup-retirement-mapping"
+        replacements = {
+            "unit.startup": "tests/unit/test_startup_recovery.lua",
+            "integration.startup": "tests/integration/test_startup_recovery.lua",
+            "extended.startup": "tests/extended/test_startup_recovery.lua",
+        }
+        self.assertFalse((root / retired).exists())
+        changed = (retired + "\0").encode()
+        scenarios = (
+            ("hint", (b"", b"", b""), (retired,)),
+            ("staged-deletion", (changed, b"", b""), ()),
+            ("unstaged-deletion", (b"", changed, b""), ()),
+            ("staged-and-unstaged-deletion", (changed, changed, b""), ()),
+        )
+        original = self.runner.input_stream
+        def safe(path):
+            self.assertNotEqual(path.relative_to(root).as_posix(), retired)
+            return original(path)
+        with mock.patch.object(self.runner, "input_stream", side_effect=safe):
+            for name, inventory, hints in scenarios:
+                with self.subTest(inventory=name):
+                    system = mock.Mock()
+                    system.git.side_effect = inventory  # Synthetic Git inventories, no repository mutation.
+                    selected = self.runner.plan(root, "affected", hints, _system=system)
+                    self.assertEqual(selected["execution_status"], "READY", selected)
+                    self.assertEqual(selected["changes"], [retired])
+                    self.assertEqual(len(system.git.call_args_list), 3)
+                    hosts = [c for c in selected["commands"] if c["kind"] == "host"]
+                    self.assertEqual({c["component"]: c["path"] for c in hosts}, replacements)
+                    for host in hosts:
+                        self.assertTrue(any(retired + " -> retirement:" + evidence in reason
+                                            and "dependent:" + host["component"] in reason
+                                            for reason in host["reasons"]))
+                    extended = next(c for c in hosts if c["component"] == "extended.startup")
+                    self.assertTrue(any("mandatory-extended:extended.startup" in reason
+                                        for reason in extended["reasons"]))
+                    self.assertFalse(any(c["path"] == retired for c in selected["commands"]))
+                    self.assertNotIn(retired, selected["lua_paths"])
+                    manifest = tuple((c["id"], tuple(c["requested_argv"])) for c in selected["commands"])
+                    approval = selected["extended_approval"]
+                    self.assertTrue(approval["required"])
+                    self.assertEqual(approval, self.runner.extended_approval(
+                        root, "affected", selected["catalog_sha256"], manifest))
+                    self.assertEqual(approval["scope"]["commands"], [
+                        {"id": c["id"], "requested_argv": c["requested_argv"]} for c in selected["commands"]])
+                    just_e = ((extended["id"], tuple(extended["requested_argv"])),)
+                    self.assertNotEqual(approval["token"], self.runner.extended_approval(
+                        root, "affected", selected["catalog_sha256"], just_e)["token"])
+            for profile in ("full", "integration"):
+                selected = self.runner.plan(root, profile, [retired])
+                self.assertEqual(selected["execution_status"], "READY", selected)
+                self.assertFalse(any(c["path"] in (retired, replacements["extended.startup"])
+                                     for c in selected["commands"]))
+                if profile == "full":
+                    self.assertIn("parse:" + replacements["extended.startup"],
+                                  [c["id"] for c in selected["commands"]])
+                self.assertFalse(selected["extended_approval"]["required"])
+
+    def test_startup_interim_normal_qualification_selection_is_exact_and_not_full_gate(self):
+        root = SCRIPT.parent.parent
+        selected = self.runner.plan(root, "integration")
+        self.assertEqual(len(selected["commands"]), 20)
+        hosts = [c for c in selected["commands"] if c["kind"] == "host"]
+        self.assertEqual([c["requested_argv"] for c in hosts], [
+            ["lua5.1", "tests/run_profile.lua", "tests/integration/test_cooking_enchant.lua"],
+            ["lua5.1", "tests/run_profile.lua", "tests/integration/test_startup_recovery.lua"]])
+        self.assertTrue(all(c["layer"] == "integration" and c["reasons"] == ["profile:integration"] for c in hosts))
+        manifest = tuple((c["id"], tuple(c["requested_argv"])) for c in hosts)
+        approval = self.runner.extended_approval(root, "integration", selected["catalog_sha256"], manifest)
+        self.assertFalse(approval["required"])
+        self.assertFalse(any(c["layer"] == "extended" for c in selected["commands"]))
+        self.assertGreater(len(selected["commands"]), len(hosts))  # Interim receipt cannot certify omitted gates.
+
+    def test_startup_extended_actual_repository_hints_select_mandatory_rich_workload(self):
+        root = SCRIPT.parent.parent
+        system = mock.Mock(); system.git.return_value = b""
+        for hint in ("tests/fixtures/startup_dashboard.lua", "CraftArmy/Dashboard.lua",
+                     "CraftArmy/Collectors.lua", "tests/extended/test_startup_recovery.lua"):
+            with self.subTest(hint=hint):
+                selected = self.runner.plan(root, "affected", [hint], _system=system)
+                self.assertEqual(selected["execution_status"], "READY", selected)
+                hosts = [c for c in selected["commands"] if c.get("component") == "extended.startup"]
+                self.assertEqual(len(hosts), 1)
+                entry = hosts[0]
+                self.assertEqual((entry["id"], entry["layer"], entry["requested_argv"]), (
+                    "host:tests/extended/test_startup_recovery.lua", "extended",
+                    ["lua5.1", "tests/run_profile.lua", "tests/extended/test_startup_recovery.lua"]))
+                self.assertTrue(any(hint + " -> " in reason and "dependent:extended.startup" in reason
+                                    for reason in entry["reasons"]))
+                self.assertTrue(any("mandatory-extended:extended.startup" in reason for reason in entry["reasons"]))
+                self.assertTrue(selected["extended_approval"]["required"])
+
+    def test_startup_extended_actual_profiles_keep_normal_execution_separate_from_static_parse(self):
+        root = SCRIPT.parent.parent
+        path = "tests/extended/test_startup_recovery.lua"
+        system = mock.Mock(); system.git.return_value = b""
+        for profile in ("full", "integration", "unit", "extended"):
+            selected = self.runner.plan(root, profile, _system=system)
+            hosts = [c for c in selected["commands"] if c["kind"] == "host" and c["path"] == path]
+            self.assertEqual(len(hosts), 1 if profile == "extended" else 0)
+            self.assertIn(path, selected["lua_paths"])
+            self.assertEqual(selected["extended_approval"]["required"], profile == "extended")
+            if profile == "full":
+                self.assertIn("parse:" + path, [c["id"] for c in selected["commands"]])
+                self.assertTrue({"luacheck", "stylua"} <= {c["id"] for c in selected["commands"]})
+                legacy = {c["path"] for c in selected["commands"] if c["kind"] == "legacy_integration"}
+                self.assertEqual(len(legacy), 16)
+                self.assertNotIn("tests/startup_recovery.lua", legacy)
+        system.git.assert_not_called()
+
+    def test_startup_extended_actual_approval_binds_entire_selected_manifest_not_only_e_host(self):
+        root = SCRIPT.parent.parent
+        system = mock.Mock(); system.git.return_value = b""
+        selected = self.runner.plan(root, "affected", ["CraftArmy/Dashboard.lua"], _system=system)
+        approval = selected["extended_approval"]
+        manifest = tuple((e["id"], tuple(e["requested_argv"])) for e in selected["commands"])
+        expected = self.runner.extended_approval(root, "affected", selected["catalog_sha256"], manifest)
+        self.assertEqual(approval, expected)
+        self.assertEqual(len(approval["scope"]["commands"]), len(selected["commands"]))
+        just_e = tuple((e["id"], tuple(e["requested_argv"])) for e in selected["commands"]
+                       if e.get("component") == "extended.startup")
+        reduced = self.runner.extended_approval(root, "affected", selected["catalog_sha256"], just_e)
+        self.assertTrue(reduced["required"])
+        self.assertNotEqual(approval["token"], reduced["token"])
+        self.assertGreater(len(manifest), len(just_e))  # Displayed tokens are NOT execution approval.
+
+
+class ExtendedExecutionTests(unittest.TestCase):
+    """SIMULATED approvals for isolated authored fixtures, never a real project E batch.
+
+    Actual runner/CLI, dispatcher, Lua processes, snapshots/logs and fail-fast; only Git
+    metadata is authored (no real repository/index mutation or execution approval).
+    """
+    cleanup_children = FixtureTests.cleanup_children
+    report = FixtureTests.report
+
+    def setUp(self):
+        FixtureTests.setUp(self)
+        self.assertNotEqual(self.root, SCRIPT.parent.parent)
+        for name in ("source.txt", "untracked.txt", "fixture-index"):
+            (self.root / name).unlink()
+        (self.root / ".git").mkdir()
+        (self.root / ".git/index").write_bytes(b"synthetic index, not a Git repository")
+        original_git = self.system.git
+        def git(root, *args):
+            if args == ("rev-parse", "--git-path", "index"):
+                return b".git/index\n"
+            if args[0] == "diff" or args == ("ls-files", "--others", "--exclude-standard", "-z"):
+                return b""
+            return original_git(root, *args)
+        self.system.git = git
+        self.catalog = {"schema_version": 2, "retirements": {}, "components": {
+            "code": {"paths": ["CraftArmy/A.lua"], "dependencies": [], "kind": "code"},
+            "validation.runner": {"paths": ["tools/run_validation.py", "tests/validation_catalog.json"],
+                                  "dependencies": [], "kind": "runner"},
+            "validation.host": {"paths": ["tests/run_profile.lua"], "dependencies": ["vendor"], "kind": "host"},
+            "vendor": {"paths": ["tests/vendor/luaunit/luaunit.lua"], "dependencies": [], "kind": "vendor"},
+            "support": {"paths": ["tests/fixtures/helper.lua"], "dependencies": [], "kind": "support"},
+            "normal": {"paths": ["tests/unit/test_normal.lua"], "dependencies": ["validation.host"], "kind": "fixture"},
+            "extended.a": {"paths": ["tests/extended/test_a.lua"], "dependencies": ["validation.host", "support"], "kind": "fixture"},
+            "extended.b": {"paths": ["tests/extended/test_b.lua"], "dependencies": ["validation.host", "support"], "kind": "fixture"},
+        }, "extended_risks": {"safety": {"triggers": ["code"],
+            "suites": ["normal", "extended.a", "extended.b"], "reason": "isolated synthetic policy"}}}
+        self.system.names = [p for c in self.catalog["components"].values() for p in c["paths"]]
+        for path in self.system.names:
+            target = self.root / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            if path == "tools/run_validation.py":
+                continue
+            if path in ("tests/run_profile.lua", "tests/vendor/luaunit/luaunit.lua"):
+                target.write_bytes((SCRIPT.parent.parent / path).read_bytes())
+            elif path.endswith(".lua"):
+                target.write_text("local lu=...; return {testFixture=function() lu.assertTrue(true) end}\n")
+        self.save_catalog()
+
+    def save_catalog(self):
+        (self.root / self.runner.CATALOG).write_text(json.dumps(self.catalog))
+
+    def selected(self, profile="extended"):
+        selected = self.runner.plan(self.root, profile, _system=self.system)
+        self.assertEqual(selected["execution_status"], "READY", selected)
+        return selected
+
+    def execute(self, selected, token=None, actor="implementer", **kwargs):
+        with redirect_stdout(io.StringIO()) as out, redirect_stderr(io.StringIO()) as err:
+            code = self.runner.execute(self.root, actor, _plan=selected, _system=self.system,
+                                       approve_extended=token, **kwargs)
+        self.output, self.errors = out.getvalue(), err.getvalue()
+        return code
+
+    def assert_no_execution(self):
+        self.assertEqual(self.system.children, [])
+        self.assertEqual(self.system.snapshot_count, 0)
+        self.assertEqual(self.system.reports, [])
+        self.assertFalse((self.root / "artifacts").exists(), "even output directory must not be created")
+
+    def test_all_actors_missing_malformed_wrong_and_unneeded_tokens_block_without_outputs(self):
+        selected = self.selected()
+        for actor in self.runner.ACTORS:
+            for token in (None, "", "yes", "0" * 64, selected["extended_approval"]["token"].upper()):
+                with self.subTest(actor=actor, token=token):
+                    self.assertEqual(self.execute(selected, token, actor), 2)
+                    self.assertIn("NEW affirmative", self.errors)
+                    self.assertIn("no child/output", self.errors)
+                    self.assert_no_execution()
+        self.assertEqual(self.execute(self.selected("unit"), selected["extended_approval"]["token"]), 2)
+        self.assert_no_execution()
+
+    def test_correct_simulated_token_runs_complete_exact_fixture_batch_and_declared_metadata(self):
+        selected = self.selected()
+        token = selected["extended_approval"]["token"]  # SIMULATED fixture permission only.
+        with mock.patch.object(self.runner, "__file__", str(self.root / "tools/run_validation.py")), \
+                mock.patch.object(self.runner, "System", return_value=self.system), \
+                redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+            self.assertEqual(self.runner.main(["--profile", "extended", "--execute", "--actor", "implementer",
+                                               "--approve-extended", token]), 0)
+        report, directory = self.report()
+        self.assertEqual(report["status"], "PASS")
+        self.assertEqual(report["schema_version"], 1)
+        self.assertEqual(report["selection"], selected)
+        self.assertEqual(report["selection"]["schema_version"], 4)
+        self.assertEqual(report["extended_approval"]["supplied_token"], token)
+        self.assertEqual(report["extended_approval"]["scope"], selected["extended_approval"]["scope"])
+        self.assertIn("not authenticated", report["extended_approval"]["attribution"])
+        self.assertEqual(report["input_before"]["sha256"], report["input_after"]["sha256"])
+        self.assertEqual(len(self.system.children), 3)
+        self.assertEqual([c["requested_argv"] for c in report["commands"]],
+                         [c["requested_argv"] for c in selected["commands"]])
+        self.assertTrue(all(c["status"] == "PASS" for c in report["commands"]))
+        for child in self.system.children:
+            self.assertEqual(child.returncode, 0)
+        self.assertTrue(all((directory / c["stdout"]).is_file() for c in report["commands"]))
+
+    def test_valid_simulated_approval_propagates_assertion_failure_and_not_run_remainder(self):
+        (self.root / "tests/extended/test_a.lua").write_text(
+            "local lu=...; return {TestBad={testFail=function() lu.assertEquals(1,2,'intended failure') end,"
+            "tearDown=function() print('fixture cleanup ran') end}}\n")
+        selected = self.selected()
+        self.assertEqual(self.execute(selected, selected["extended_approval"]["token"]), 1)
+        report, directory = self.report()
+        self.assertEqual(report["status"], "FAIL")
+        self.assertEqual([c["status"] for c in report["commands"]], ["FAIL", "NOT_RUN", "NOT_RUN"])
+        self.assertIn("fixture cleanup ran", (directory / report["commands"][0]["stdout"]).read_text())
+        self.assertTrue(all(c["stdout"] is None for c in report["commands"][1:]))
+        self.assertEqual(len(self.system.children), 1)
+        self.assertEqual(self.system.children[0].returncode, 1)
+
+    def test_matching_old_token_is_rejected_before_output_when_actual_catalog_is_stale(self):
+        selected = self.selected()
+        self.catalog["extended_risks"]["safety"]["reason"] += " changed semantic catalog"
+        self.save_catalog()
+        self.assertEqual(self.execute(selected, selected["extended_approval"]["token"]), 2)
+        self.assertIn("stale", self.errors)
+        self.assert_no_execution()
+        fresh = self.selected()
+        self.assertNotEqual(fresh["extended_approval"]["token"], selected["extended_approval"]["token"])
+        self.assertEqual(self.execute(fresh, selected["extended_approval"]["token"]), 2)
+        self.assert_no_execution()
+
+    def test_token_binds_profile_catalog_and_entire_id_argv_manifest_not_extended_subset(self):
+        original = self.selected()
+        token = original["extended_approval"]["token"]
+        changes = (
+            lambda p: p.update(profile="affected"),
+            lambda p: p.update(catalog_sha256="0" * 64),
+            lambda p: p["commands"][-1].update(id="normal-changed"),
+            lambda p: p["commands"][-1]["requested_argv"].append("changed-normal-argument"),
+            lambda p: p["commands"].pop(),
+        )
+        for change in changes:
+            selected = copy.deepcopy(original)
+            change(selected)
+            manifest = tuple((e["id"], tuple(e["requested_argv"])) for e in selected["commands"])
+            selected["extended_approval"] = self.runner.extended_approval(
+                self.root, selected["profile"], selected["catalog_sha256"], manifest)
+            self.assertNotEqual(token, selected["extended_approval"]["token"])
+            self.assertEqual(self.execute(selected, token), 2)
+            self.assert_no_execution()
+
+    def test_private_manifests_aliases_and_lied_about_layers_cannot_bypass_gate(self):
+        path = "tests/extended/test_a.lua"
+        token = self.selected()["extended_approval"]["token"]
+        for alias in (path, "./" + path, "tests/unit/../extended/test_a.lua", str(self.root / path)):
+            manifest = (("not-labelled-extended", ("lua5.1", "./tests/run_profile.lua", alias)),)
+            for actor in self.runner.ACTORS:
+                with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+                    self.assertEqual(self.runner.execute(self.root, actor, _manifest=manifest,
+                                                        _system=self.system), 2)
+                    self.assertEqual(self.runner.execute(self.root, actor, _manifest=manifest,
+                                                        _system=self.system, approve_extended=token), 2)
+                self.assert_no_execution()
+        selected = self.selected("unit")
+        selected["commands"][0]["requested_argv"] = ["lua5.1", "tests/run_profile.lua", path]
+        selected["commands"][0]["layer"] = "unit"
+        self.assertEqual(self.execute(selected), 2)
+        self.assert_no_execution()
+        # Intrinsic historical guard still precedes the extended declaration guard.
+        selected["commands"][0]["requested_argv"].append("./tools/check_dashboard.py")
+        self.assertEqual(self.execute(selected, token), 2)
+        self.assertIn("historical", self.errors)
+        self.assert_no_execution()
+
+    def test_actual_cli_gates_isolated_fixture_not_real_project_and_rejects_invalid_usage(self):
+        with mock.patch.object(self.runner, "__file__", str(self.root / "tools/run_validation.py")), \
+                mock.patch.object(self.runner, "System", return_value=self.system):
+            for actor in self.runner.ACTORS:
+                with redirect_stdout(io.StringIO()) as output, redirect_stderr(io.StringIO()) as error:
+                    self.assertEqual(self.runner.main(["--profile", "extended", "--execute", "--actor", actor]), 2)
+                displayed = json.loads(output.getvalue())
+                self.assertTrue(displayed["extended_approval"]["required"])
+                self.assertIn("UNKNOWN", displayed["extended_approval"]["estimate"])
+                self.assertIn("NEW affirmative", error.getvalue())
+                self.assert_no_execution()
+            for args in (["--approve-extended", "yes"], ["--profile", "extended", "--approve-extended", "yes"],
+                         ["--execute", "--actor", "primary", "--approve-extended", "yes"],
+                         ["--profile", "extended", "--execute", "--actor", "primary", "--approve-ext", "yes"]):
+                with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as caught:
+                    self.runner.main(args)
+                self.assertEqual(caught.exception.code, 2)
+                self.assert_no_execution()
+
+    def test_extended_profile_still_requires_approval_when_every_fixture_overlaps_normal(self):
+        for owner in ("extended.a", "extended.b"):
+            for path in self.catalog["components"].pop(owner)["paths"]:
+                (self.root / path).unlink()
+                self.system.names.remove(path)
+        self.catalog["extended_risks"]["safety"]["suites"] = ["normal"]
+        self.save_catalog()
+        selected = self.selected()
+        self.assertEqual(selected["extended_only_discovered"], 0)
+        self.assertTrue(selected["extended_approval"]["required"])
+        self.assertEqual(self.execute(selected), 2)
+        self.assert_no_execution()
+        self.assertEqual(self.execute(selected, selected["extended_approval"]["token"]), 0)
+        self.assertIn("NEW affirmative", self.errors)
+        self.assertEqual(len(self.system.children), 1)
+        self.assertEqual(self.report()[0]["commands"][0]["status"], "PASS")
+
+    def test_approved_fixture_retains_prechild_snapshot_resampling_and_no_drift_pass(self):
+        selected = self.selected()
+        def drift(n):
+            if n == 2:
+                self.system.head = b"synthetic changed head\n"
+        self.system.on_snapshot = drift
+        self.assertEqual(self.execute(selected, selected["extended_approval"]["token"]), 2)
+        report, _ = self.report()
+        self.assertEqual(report["status"], "BLOCKED")
+        self.assertIn("selection/input changed", report["reasons"][0])
+        self.assertEqual(self.system.children, [])
+        self.assertTrue(all(c["status"] == "NOT_RUN" for c in report["commands"]))
+
+
+class LuaHostTests(unittest.TestCase):
+    def setUp(self):
+        self.lua = shutil.which("lua5.1")
+        self.assertIsNotNone(self.lua, "Lua5.1 unavailable: controlled framework compatibility NOT RUN, not PASS")
+        self.temp = tempfile.TemporaryDirectory(prefix="tr01-luahost-", dir=temp_base())
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        for path in ("tests/run_profile.lua", "tests/vendor/luaunit/luaunit.lua"):
+            target = self.root / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes((SCRIPT.parent.parent / path).read_bytes())
+        (self.root / "tests/unit").mkdir()
+        (self.root / "tests/integration").mkdir()
+        (self.root / "tests/extended").mkdir()
+
+    def run_host(self, files, paths, expected):
+        for path, text in files.items():
+            (self.root / path).write_text(text)
+        # No real project suite, addon, network or output directory. Environment JUnit must not write.
+        env = dict(os.environ, LUAUNIT_OUTPUT="junit", LUAUNIT_JUNIT_FNAME="must-not-exist")
+        result = subprocess.run([self.lua, "tests/run_profile.lua", *paths], cwd=self.root, env=env,
+                                capture_output=True, timeout=15)
+        self.assertEqual(result.returncode, expected, result.stdout + result.stderr)
+        self.assertFalse((self.root / "must-not-exist.xml").exists())
+        return result
+
+    def test_framework51_runs_exact_returned_functions_and_classes_with_teardown(self):
+        source = """local lu=...; local cleaned=false
+return {TestScope={setUp=function(self) self.value=3 end,
+ testGood=function(self) lu.assertEquals(self.value,3) end,
+ tearDown=function(self) self.value=nil; cleaned=true end},
+ testLast=function() lu.assertTrue(cleaned); lu.assertEquals(lu.VERSION,'3.5') end}
+"""
+        result = self.run_host({"tests/unit/test_one.lua": source}, ["tests/unit/test_one.lua"], 0)
+        self.assertIn(b"Ran 2 tests", result.stdout)
+
+    def test_selected_files_isolation_and_deterministic_order(self):
+        result = self.run_host({
+            "tests/unit/test_a.lua": "local lu=...; isolated=3; return {testA=function() lu.assertEquals(isolated,3) end}",
+            "tests/integration/test_b.lua": "local lu=...; return {testB=function() lu.assertNil(isolated) end}",
+            "tests/unit/test_unselected.lua": "error('unselected input executed')"},
+            ["tests/unit/test_a.lua", "tests/integration/test_b.lua"], 0)
+        self.assertIn(b"Ran 2 tests", result.stdout)
+
+    def test_negative_assertion_error_and_setup_fault_cannot_pass(self):
+        for body in ("return {testBad=function() lu.assertEquals(1,2) end}",
+                     "return {testBad=function() error('expected fault') end}",
+                     "return {TestBad={setUp=function() error('setup fault') end,testBad=function() end}}",
+                     "return {TestBad={tearDown=function() error('teardown fault') end,testBad=function() end}}"):
+            with self.subTest(body=body):
+                self.run_host({"tests/unit/test_bad.lua": "local lu=...; " + body}, ["tests/unit/test_bad.lua"], 1)
+
+    def test_empty_invalid_duplicate_unsafe_missing_and_load_failure_fail_closed(self):
+        self.run_host({}, [], 2)
+        for paths in (["../x"], ["tests/dashboard.lua"], ["tests/unit/test_one.lua"] * 2,
+                      ["tests/unit/test_missing.lua"]):
+            self.run_host({}, paths, 2)
+        for content in ("return {}", "return {TestEmpty={}}", "return {testBad=42}",
+                        "return {TestBad={testBad=42}}", "error('load fault')", "return {['test.a']=function() end}"):
+            with self.subTest(content=content):
+                self.run_host({"tests/unit/test_bad.lua": content}, ["tests/unit/test_bad.lua"], 2)
+
+    def test_early_exit_zero_is_detected_not_success(self):
+        self.run_host({"tests/unit/test_exit.lua": "return {testExit=function() os.exit(0) end}"},
+                      ["tests/unit/test_exit.lua"], 1)
+        self.run_host({"tests/unit/test_exit.lua": "os.exit(0)"}, ["tests/unit/test_exit.lua"], 2)
+
+    def test_fault_harness_restores_and_rejects_runtime_or_wrong_assertion(self):
+        support = self.root / "tests/fixtures/cooking_enchant.lua"
+        support.parent.mkdir()
+        support.write_bytes((SCRIPT.parent.parent / "tests/fixtures/cooking_enchant.lua").read_bytes())
+        body = '''local lu=...; local F=assert(loadfile('tests/fixtures/cooking_enchant.lua'))()
+return {testHarness=function()
+ local object={read=function() return 1 end}; local original=object.read
+ local assertion=function() lu.assertEquals(object.read(),1,'target predicate') end
+ F.Kill(lu,'controlled kill',object,'read',function() return 2 end,assertion,'target predicate')
+ local cleaned=false
+ F.Kill(lu,'cleanup kill',object,'read',function() return 2 end,assertion,'target predicate',function()
+  cleaned=true; lu.assertIs(object.read,original)
+ end)
+ lu.assertTrue(cleaned)
+ F.Kill(lu,'literal marker',object,'read',function() return 2 end,function()
+  lu.assertEquals(object.read(),1,'target-predicate / literal [value]')
+ end,'target-predicate / literal [value]')
+ for _,probe in ipairs({
+  {function() error('setup/runtime') end,'target predicate'},
+  {function() return 2 end,'wrong predicate'},
+  {function() return 1 end,'target predicate'}}) do
+  local ok,why=pcall(F.Kill,lu,'rejected kill',object,'read',probe[1],assertion,probe[2])
+  lu.assertFalse(ok); lu.assertStrContains(why,lu.FAILURE_PREFIX)
+  lu.assertIs(object.read,original); assertion()
+ end
+end}
+'''
+        self.run_host({"tests/unit/test_harness.lua": body}, ["tests/unit/test_harness.lua"], 0)
+
+    def test_retired_replacement_failure_or_empty_suite_never_becomes_pass(self):
+        runner = load_runner()
+        components = {
+            "validation.host": {"paths": ["tests/run_profile.lua"], "dependencies": [], "kind": "host"},
+            "vendor": {"paths": ["tests/vendor/luaunit/luaunit.lua"], "dependencies": [], "kind": "vendor"},
+            "replacement": {"paths": ["tests/unit/test_replacement.lua"], "dependencies": ["validation.host"], "kind": "fixture"},
+        }
+        (self.root / "docs").mkdir()
+        (self.root / "docs/map.md").write_text('<a id="coverage"></a>\n')
+        catalog = {"schema_version": 2, "components": components, "extended_risks": {}, "retirements": {
+            "tests/old.lua": {"replacements": ["replacement"], "evidence": "docs/map.md#coverage"}}}
+        # Controlled LuaUnit hosts only. Metadata READY is not execution success/approval.
+        for source, code in (("local lu=...; return {testBad=function() lu.assertEquals(1,2) end}", 1),
+                             ("return {}", 2)):
+            path = "tests/unit/test_replacement.lua"
+            (self.root / path).write_text(source)
+            system = mock.Mock()
+            system.git.return_value = b""
+            selected = runner.plan(self.root, "affected", ["tests/old.lua"], _catalog=catalog, _system=system)
+            self.assertEqual(selected["execution_status"], "READY", selected)
+            replacement = next(c for c in selected["commands"] if c["kind"] == "host")
+            self.assertEqual(replacement["requested_argv"], ["lua5.1", "tests/run_profile.lua", path])
+            self.run_host({path: source}, [path], code)
+            self.assertFalse((self.root / "tests/old.lua").exists())
+
+    def test_extended_dispatcher_exact_files_order_scope_isolation_and_cleanup(self):
+        extended = """local lu=...; isolated=4; local cleaned=false
+return {TestExtended={setUp=function(self) self.value=7 end,
+ testGood=function(self) lu.assertEquals(self.value,7); lu.assertEquals(isolated,4); print('extended-first') end,
+ tearDown=function(self) self.value=nil; cleaned=true end},
+ testAfter=function() lu.assertTrue(cleaned); print('extended-clean') end}
+"""
+        result = self.run_host({
+            "tests/extended/test_a.lua": extended,
+            "tests/integration/test_b.lua": "local lu=...; return {testGood=function() lu.assertNil(isolated); print('normal-after') end}",
+            "tests/extended/test_unselected.lua": "error('unselected extended input ran')"},
+            ["tests/integration/test_b.lua", "tests/extended/test_a.lua"], 0)
+        self.assertIn(b"Ran 3 tests", result.stdout)
+        self.assertLess(result.stdout.index(b"extended-first"), result.stdout.index(b"extended-clean"))
+        self.assertLess(result.stdout.index(b"extended-clean"), result.stdout.index(b"normal-after"))
+
+    def test_extended_dispatcher_fault_empty_setup_teardown_and_exit_never_pass(self):
+        cases = (("return {testBad=function() lu.assertEquals(1,2) end}", 1),
+                 ("return {testBad=function() error('runtime') end}", 1),
+                 ("return {TestBad={setUp=function() error('setup') end,testBad=function() end}}", 1),
+                 ("return {TestBad={tearDown=function() error('teardown') end,testBad=function() end}}", 1),
+                 ("return {testBad=function() os.exit(0) end}", 1),
+                 ("os.exit(0)", 2), ("return {}", 2), ("return {TestEmpty={}}", 2),
+                 ("return {testBad=42}", 2), ("error('load fault')", 2))
+        for source, code in cases:
+            with self.subTest(source=source):
+                self.run_host({"tests/extended/test_fault.lua": "local lu=...; " + source},
+                              ["tests/extended/test_fault.lua"], code)
+
+    def test_extended_dispatcher_ascii_alias_duplicate_and_missing_guards(self):
+        for paths in (["tests/extended/test_é.lua"], ["./tests/extended/test_a.lua"],
+                      ["tests/extended/../extended/test_a.lua"], ["tests/extended/test_bad-name.lua"],
+                      ["tests/extended/test_missing.lua"], ["tests/extended/test_a.lua"] * 2):
+            with self.subTest(paths=paths):
+                self.run_host({}, paths, 2)
 
 
 if __name__ == "__main__":

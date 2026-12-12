@@ -1,0 +1,5 @@
+tests/vendor/**
+artifacts/**
+.opencode/**
+docs/**
+media/**

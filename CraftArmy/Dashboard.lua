@@ -4,6 +4,84 @@ local loadedDashboardBuild = "0.2.0-mvp+u22.1"
 NS.Dashboard = Dashboard
 local I = V.index
 local S = NS.Storage
+function Dashboard.AdmitStartupRecovery(q, ownerCurrent, flatEqual, matches, combat, collector)
+    local function current()
+        if not ownerCurrent() then
+            return false
+        end
+        local revision = q.revisionReader(q.db) -- Captured pure private-handle accessor, never a replacement.
+        if not ownerCurrent() or revision ~= q.sourceRevision then
+            return false
+        end
+        -- Finish with bounded primitive-only comparisons, not callback-capable
+        -- options helpers. In-place late changes must not inherit old admission.
+        if type(q.values) ~= "table" or getmetatable(q.values) ~= nil then
+            return false
+        end
+        for i = 1, 2 do
+            local options = i == 1 and q.options or q.contextOptions
+            if type(options) ~= "table" or getmetatable(options) ~= nil then
+                return false
+            end
+            local count = 0
+            for k, v in next, options do
+                count = count + 1
+                if
+                    count > 16
+                    or (type(k) ~= "string" and type(k) ~= "number")
+                    or (type(v) ~= "string" and type(v) ~= "number" and type(v) ~= "boolean")
+                    or rawget(q.values, k) ~= v
+                then
+                    return false
+                end
+            end
+            count = 0
+            for k, v in next, q.values do
+                count = count + 1
+                if count > 16 or rawget(options, k) ~= v then
+                    return false
+                end
+            end
+        end
+        return ownerCurrent()
+    end
+    if not current() then
+        return
+    end
+    local valid = flatEqual(q.options, q.values)
+    if not current() or not valid then
+        return
+    end
+    valid = flatEqual(q.contextOptions, q.values)
+    if not current() or not valid then
+        return
+    end
+    local revision = q.revisionReader(q.db)
+    if not current() or revision ~= q.sourceRevision then
+        return
+    end
+    valid = matches(q.context)
+    if not current() or not valid then
+        return
+    end
+    local shown = q.frame:IsShown()
+    if not current() or shown ~= true then
+        return
+    end
+    local blocked = combat()
+    if not current() or blocked then
+        return
+    end
+    local clockOK, now = pcall(collector.Now, collector)
+    if not current() or not clockOK then
+        return
+    end
+    local checked, clockValid = pcall(C.Integer, now, 0)
+    if not current() or not checked or not clockValid then
+        return
+    end
+    return true
+end
 local widths = { 110, 100, 150, 64, 34, 28, 34, 0, 0, 96, 56, 292, 74, 100 }
 local G = {
     margin = 15,
@@ -5886,79 +5964,7 @@ function Dashboard.New(env, collector)
                     and not native.operation
                     and not nativeBusy
             end
-            local function current()
-                if not ownerCurrent() then
-                    return false
-                end
-                local revision = q.revisionReader(q.db) -- Captured pure private-handle accessor, never a replacement.
-                if not ownerCurrent() or revision ~= q.sourceRevision then
-                    return false
-                end
-                -- Finish with bounded primitive-only comparisons, not callback-capable
-                -- options helpers. In-place late changes must not inherit old admission.
-                if type(q.values) ~= "table" or getmetatable(q.values) ~= nil then
-                    return false
-                end
-                for i = 1, 2 do
-                    local options = i == 1 and q.options or q.contextOptions
-                    if type(options) ~= "table" or getmetatable(options) ~= nil then
-                        return false
-                    end
-                    local count = 0
-                    for k, v in next, options do
-                        count = count + 1
-                        if
-                            count > 16
-                            or (type(k) ~= "string" and type(k) ~= "number")
-                            or (type(v) ~= "string" and type(v) ~= "number" and type(v) ~= "boolean")
-                            or rawget(q.values, k) ~= v
-                        then
-                            return false
-                        end
-                    end
-                    count = 0
-                    for k, v in next, q.values do
-                        count = count + 1
-                        if count > 16 or rawget(options, k) ~= v then
-                            return false
-                        end
-                    end
-                end
-                return ownerCurrent()
-            end
-            if not current() then
-                return
-            end
-            local valid = flatEqual(q.options, q.values)
-            if not current() or not valid then
-                return
-            end
-            valid = flatEqual(q.contextOptions, q.values)
-            if not current() or not valid then
-                return
-            end
-            local revision = q.revisionReader(q.db)
-            if not current() or revision ~= q.sourceRevision then
-                return
-            end
-            valid = matches(q.context)
-            if not current() or not valid then
-                return
-            end
-            local shown = q.frame:IsShown()
-            if not current() or shown ~= true then
-                return
-            end
-            local blocked = combat()
-            if not current() or blocked then
-                return
-            end
-            local clockOK, now = pcall(collector.Now, collector)
-            if not current() or not clockOK then
-                return
-            end
-            local checked, clockValid = pcall(C.Integer, now, 0)
-            if not current() or not checked or not clockValid then
+            if not Dashboard.AdmitStartupRecovery(q, ownerCurrent, flatEqual, matches, combat, collector) then
                 return
             end
             entered = true

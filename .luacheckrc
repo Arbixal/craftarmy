@@ -8,6 +8,7 @@ self = false
 
 include_files = { "CraftArmy/**/*.lua", "CraftArmy_Diagnostics/**/*.lua", "CraftArmy_GuideProbe/**/*.lua", "tests/**/*.lua" }
 exclude_files = {
+    "tests/vendor/**",
     "**/artifacts/**",
     "**/backups/**",
     "**/captures/**",
