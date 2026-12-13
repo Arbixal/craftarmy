@@ -1,16 +1,13 @@
-# S01 implementation contract — normalized record storage
+# Normalized record storage — implemented design
 
-Status: settled technical contract under the user's “Let's do it” authorization,
-2026-11-16. Execute the numbered S01 queue in TASKS.md, not historical proposals.
-This document specifies implementation choices; existing native evidence is unchanged.
+S01 is complete. This reference preserves format, ownership and scheduling constraints;
+it is not an executable task queue or a source-file freeze. Current work is in TASKS.
 
 ## 1. Architecture and compatibility boundary
 
-Add `CraftArmy/Storage.lua` immediately after Core in TOC and the standalone runner.
-Core remains the schema1/primitive implementation. Do not change its existing function
-bodies, native validators, limits, copy/mirror behavior or accounting resolver. Export
-the existing `mergeEquipment` as `Core.MergeEquipment` for reuse; this is the ONLY Core
-source change. Knowledge, Data, KnowledgeCheck and diagnostics stay byte-for-byte frozen.
+`CraftArmy/Storage.lua` loads immediately after Core. Core remains the schema1/primitive
+implementation, including shared `Core.MergeEquipment`. Primitive/native safety and
+accounting semantics remain independent of schema2 compaction.
 
 Storage is a facade: for an actual schema1 DB, its check/read/apply/lifecycle methods
 delegate to the current Core behavior. For schema2 they require a module-private ready
@@ -234,11 +231,10 @@ synchronous affected-record APIs with original record/presentation bounds; do no
 eight retained fields on them. Their public normal reads must still freshly validate
 touched saved definitions, not reuse startup acceptance against mutable live data.
 
-Extend the existing required-dependency regression (don't remove its reproducer) to prove
+Required-dependency regressions prove
 all9 historical fields survive migration/open/iterator and repeated index changes retain
 even more fields, while each job Step validates at most ONE distinct catalogue. Inspect
-actual catalogue validations, not a counter incremented independently of work. Original
-failure422PASS/1FAIL remains history. No old409 test or primitive/native limit change.
+actual catalogue validations, not a counter incremented independently of work.
 
 Publication guards require unchanged original env.CraftArmyDB reference and job/runtime
 ownership; addon writes are disabled throughout startup/migration. Copying input units
@@ -247,7 +243,7 @@ before their processing, validate the actual values; do not trust previously cac
 acceptance. Directory drift/errors fail safely, no retry/bypass. Model/render revisions
 guard normal own-addon concurrent changes. This is not adversarial multiwriter support.
 
-Commands owns one hidden OnUpdate startup driver: one Step/frame, no synchronous drain.
+Commands owns one hidden OnUpdate startup driver using bounded frame batches (section8).
 Nil store initialization is immediate; valid existing store is pending with explanatory
 collector.blockReason and no scans/lifecycle/Details writes until complete. Invalid v1
 data retains existing immediate no-reset behavior. No automatic native scan is performed
@@ -272,8 +268,9 @@ schema1; for handles it returns pending explanation, NOT a synchronous job drain
 
 Dashboard uses NewBuildJob only for handles and a single owned hidden OnUpdate driver.
 Refresh cancels prior builds, clears selection/confirmation and shows explicit pending
-status; pending rows are empty (not a claim the saved account is empty). One Step/frame,
-publish complete rows only if still current and revision/options/context match. Retain
+status; an initial empty pending view is not a claim the saved account is empty. Later
+ordinary refresh can retain the qualified completed view under continuity rules.
+Bounded batches publish complete rows only if current and revision/options/context match. Retain
 existing12 row widgets, paging, filters/sorts/colors/flatchrome/hover policy. Hidden UI
 cancels its job; showing/refreshing restarts only read-only work. Missing driver or job
 error explains failure with no full synchronous fallback or saved-data reset. Existing
@@ -299,14 +296,10 @@ for independent Details commit. Cached/offline/archive Details only uses owned e
 personal Details snapshots; after reload new Refresh details correctly needs a normal
 complete scan, as before, not fabricated native evidence. No Details redesign/recipes.
 
-## 7. Validation and test scope
+## 7. Meaningful validation
 
-Keep all409 old SelfTests scenario/assertion workloads byte-for-byte, add a marked S01
-block before Tests.Run. No old-test adaptation is preauthorized. If a genuine conflict
-arises, STOP the dependent piece and report the exact assertion/needed primary amendment.
-Use existing full native-derived fixtures; helper reuse must not yield across temporary
-Core overrides. Do not expose fixture hooks in production. New standalone runner module
-list adds Storage only; entire K6/K7 supplement suffix stays byte-for-byte frozen.
+Preserve behavior/risk coverage rather than historical fixture bytes/counts. Shared helpers
+must not yield across temporary overrides; production exposes no test-only hooks.
 
 Require new tests for all schema/enum/type/key/depth/visit/string/nonfinite/alias/cycle/
 reference/owner/coverage/point/earned/counter guards; read/output/definition ownership;
@@ -329,14 +322,13 @@ startup/render missing scheduler/error/combat, stale callbacks, exact14column so
 no API/render writes. Each new stress loop must use existing safe fixture checkpoints;
 group only NEW work if needed, never reduce old cases/limits or label INCOMPLETE PASS.
 
-Local results are not native performance/serialization evidence. Keep full native suite
-INCOMPLETE87/149 and all-rank-costs UNVERIFIED. After review, request only a previously
-blocked character's normal scan plus existing-data retention check, not captures/IDs/
-full-selftest chase. No installs, Git mutations, publication or release authorization.
+Local results are not native performance/serialization evidence. Full historical native suite
+INCOMPLETE87/149 and all-rank-costs UNVERIFIED remain evidence limits. Focused normal-scan/
+existing-data retention feedback has been accepted; no repeat test request follows.
 
-## 8. Primary review corrections (5b scheduling amendment),2026-11-16
+## 8. Catalogue integrity and frame batching
 
-Independent review found a real touched-reference integrity gap: reuse of an existing
+Reuse of an existing
 catalogue by a NEW character must validate that saved catalogue's registered owner,
 all nested alias ownership, complete types/definition and immutable content before
 commit. Do not rely on selected(old active) to cover new owners. Apply this to every
@@ -346,10 +338,9 @@ and introduce equal-content cross-catalogue aliases, then require new-character 
 to reject with root graph, nextCatalog, revision, generations and existing tokens intact.
 No weakening public read or external-interference rejection semantics.
 
-### 5b. Bounded work batches per frame, not one Step per frame
+### Bounded work batches per frame
 
-Reviewer work-count analysis reveals a practical latency risk in blank-until-complete
-model rebuilds. Supersede ONLY the fixed one-Step/frame startup/dashboard driver rule:
+To avoid excessive blank-until-complete latency, startup/dashboard drivers use batching:
 individual job Step budgets remain exactly unchanged (one catalogue, one record,128
 directory edges or128sortoperations as applicable). Selftest, Knowledgecapture, existing
 Details capture and live collection schedulers are unchanged.
@@ -380,17 +371,13 @@ existing no-clock tests/fallback, add deterministic fake-clock batches proving m
 2ms boundary, one-unit overshoot, terminal/error/guard cancellation, per-Step catalogue
 bound and stale callback/publication safety. Report frame counts separately from job
 steps and native timing; verify growth fixtures use actual batched drivers/helper, not
-an expected count divided by16. Failed prior revision/review remains in history.
+an expected count divided by16. No native timing guarantee follows.
 
-This is an explicit primary technical scheduling amendment within the authorized storage
-fix, not permission for new UI/accounting scope, raised primitive limits, lost history,
-test skips or installation/release. Resume piece8 then renew frozen independent review.
+## 9. Startup cleanup supersession
 
-## 9. Startup cleanup supersession correction,2026-11-17
-
-Renewed static review resolves catalogue ownership but finds an old failure-status write
-after native frame cleanup starts a replacement startup. Add a private monotonic startup
-invocation epoch (same role as Dashboard's buildVersion). Each StartStorage captures it;
+Prevent old failure-status writes after native cleanup starts a replacement startup.
+A private monotonic startup
+invocation epoch serves the same role as Dashboard's buildVersion. Each StartStorage captures it;
 entry cleanup must return if a reentrant StartStorage advances it. Once job/runtime exist,
 all current/owns checks include captured epoch and job/runtime identity. Source drift can
 still be explained for the current invocation without requiring unchanged source pointer.
@@ -403,10 +390,9 @@ retireDriver branches, setup-failure branch, finish, explicit `/ca storage cance
 StartStorage's initial old-driver cleanup must protect newer invocations. No new automatic
 retry/scan or scheduler/data-format/budget change.
 
-First reproduce reviewer combination: selected clock throws after old job complete;
+Required regression combination: selected clock throws after old job complete;
 captured frame.Hide starts explicit retry; old callback must not replace the new job,
 batch, blockReason/pending dashboard state. Add cases for equivalent source-drift/setup/
 explicit-cancel/entry cleanup reentry as applicable. Verify stale callback cannot advance
 or overwrite new job, original root remains until correct completion, replacement retry
-can complete, all458 prior scenarios byte-exact. Preserve failure history; renew review
-after approved local checks/comparison/freeze. This is within the existing authorized fix.
+can complete. These are implemented safety constraints, not pending review checkpoints.

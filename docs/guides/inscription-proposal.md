@@ -1,16 +1,16 @@
-# Midnight Inscription guide — approach and UI proposal
+# Midnight Inscription guide — approved design
 
-**Status: REVISED DESIGN APPROVED / feasibility and execution gates pending.** 2026-11-29.
-User: **“Yes, that looks better.”** Approval covers the revised interaction/route/packaging
-direction and preparing the first bounded feasibility contract, not implementing it.
+**Status: design approved; production guide unbuilt.** Approved2026-11-29.
+G01/G02/G03 research and GP01/A1/B1/C1 development probe work are complete. Testing redesign
+has priority before further guide implementation; [PLAN](../../PLAN.md) holds remaining work.
 No guide source, installation, live craft/order/export action or publication is authorized.
 
 Revision context: user rejects the duplicate character selector and dedicated Knowledge
 tab, requests feasibility checks for direct manual crafting and useful crafting orders,
 and asks for future previous/upcoming-expansion guide integration. The initial three-tab
 proposal is superseded here; revised defaults, first-craft route and expansion-pack direction
-are now approved as design. Candidate API/schema details and feasibility-dependent actions
-remain unverified. Scope for recording approval/preparing G01 stays the same three planning files.
+are now approved as design. Concrete bridge/schema/loader details and feasibility-dependent
+actions remain to settle; do not reopen the product interview.
 
 ## Purpose and confirmed boundaries
 
@@ -58,7 +58,7 @@ share an adaptive engine, not unrelated static shopping lists.
 | Target | Route intention | Completion meaning |
 | --- | --- | --- |
 | Knowledge-ready | Reach validated thresholds/access for Knowledge activities; identify accessible first crafts and sources. | Required access gates observed satisfied; not all Knowledge collected. |
-| Budget stop | Continue through the curated efficient leveling segment before a researched cost/access jump. | Validated profession-specific breakpoint reached, with rationale. |
+| Budget stop | Exhaust useful trainer unlocks/available recipe bands before costly or gated continuation. | Curated practical progression boundary reached, with rationale; not necessarily a price optimum or hard green cutoff. |
 | Maximum skill | Continue toward the observed current cap using validated available branches. | Base profession skill reaches its verified cap; not a completed specialization tree. |
 | First-craft Knowledge | Work through remaining first-craft Knowledge opportunities, including at maximum skill. | All verified applicable first-craft rewards completed; unknown/locked opportunities remain explicit, not silently omitted. |
 
@@ -72,10 +72,15 @@ the route cannot promise full completion while excluding required branches. Ordi
 leveling remains usable if this additional catalogue/route is not yet validated.
 
 Targets can coincide. No numeric breakpoint, recipe ID, reward, reagent count, price or
-skill-up probability is established by this proposal. Research must settle the budget
-breakpoint and defensible affordable/expensive classification before the route is approved.
+skill-up probability is established by this design. Content curation must settle the practical
+budget breakpoint; missing prices alone do not block defining it.
 Without prices, the curated recommendation remains available with **Cost unknown**, not
 “cheapest.” A priced subtotal with missing items is not a total-cost estimate.
+
+User confirms treatises can reach maximum Inscription skill with late green gains. Accept
+this as content confirmation, not a newly observed API result or exact probability/count.
+Do not impose the obsolete95cap/mandatory Spark finish or default Calm Hands investment;
+the recipe must actually be learned/eligible. See [G03](g03-catalogue-evidence.md).
 
 ### Route composition and adaptation
 
@@ -451,24 +456,15 @@ No missing source was treated as missing client capability. No installed addons,
 data, credentials, crafting/order mutations, external dependency installs or source tests
 were accessed/executed for this research.
 
-## Delivery sequence — approved direction, separately gated contracts
+## Delivery and validation
 
-| Phase | Bounded checkpoint | Exit gate |
-| --- | --- | --- |
-| G01 — Feasibility/content specification | Extend pinned research into an exact collector/action/test contract covering manual craft, contextual orders, pack loading and route catalogue; separately authorized focused observations/actions only. | Static findings distinguished from native proof; unresolved recipe/reward/action/pack forks returned to primary/user before dependents. |
-| G02 — Route vertical slice | Shared engine + Midnight pack, dashboard-scoped launch/current-character command, safe persistence and Route UI for Knowledge-ready. | Partially leveled characters adapt; safe recipe navigation and unknown/blocked/offline cases work; Craft enabled only if its gate passes; independent review/local checks. |
-| G03 — Complete Inscription routes | Budget stop, Maximum skill, validated alternatives and First-craft Knowledge route; inline access guidance, no Knowledge tab. | Catalogue/completion coverage reviewed separately from three leveling targets; excluded/unknown opportunities explicit. |
-| G04 — Materials, order opportunities and export | Inventory/intermediate math, Shopping, contextual goal-equivalent orders and conditional reagent savings, optional Auctionator/fallback. | Stock/quality math and order equivalence/freshness proven; native order handoff only; unsafe/unverified features disabled rather than falsely accepted. |
-| G05 — Acceptance | Full affected local correctness/stress coverage, independent verification, primary acceptance and focused user-native normal-use/API/persistence checks. | Source/review/primary/user results attributed separately; remaining unrun/unknown gates explicit. No claim of a complete guide while required route/API/integration gates remain open. |
-
-Design is approved; the **[G01 contract](../../TASKS.md#g01-feasibility-contract) is drafted
-for separate execution approval**. Its first pass is read-only public/repository research
-and an evidence/probe-specification report, not a native harness or action implementation.
-It may finish with explicitly unverified runtime gates; that is not full feature feasibility.
-Design approval alone does not start implementation. Approved source work uses one synchronous project
-implementer in bounded serial checkpoints with main-thread progress; independent review,
-primary acceptance, native testing and release remain distinct. Never revive the deferred
-Lua-crash investigation or require the old incomplete dashboard native suite as a prerequisite.
+Research/probe work is complete, not a pending G01 contract. See the
+[roadmap](../../PLAN.md#first-complete-midnight-inscription-guide--after-testing-work) for
+content curation, engine/pack vertical slice, all four routes, Shopping/integrations and
+complete-guide acceptance. These outcomes are not active assignments or action permissions.
+Use one writer by default, substantive independent review and relevant local checks.
+Routine status/report changes require no additional review or runtime rerun. Never revive
+the deferred Lua-crash investigation or old incomplete dashboard suite as a prerequisite.
 
 Future tests must cover partial observations/retained success, source/generation changes,
 known/unknown recipe and first-craft state, target/branch prerequisites, route idempotence,
@@ -481,23 +477,6 @@ pack load/missing/version/data isolation, first-craft variant deduplication/cove
 click/reagent/Concentration safety, order paging/expiry/claim-state/quality, no customer
 output credited as owned intermediate, and rollback of conditional shopping after order loss.
 
-## Design approval and next gate
-
-User approved the revised recommendations2026-11-29:
-
-1. Dashboard-selected character/profession, **Route / Shopping** only, fixed character
-   header, current-character `/ca guide [profession]` with profession disambiguation.
-2. Three leveling goals, **Knowledge-ready** initially, and a separate
-   **First-craft Knowledge** route; explicit alternatives, inline relevant Knowledge guidance.
-3. Feasibility-gated **Craft 1** and contextual order opportunities/native handoff, with
-   conditional rather than speculative stock savings and no automatic route execution.
-4. Shared engine plus load-on-demand expansion packs, Midnight only initially; old/future
-   guide readiness is distinct from dashboard scope and from tested current route coverage.
-5. G01-first staged delivery and existing unknown/offline/export safeguards; prepare a
-   bounded feasibility contract after approval, without starting implementation.
-
-The approval settles this design direction, including conditional manual-action safeguards,
-not exact recipe facts, runtime permissions or a concrete bridge/schema/source manifest.
-Next gate: approve execution of the bounded G01 research/report contract in TASKS. Any
-follow-on probe implementation, installation, native action or guide implementation needs
-its own explicit contract/operation approval; do not repeat the settled product interview.
+The design settles product direction and action safeguards, not exact recipe facts, runtime
+permissions or concrete bridge/schema/source scope. Installation, native gameplay, external
+list mutation and publication remain separately approved operations.

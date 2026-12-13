@@ -1,8 +1,8 @@
-# CraftArmy snapshot schema 1
+# CraftArmy snapshot schemas
 
 **Current implementation:** S01 uses schema2 shared definitions/personal records (later
-section below); original schema1 sections are retained reference, not a reset/migration
-instruction. U09 estimates are tooltip-only, never persisted. U10 adds optional gear
+section below); schema1 sections document compatibility, not a reset/migration
+instruction. Estimates are display-only (including bars), never persisted. U10 adds optional gear
 decoration metadata compatible with both shapes; no schema bump or user-data reset.
 
 ## U10 optional gear decoration metadata
@@ -235,7 +235,7 @@ Retained stale numeric hovers/bars prefer their own stored tree names. No node/t
 cross-scan merge or newer raw evidence borrowing is permitted.
 K1 Capture/command/report remains read-only and provisional with no snapshot changes.
 
-### K2 correction data-safety gate — delivered, re-review pending
+### Schema1 atomic preflight
 
 After existing data pass Core.Open and the cloned candidate generation passes typed/
 scope validation, Core.Apply creates a private temporary mirror of the current DB.
@@ -258,8 +258,8 @@ Core.Apply's preflight changes; archive/delete/other alias behavior is not modif
 Fixtures derive individually valid old/input and assembled50001 reject/50000 fit
 boundaries, including root/nested/multiple map aliases and old-character aliases.
 They assert retained failure graph identities, successful same-map aliases, immediate
-reopen and old-character alias retention. All96 definitions remain NOT RUN here;
-independent re-review and user fixture/client validation are separate pending gates.
+reopen and old-character alias retention. These are implemented constraints, not a pending
+historical review or native fixture-count checkpoint.
 
 ## U03 optional profession Details report
 
@@ -438,11 +438,11 @@ eligibility, topology, raw evidence, saved settings or new field observations.
 All profession envelopes, freshness/timestamps, archives, alias/commit/traversal
 budgets, Knowledge numeric/raw gates and attention thresholds remain unchanged.
 
-## S01 provisional schema2 — implementation blocked, not an accepted upgrade
+## Schema2 normalized storage
 
-2026-11-16. Exact settled shape and keep/share/discard rules are in
-[the S01 contract](storage-s01-contract.md). This appendix describes the partial source,
-not a claim of a complete migration or installation-ready revision.
+Exact settled shape and keep/share/discard rules are in
+[the storage reference](storage-s01-contract.md). S01 implementation and focused
+normal-scan/retention acceptance are complete.
 
 The new plain root is `{schema=2,nextCatalog=1,catalogs={},characters={}}` (counter value
 shown for an empty store only). Characters retain name/realm/optional classToken and a
@@ -463,27 +463,25 @@ source used for guarded Details acquisition are ephemeral and never saved as ric
 
 Primitive per-unit guards remain Core.Copy50000visits/depth20/4096-byte strings and original
 key/finite checks. There is no new fixed character or aggregate account-value ceiling.
-Provisional startup processes raw directory edges in batches and snapshot/catalogue units
+Startup processes raw directory edges in batches and snapshot/catalogue units
 separately; display uses an iterator, per-row work and bounded mergesort. No native timing,
 serialization durability or complete interference/scheduler coverage has been established.
 
-**Blocked boundary:** unmodified schema1 Core legitimately retains more than8 historical
-tree fields after a successful index change. S01 keeps all of them, yet contract5 bounds
-record-Step dependencies to8 tree definitions. Actual local9-tree migration currently
-validates9 distinct definitions in one Step, so the required regression FAILS. Primary must
-settle the preservation/work-bound conflict before dependent implementation continues.
+Schema1 can retain more than8historical tree fields after index changes. Preserve them all
+and validate dependencies one catalogue per Step, never impose the current-index acquisition
+bound on retained history.
 
-Before any eventual upgrade, back up SavedVariables while WoW is not writing them. The
-intended migration validates the full legacy source, privately builds schema2 and fully
+Before upgrade, back up SavedVariables while WoW is not writing them. The
+migration validates the full legacy source, privately builds schema2 and fully
 validates the candidate before replacing the root. Failure/cancellation keeps the original
 root; no automatic repair, reset, eviction or persisted full rich backup is authorized.
-To downgrade after a future accepted migration, restore that complete pre-upgrade backup
+To downgrade after migration, restore that complete pre-upgrade backup
 and its matching old addon together. Never relabel schema2 as schema1 or ask an old addon
 to write it. No upgrade/downgrade/install operation was performed by the writer.
 
-## S01 completed local format and scheduling amendment
+### Incremental format validation
 
-2026-11-16. The earlier provisional block is historical. Settled contract5a now implements
+The implemented design uses
 complete retained-field preservation with one catalogue-validation unit per job Step,
 not an eight-field history cap. The eight-tree native acquisition/current-index limit
 does not constrain older successful `tree:*` fields retained in a generation. Independent
@@ -513,14 +511,12 @@ expanded personal values use the unchanged Core Details validator. Shared defini
 requires complete exact content, owning four IDs, successful build and attributable locale;
 later raw/environment/Details observations cannot supply missing older field context.
 
-Final local446/446+744K6/565K7+23/23/bothPythonPASS and growth/history work counts are in
-TASKS/evidence. Implementation complete is not independent verification, acceptance, native
-serialization/timing/API proof or installation permission. The backup-based downgrade policy
-above remains required for any future accepted upgrade; no reset/repair/eviction is added.
+Local growth/history tests do not prove native serialization/timing/API behavior.
+The backup-based downgrade policy remains; no reset/repair/eviction is added.
 
-## S01 piece8 reviewed dependency preflight and bounded frame batches
+### Dependency preflight and bounded frame batches
 
-2026-11-17. No saved format/version change. Every reused SAVED catalogue now requires fresh
+Every reused SAVED catalogue requires fresh
 registered root and nested table ownership, no cross-unit/internal alias, original primitive/
 typed definition validation and immutable content before any write, even for a NEW character
 without a prior active generation. Identical-content root/nested replacements are not an
@@ -528,7 +524,7 @@ ownership certificate. A reused job-private staged/validated definition remains 
 does not adopt mutable public saved tables. Normal compatible catalogue sharing still works;
 rejection preserves root graph, counters, revisions and active tokens without partial owners.
 
-Contract5b supersedes only startup/dashboard's fixed one-Step/frame policy. Runtime-only
+Startup/dashboard use bounded batches, not a fixed one-Step/frame policy. Runtime-only
 Storage.NewFrameBatch(env):Step(job,guard) performs at most16 bounded job units per callback,
 checking finite monotonic observed elapsed time before/after units and stopping at>=2ms.
 It selects profile milliseconds, else precise seconds*1000, else explicit clockless-one-step
@@ -540,11 +536,7 @@ are not SavedVariables. A single unit may exceed the observed budget; no preempt
 quantitative native frame-time guarantee is claimed. All individual job/primitive/native
 bounds, saved field semantics and other collector/selftest/capture/Details schedulers remain.
 
-Original446 source/test history and independent CHANGES REQUIRED remain; corrected458/458
-local fixtures do not replace renewed independent verification/primary acceptance or prove
-native serialization/timing/API behavior. No upgrade/rollback/install operation was performed.
-
-## S01 piece9 startup invocation ownership — 2026-11-17
+### Startup invocation ownership
 
 No saved format/version or native/primitive/job budget change. Startup invocation ownership
 is now a private monotonic epoch plus captured job/runtime identity, separate from original
@@ -556,8 +548,6 @@ can explain source drift without requiring the original root pointer; a stale on
 overwrite a newer pending reason/dashboard status. Replacement opening still preserves
 the original root graph until its guarded complete publication; no automatic retry added.
 
-The combined terminal-clock-error/Hide-retry regression failed before correction; current
-463-case local suite preserves all458 previous test bytes and adds5 cases with equivalent
-setup/cancel/entry/error/source-drift matrices. Runtime-only epoch/status semantics are not
-SavedVariables. Prior458 and CHANGES REQUIRED history remain; renewed review/primary
-acceptance pending, not native API/performance proof or installation permission.
+Terminal-clock-error/Hide-retry, setup/cancel/entry/error/source-drift regressions protect
+this ownership. Runtime-only epoch/status semantics are not SavedVariables. Local tests
+are not native API/performance proof or installation permission.

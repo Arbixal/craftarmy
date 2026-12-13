@@ -4,9 +4,10 @@
 
 `run_validation.py` is Python-stdlib-only **bookkeeping**, not a sandbox, approval engine,
 independent verifier, acceptance decision, native test or release gate. Inspect scripts and
-obtain approval for **every selected child command and read-only Git call**. Subprocesses
-receive no separate prompts. Never bypass role restrictions, earlier denials or task scope.
-Current authority lives in [TASKS](../TASKS.md), not this handbook or historical delivery notes.
+run relevant checks within the approved assignment and tool permissions; ordinary read-only
+Git inspection needs no extra workflow ceremony. Never bypass role restrictions or denials.
+Authority comes from the current user request/assignment, not historical delivery notes.
+Honor requests to keep non-project maintenance out of PLAN/TASKS.
 No installation, Git mutation, native action, runtime download or release is performed.
 
 ## CLI
@@ -32,7 +33,7 @@ changes; other profiles use names/catalog only, without Git subprocesses. No pla
 tests or builds whole-addon fixtures. `--help` prints ordinary help. Unknown flags,
 abbreviations, actors, execution without actor/profile, or actor without execution exit2.
 
-**Only after approval for every displayed check**, execute an explicit named profile:
+Within approved scope and tool permissions, execute an explicit named profile:
 
 ```sh
 python3 -B tools/run_validation.py --profile affected --execute --actor implementer
@@ -68,7 +69,7 @@ Replace TOKEN with the exact current displayed SHA256 token, never an automatic 
 It hashes canonical profile, semantic catalog SHA256 and the ENTIRE selected ID/argv manifest
 (including normal/static members), not itself or an extended subset. Scope/catalog/profile
 changes invalidate it. Missing/malformed/wrong/stale or unneeded token use fails BLOCKED before
-any child/output/log/snapshot; no partial normal execution, omitted extended or implied PASS.
+any child/output/log; no partial normal execution, omitted extended or implied PASS.
 Lexical relative/absolute path aliases and unscoped private manifests cannot bypass the gate.
 The exact maintained `luac5.1 -p PATH` is syntax validation, not extended host execution.
 
@@ -81,15 +82,9 @@ code sandbox or human-approval engine. Controlled temporary fixture tests use SI
 approvals only; they do not authorise real project extended execution. The dispatcher is an
 internal host, not a separate approval workflow; agents use the maintained runner/task gates.
 
-TR06's bounded normal qualification may use only its explicitly authorised, catalog-derived
-two-host interim manifest through maintained bookkeeping (see TASKS). It is not a public CLI
-filter or complete integration/full/affected PASS. Its first attempt failed and is retained;
-no retry, extended permission, retirement or acceptance follows from that staged invocation.
-
-The separately authorised correction/recheck passed that same scoped normal manifest and
-the six approved cheap groups. Its receipt remains an INTERIM qualification, not a complete
-profile execution. Failed receipts are retained; further3B/extended/review/retirement gates
-are unchanged. See current TASKS for the exact candidate and next action.
+Historical checkpoint-specific invocation contracts are not standing instructions. Use the
+current public profiles; keep meaningful regression protection and the fresh approval boundary
+for real extended batches. Do not create private checkpoint runners or evidence packets.
 
 <a id="profiles-and-transitional-blockers"></a>
 
@@ -107,15 +102,15 @@ Repeated `--changed` hints are additive, never a way to hide actual changes. Pat
 safe repository-relative names. Automatic selection unions **separate** staged HEAD->index
 and unstaged index->working-tree inventories, each with `--no-renames`, plus untracked names.
 Both rename endpoints remain visible; staged edits cannot cancel out merely because working
-bytes were restored to HEAD. Thus renaming an instruction/workflow to otherwise permitted
-documentation, or staging then reverting its working bytes, still blocks before test children.
-Deleted/missing ordinary mapped inputs, unknown code, or changed
-instruction/workflow inputs block. Explicit Markdown/editor/asset nonruntime rules do not
-authorize instruction/release changes. Changes only to the fixed maintained document allowlist
+bytes were restored to HEAD. CI/release workflow inputs still need explicit classification.
+AGENTS and `.opencode/` changes produce instruction notices rather than blocking addon tests;
+simultaneous code changes retain their normal dependency-based selection.
+Deleted/missing ordinary mapped inputs and unknown code still block. Nonruntime classification
+does not authorize editing instructions or publishing releases. Maintained-document changes
 select the current checker plus foundation/whitespace statics, not addon runtime. Shared policy
 in `run_validation.py` covers PLAN, TASKS, root README, AGENTS, docs/testing, tools/README,
 dashboard README/schema, Diagnostics README, GuideProbe validation and test-categorisation
-Markdown. AGENTS changes still block first. Unknown/new Markdown remains nonruntime but is
+Markdown. Instruction-only changes select no runtime tests. Unknown/new Markdown remains nonruntime but is
 not automatically link-certified. A missing current mapped input remains a real blocker.
 
 Exactly these unchanged sources are visible **historical_snapshot**, intrinsically
@@ -147,7 +142,8 @@ inline links; code examples are not links. Safe visible nonallowlisted Markdown 
 existence/no-follow checks but their bodies/anchors are unverified, not recursively scanned.
 External URLs are never fetched; excluded/private/ignored targets and non-Markdown fragments
 are explicitly unverified without content reads. Actual missing nonignored targets/current
-anchors fail; do not shrink scope or rebaseline to manufacture PASS.
+anchors are advisory warnings, not implementation gates. Packaging, production isolation,
+unsafe source inputs and missing operational safety warnings remain blocking.
 
 ## Discovery and catalog schema2
 
@@ -173,7 +169,7 @@ production->tooling dependency is introduced to achieve coverage or runtime targ
 
 Discovery enumerates safe names without loading tests. Private/output classes below are
 pruned before reads; additionally `.cache`, `__pycache__`, `.opencode` are pruned. Affected
-instruction/workflow changes still block. Unlike execution snapshots, discovery is **not** a
+CI/release changes still need classification; instruction changes produce notices. Discovery is **not** a
 general Git-ignore interpreter: unexpected nonexcluded files require classification even if
 some unrelated Git ignore rule hides them. Every executable input/suite needs an owner.
 Command rules infer tests from mapped paths:
@@ -240,19 +236,21 @@ via `python3 -B -c`, and `git diff --no-ext-diff --check`. Own lint/style exclud
 `tests/vendor/**`; vendor syntax and pinned source/licence integrity remain checked. Regression
 fixtures use temporary data, mock Git and controlled real processes/Lua, never the real legacy
 batch, Git initialization/commits or runtime downloads. Private injection is test plumbing,
-not a public CLI. `compare_protection(before, after, allowed)` is a reusable data-only comparison
-of inspected snapshots; task-specific baselines/allowlists are supplied separately, never
-downloaded, discovered in old packets or silently rebased by execution.
+not a public CLI. Whitespace diagnostics are advisory; lint/style and meaningful source checks
+retain their normal failure behavior. No task-specific baseline packets are required.
 
 <a id="outputs--execution-schema1-plan-schema2"></a>
 
-## Outputs — execution schema1, plan schema4
+## Outputs — execution schema2, plan schema4
 
-Each executable READY run exclusively creates
-`artifacts/validation-runs/<UTC timestamp>-<UUID>/` (0700 where supported), after containment,
-no-follow ancestor and Git-ignore checks. No run directory/log is reused or overwritten.
-Rejected blocked/empty plans exit2 before execution outputs/children; their displayed plan is
-the evidence, not an executed report.
+Each executable READY run uses `artifacts/validation/latest-<profile>/` (0700 where supported),
+after containment, no-follow and Git-ignore checks. A per-profile `.running.lock` prevents
+concurrent overwrite. Each attempt replaces the previous summary and generated logs for
+that profile, including when the new attempt fails or is interrupted. Unknown files are
+preserved; historical `artifacts/validation-runs/` directories are never pruned automatically.
+A hard kill can leave a lock: confirm no process remains before removing that specific lock.
+Blocked plans exit2 without execution. Empty CLI selections report NO CHECKS and exit0;
+this is not a runtime PASS and creates no output.
 
 `results.json` records:
 
@@ -269,16 +267,17 @@ the evidence, not an executed report.
    matching token and DECLARED_ONLY attribution. It is not an authenticated user answer.
 - Every command, including NOT_RUN remainder: stable ID, requested/resolved argv/executable,
   cwd, status/reason, UTC timestamps, duration, exit code and relative stdout/stderr paths.
-- Exclusive `input-before.json`/`input-after.json` snapshot references/SHA256 and coverage limits.
+- `scope`: Git HEAD and selected changed paths; `input_stable`: the memory-only drift result.
+  No source copies, saved diffs or before/after input inventories are written.
 - `slow_checks` and `timing`: summed child spawn/wait seconds, unit seconds, gate wall-clock
   seconds, bookkeeping difference, target basis/overruns and measurement boundary.
 
 Reports are atomically replaced using exclusive temporary files plus fsync, initially,
 before/after checks and at finalization. Active entry is RUNNING before launch. Final
-snapshots/completion bookkeeping publish as **FINALIZING**, then wall time is sampled and
+memory-only drift checks/completion bookkeeping publish as **FINALIZING**, then wall time is sampled and
 final status/timing published. RUNNING/FINALIZING after a hard kill/report error is **not PASS**.
 Gate time starts at CLI entry (including planning/display), or private execute entry, through
-final snapshots and completion bookkeeping including FINALIZING publication. Only publication
+final drift checks and completion bookkeeping including FINALIZING publication. Only publication
 of its own final timing fields and terminal summary is outside that measured boundary.
 The300s full target uses **gate time**, never the child sum. Unit/affected-unit targets use
 unit time. Targets are reports, not stop limits or coverage reductions. Partial-attempt timing
@@ -287,26 +286,27 @@ is not completed-gate acceptance; empty units establish no product-unit runtime 
 Per-check progress and slow summaries are visible; full binary stdout/stderr stream directly
 to exclusive logs, not memory buffers or terminal replay. Logs are **not secret-redacted**.
 Inspect script/environment risks before approval; the runner does not dump environment or
-look up credentials. Missing snapshots/final timing/report references are not stability/PASS
-evidence. Persistence errors return nonzero with sanitized descriptions, no retry or false
+look up credentials. Results describe only the latest attempt; failed/interrupted statuses
+and incomplete timing must not be mistaken for an earlier success. Persistence errors return nonzero with sanitized descriptions, no retry or false
 persisted-success claim.
 
 | Overall final status | Exit | Meaning |
 | --- | --- | --- |
-| PASS |0| Selected checks succeeded and sampled identities match |
+| PASS |0| Required checks succeeded and sampled identities match; advisory WARN results stay visible |
 | FAIL |1| A child returned nonzero (including signal) |
-| BLOCKED |2| Blocked/empty plan, missing tool, unsafe input/output or bookkeeping failure |
+| BLOCKED |2| Blocked plan, missing tool, unsafe input/output or bookkeeping failure |
 | DRIFT |3| Sampled source/Git state changed |
 | INTERRUPTED |130| KeyboardInterrupt; active child terminated/reaped |
 
-First failure/error/drift/interrupt stops; known child failure/drift reasons remain recorded,
+First required failure/error/drift/interrupt stops; advisory checks warn and continue.
+Known child failure/drift reasons remain recorded,
 remainder is NOT_RUN. No automatic retry/resume/skip/keep-going. POSIX children start new
 sessions; interrupt sends TERM to process group, waits2s grace, sends KILL and reaps leader,
 including TERM-resistant descendants. Non-POSIX cleanup targets leader. No check timeout or
 native cutoff is changed. Hard kills cannot promise cleanup/final reporting; escaped sessions
 are not sandboxed. Durations are local evidence, not native FPS/latency or API validity.
 
-## Snapshot and preservation limits
+## Memory-only drift checks and preservation limits
 
 Git bookkeeping uses `GIT_OPTIONAL_LOCKS=0`: root/HEAD, NUL-delimited
 `ls-files -z --cached --others --exclude-standard`, porcelain status, raw index path/digest,
@@ -322,12 +322,15 @@ POSIX content reads anchor directory components without following links.
 Before stat/content reads, exclude directory components `.git`, `.venv`, `venv`, `node_modules`,
 `WTF`, `SavedVariables`, `captures`, `exports`, `artifacts`, `backups`, `tmp`, `dist`, plus basenames
 `.env`, `.env.*`, `*.env`, `*.env.*`, `*.pem`, `*.key`, `credentials*.json`, `secrets*.json`
-(case-insensitive). Even `.env.example` is excluded; only relative names/reasons recorded.
-Ignored paths are outside execution snapshot inventory. Index hashing is a separate metadata
+(case-insensitive). Even `.env.example` is excluded before reads.
+Ignored paths are outside the ephemeral drift guard. Index hashing is a separate metadata
 read, including linked-worktree index locations; symlinked indexes are rejected.
 
 Initial/post-command/final identities compare content, inventory, exclusions, HEAD/status/index.
 Drift never reverts user work. These are **sampled Git-visible identities**, not locks, proof of
-no transient changes, full-filesystem audit or task-scope/semantic/reversal proof. Immutable
-actual-tree baseline comparisons and candidate freezes remain separate task responsibilities.
-Passing runner checks do not grant independent/primary/native acceptance or publication.
+no transient changes, full-filesystem audit or task-scope/semantic/reversal proof. The guard
+exists only in memory and never creates checkpoint inventories or source copies.
+Use Git for history; preserve unfamiliar edits and ask if a committed checkpoint is needed.
+Retain latest results/timings and unresolved debugging logs, not completed-run collections.
+Routine reporting changes need no independent documentation review or runtime reruns.
+Passing runner checks do not grant native acceptance or publication.

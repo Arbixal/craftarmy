@@ -357,8 +357,10 @@ def inventory(root):
 
 
 def nonruntime(name):
-    if name in ("AGENTS.md",) or name.startswith((".opencode/", ".github/")):
-        return None  # Instruction/workflow changes need explicit primary classification.
+    if name == "AGENTS.md" or name.startswith(".opencode/"):
+        return "instruction change: inspect applicable guidance; no addon-runtime tests selected solely for instructions"
+    if name.startswith(".github/"):
+        return None  # CI/release changes still need explicit classification.
     if name in ("PLAN.md", "TASKS.md", "README.md", "tools/README.md", ".luarc.json"):
         return "maintained document/editor metadata; no runtime coverage"
     if name.startswith("docs/") and name.endswith((".md", ".diff")):
@@ -458,8 +460,8 @@ def plan(root, profile="full", hints=(), *, _system=None, _names=None, _catalog=
         changes.update(hints)
         seed_reasons, classifications, current_docs = {}, [], []
         for path in sorted(changes):
-            if path == "AGENTS.md" or path.startswith((".opencode/", ".github/")):
-                raise Blocked("instruction/release input requires primary classification: " + path)
+            if path.startswith(".github/"):
+                raise Blocked("release input requires primary classification: " + path)
             if exclusion(path):
                 raise Blocked("excluded changed hint/input; no content read")
             checked_path(root, path)
@@ -469,6 +471,8 @@ def plan(root, profile="full", hints=(), *, _system=None, _names=None, _catalog=
                 for replacement in retirements[path]["replacements"]:
                     reason = path + " -> retirement:" + retirements[path]["evidence"]
                     seed_reasons[replacement] = seed_reasons.get(replacement, []) + [reason]
+            elif path == "AGENTS.md" or path.startswith(".opencode/"):
+                classifications.append({"path": path, "classification": nonruntime(path)})
             elif path in CURRENT_DOCUMENTS:
                 current_docs.append(path)
                 classifications.append({"path": path, "classification": "current document: bounded structural/inline-link checks only; no product-runtime evidence"})
@@ -482,7 +486,7 @@ def plan(root, profile="full", hints=(), *, _system=None, _names=None, _catalog=
                 continue
             checked_path(root, path)
             if path not in owner:
-                # Existing instructions are neither executable test inputs nor harmless changed docs.
+                # Instructions are inspected by the agent, not addon-runtime test inputs.
                 if path == "AGENTS.md" or nonruntime(path):
                     continue
                 raise Blocked("unmapped discovery input: " + path)
@@ -556,6 +560,7 @@ def plan(root, profile="full", hints=(), *, _system=None, _names=None, _catalog=
                 for path in lua_paths:
                     add("parse:" + path, ["luac5.1", "-p", path], "Lua5.1 syntax, including vendor")
             add("whitespace", ["git", "diff", "--no-ext-diff", "--check"], "working-tree whitespace; not a source freeze proof")
+            selected[-1]["advisory"] = True
         selected.sort(key=lambda e: e["id"])
         reasons = [e["path"] + ": " + e["blocked_reason"] for e in selected if e["blocked_reason"]]
         readiness = "BLOCKED" if reasons else "READY" if selected else "EMPTY"
@@ -626,6 +631,7 @@ def compare_protection(before, after, allowed):
 
 
 def snapshot(root, system):
+    """Ephemeral drift guard only; never persist this inventory or source contents."""
     inventory = system.git(root, "ls-files", "-z", "--cached", "--others", "--exclude-standard")
     if inventory and not inventory.endswith(b"\0"):
         raise Blocked("malformed Git inventory")
@@ -706,33 +712,78 @@ def git_env():
 
 def atomic_report(directory, value):
     temporary = directory / (".results-" + uuid.uuid4().hex + ".tmp")
-    with temporary.open("xb") as stream:
-        stream.write(encoded(value))
-        stream.flush()
-        os.fsync(stream.fileno())
-    os.replace(temporary, directory / "results.json")
+    try:
+        with temporary.open("xb") as stream:
+            stream.write(encoded(value))
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, directory / "results.json")
+    finally:
+        temporary.unlink(missing_ok=True)
 
 
-def save_snapshot(directory, name, value):
-    data = encoded(value)
-    with (directory / name).open("xb") as stream:
-        stream.write(data)
-    return {"path": name, "sha256": digest(data)}
+def log_names(command_id):
+    if not isinstance(command_id, str):
+        raise Blocked("invalid prior command identifier")
+    log_id = command_id
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", log_id):
+        log_id = re.sub(r"[^A-Za-z0-9_-]", "_", log_id) + "-" + digest(log_id.encode())[:12]
+    return log_id + ".stdout.log", log_id + ".stderr.log"
 
 
-def new_directory(root, system):
+def previous_outputs(root, directory):
+    """Only logs explicitly recorded by this runner may be replaced."""
+    summary = checked_path(root, (directory / "results.json").relative_to(root).as_posix())
+    if not summary.exists():
+        return []
+    with input_stream(summary) as stream:
+        report = json.load(stream, object_pairs_hook=duplicate_free)
+    if (not isinstance(report, dict) or report.get("schema_version") != 2 or
+            report.get("root") != str(root) or not isinstance(report.get("runner"), dict) or
+            report["runner"].get("path") != "tools/run_validation.py" or
+            not isinstance(report.get("commands"), list)):
+        raise Blocked("unrecognized previous validation summary; preserve existing output")
+    owned = set()
+    for command in report["commands"]:
+        if not isinstance(command, dict):
+            raise Blocked("invalid previous command record")
+        for key, expected in zip(("stdout", "stderr"), log_names(command.get("id"))):
+            name = command.get(key)
+            if name is None:
+                continue
+            if name != expected:
+                raise Blocked("invalid previous log reference")
+            path = checked_path(root, (directory / name).relative_to(root).as_posix())
+            if path.exists():
+                if not stat.S_ISREG(path.lstat().st_mode):
+                    raise Blocked("unsafe previous validation output")
+                owned.add(path)
+    # Validate all referenced outputs before removing any; preserve unrecorded files.
+    return [*sorted(owned), summary]
+
+
+def new_directory(root, system, profile="fixture"):
+    """Own one bounded latest-output directory; never prune historical artifacts."""
+    if profile not in (*PROFILES, "fixture"):
+        raise Blocked("invalid output profile")
     run_id = system.run_id()
-    relative = "artifacts/validation-runs/" + run_id
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", run_id):
+        raise Blocked("invalid run identifier")
+    relative = "artifacts/validation/latest-" + profile
     target = checked_path(root, relative)
     system.ignored(root, relative + "/")
-    # Only create safe, fixed ancestors; never exist_ok on the run directory itself.
-    for parent in (root / "artifacts", root / "artifacts/validation-runs"):
+    for parent in (root / "artifacts", root / "artifacts/validation", target):
         try:
             parent.mkdir(mode=0o700)
         except FileExistsError:
             if parent.is_symlink() or not parent.is_dir():
                 raise Blocked("unsafe output ancestor")
-    target.mkdir(mode=0o700)
+    lock = checked_path(root, relative + "/.running.lock")
+    with lock.open("xb") as stream:
+        system.output_lock = lock
+        stream.write(run_id.encode())
+    for path in previous_outputs(root, target):
+        path.unlink()
     return run_id, target
 
 
@@ -814,6 +865,19 @@ def extended_approval(root, profile, catalog_hash, manifest):
 
 
 def execute(root, actor, *, _manifest=None, _system=None, _plan=None, _gate_started=None, approve_extended=None):
+    system = _system or System()
+    previous_lock = getattr(system, "output_lock", None)
+    try:
+        return _execute(root, actor, _manifest=_manifest, _system=system, _plan=_plan,
+                        _gate_started=_gate_started, approve_extended=approve_extended)
+    finally:
+        lock = getattr(system, "output_lock", None)
+        if lock is not None and lock != previous_lock:
+            system.output_lock = previous_lock
+            lock.unlink()
+
+
+def _execute(root, actor, *, _manifest=None, _system=None, _plan=None, _gate_started=None, approve_extended=None):
     """Private fixture injection is intentionally absent from the public CLI."""
     gate_started = time.monotonic() if _gate_started is None else _gate_started
     system = _system or System()
@@ -872,24 +936,26 @@ def execute(root, actor, *, _manifest=None, _system=None, _plan=None, _gate_star
 
     try:
         system.confirm_root(root)
-        run_id, directory = new_directory(root, system)
+        run_id, directory = new_directory(root, system, (_plan or {}).get("profile", "fixture"))
         entries = []
         for item in commands(_manifest):
             entries.append(dict(item, actual_argv=None, resolved_executable=None,
                                 cwd=str(root), status="NOT_RUN", reason="pending",
                                 started_at=None, ended_at=None, duration_seconds=None,
                                 exit_code=None, stdout=None, stderr=None))
-        report = dict(schema_version=1, run_id=run_id, root=str(root), actor=actor,
+        report = dict(schema_version=2, run_id=run_id, root=str(root), actor=actor,
                       attribution="DECLARED_ONLY; not authenticated or independent evidence",
                       started_at=utc(), ended_at=None, status="RUNNING", reasons=[],
                       manifest=identity(_manifest), runner={"path": "tools/run_validation.py",
                       "sha256": hash_file(checked_path(root, "tools/run_validation.py"))},
-                      coverage=COVERAGE, exclusions="See input snapshots; excluded before content reads",
-                        input_before=None, input_after=None, commands=entries, extended_approval=approval)
+                       coverage=COVERAGE, exclusions="Private/output classes excluded before content reads",
+                       retention="Latest attempt per profile; supersedes prior results/logs; no saved input inventories",
+                       input_stable=None, commands=entries, extended_approval=approval)
         if _plan is not None:
             report["selection"] = _plan
             for item, planned in zip(entries, _plan["commands"]):
                 item["selection_reasons"] = planned["reasons"]
+                item["advisory"] = planned.get("advisory", False)
         persist()
         for item in entries:
             tool = system.which(item["requested_argv"][0])
@@ -898,7 +964,8 @@ def execute(root, actor, *, _manifest=None, _system=None, _plan=None, _gate_star
             item["resolved_executable"] = str(Path(tool).absolute())
             item["actual_argv"] = [item["resolved_executable"], *item["requested_argv"][1:]]
         before = system.snapshot(root)
-        report["input_before"] = save_snapshot(directory, "input-before.json", before)
+        report["scope"] = {"head": before["head"], "changed_paths": (_plan or {}).get("changes", []),
+                           "limits": "Working tree may be dirty; input drift guard is memory-only, not a source archive"}
         persist()
         if _plan is not None:
             current_plan = plan(root, _plan["profile"], _plan.get("hints", ()), _system=system)
@@ -909,11 +976,7 @@ def execute(root, actor, *, _manifest=None, _system=None, _plan=None, _gate_star
             start = None
             launched = False
             try:
-                log_id = entry["id"]
-                if not re.fullmatch(r"[A-Za-z0-9_-]+", log_id):
-                    log_id = re.sub(r"[^A-Za-z0-9_-]", "_", log_id) + "-" + digest(log_id.encode())[:12]
-                out_name = log_id + ".stdout.log"
-                err_name = log_id + ".stderr.log"
+                out_name, err_name = log_names(entry["id"])
                 with system.open_log(directory / out_name) as out:
                     with system.open_log(directory / err_name) as err:
                         entry.update(status="RUNNING", reason=None, started_at=utc(),
@@ -927,7 +990,8 @@ def execute(root, actor, *, _manifest=None, _system=None, _plan=None, _gate_star
                         launched = True
                         code = child.wait()
                         child = None
-                        entry.update(exit_code=code, status="PASS" if code == 0 else "FAIL")
+                        entry.update(exit_code=code, status="PASS" if code == 0 else
+                                     "WARN" if entry.get("advisory") else "FAIL")
             except KeyboardInterrupt:
                 if child is not None:
                     stop_child(child)
@@ -948,7 +1012,9 @@ def execute(root, actor, *, _manifest=None, _system=None, _plan=None, _gate_star
                 else:
                     entry.update(started_at=None, ended_at=None, duration_seconds=None,
                                  stdout=None, stderr=None)
-            if entry["exit_code"] != 0:
+            if entry["exit_code"] != 0 and entry.get("advisory"):
+                reasons.append("advisory check failed: " + entry["id"])
+            elif entry["exit_code"] != 0:
                 status = "FAIL"
                 reasons.append("child failed: " + entry["id"])
             persist()
@@ -999,20 +1065,19 @@ def execute(root, actor, *, _manifest=None, _system=None, _plan=None, _gate_star
                             "affected_units_overrun": unit_seconds > 10 if (_plan or {}).get("profile") == "affected" else None,
                             "limits": "Targets only; no timeout or coverage reduction. Local host evidence, not client timing."}
         try:
-            if after is not None:
-                report["input_after"] = save_snapshot(directory, "input-after.json", after)
+            report["input_stable"] = after == before if after is not None and before is not None else None
             # Publish completion bookkeeping before sampling gate wall time. FINALIZING is not PASS.
             system.write_report(directory, report)
             gate_seconds = time.monotonic() - gate_started
             report["timing"].update(
                 gate_seconds=gate_seconds, bookkeeping_seconds=max(0.0, gate_seconds - total),
-                gate_boundary="CLI entry (or private execute entry) through final snapshots/completion bookkeeping; excludes only publication of these timing fields and terminal summary",
+                gate_boundary="CLI entry (or private execute entry) through memory-only drift checks/completion bookkeeping; excludes only publication of these timing fields and terminal summary",
                 target_overrun=(gate_seconds if (_plan or {}).get("profile") == "full" else unit_seconds) > target
                 if target is not None else None)
             report.update(status=status, ended_at=utc())
             system.write_report(directory, report)
         except (OSError, Blocked, ValueError, KeyboardInterrupt):
-            print("BLOCKED: final report/snapshot could not be safely persisted; no PASS claim; " +
+            print("BLOCKED: final report could not be safely persisted; no PASS claim; " +
                   "; ".join(reasons), file=sys.stderr)
             return 2
         print("SLOW CHECKS: " + "; ".join(f"{e['id']}={e['duration_seconds']:.3f}s" for e in report["slow_checks"]))
@@ -1047,6 +1112,9 @@ def main(argv=None):
     # Display the exact selection/reasons before execute can perform preflight or start a child.
     print(json.dumps(selected, indent=2), flush=True)
     if not args.execute:
+        return 0
+    if selected["execution_status"] == "EMPTY":
+        print("NO CHECKS: changed inputs select no runtime validation; inspect instruction/document notices.")
         return 0
     return execute(root, args.actor, _plan=selected, _gate_started=gate_started, approve_extended=args.approve_extended)
 

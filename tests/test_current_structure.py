@@ -502,6 +502,38 @@ class CurrentStructureTests(unittest.TestCase):
             self.assertIn("FAIL C06", err.getvalue())
             self.assertNotIn("PASS", err.getvalue())
 
+    def test_document_links_and_status_formatting_are_advisory_not_implementation_gates(self):
+        self.fixture.put("README.md", "# Readme\n[missing](absent.md)\n")
+        self.fixture.put("TASKS.md", "# Current state  \n\n")
+        result = self.fixture.result()
+        self.assertTrue(result["findings"])
+        self.assertTrue(all(f["severity"] == "warning" for f in result["findings"]))
+        with patch.object(CHECK, "check", return_value=result), \
+                redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()) as err:
+            self.assertEqual(CHECK.main([]), 0)
+        self.assertIn("WARN C12", err.getvalue())
+        self.assertIn("WARN C07", err.getvalue())
+
+    def test_operational_safety_document_defects_remain_blocking(self):
+        name = "docs/guides/guide-probe-validation.md"
+        self.fixture.put(name, "# Guide\n")
+        result = self.fixture.result()
+        self.assertTrue(any(f["code"] == "C11" and f["severity"] == "error" for f in result["findings"]))
+        with patch.object(CHECK, "check", return_value=result), \
+                redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+            self.assertEqual(CHECK.main([]), 1)
+
+    def test_unreadable_safety_guide_cannot_bypass_operational_checks_via_cache(self):
+        name = "docs/guides/guide-probe-validation.md"
+        for value in (b"\xff\n", b"# Guide\n\xff"):
+            self.fixture.put(name, value)
+            result = self.fixture.result()
+            self.assertTrue(any(f["code"] == "C11" and f["severity"] == "error"
+                                for f in result["findings"]), result)
+            with patch.object(CHECK, "check", return_value=result), \
+                    redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+                self.assertEqual(CHECK.main([]), 1)
+
 
 if __name__ == "__main__":
     suite = unittest.defaultTestLoader.loadTestsFromTestCase(CurrentStructureTests)

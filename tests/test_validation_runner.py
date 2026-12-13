@@ -209,6 +209,16 @@ class PlanningTests(unittest.TestCase):
                 redirect_stdout(output):
             self.assertEqual(runner.main(["--profile", "affected", "--execute", "--actor", "implementer"]), 17)
 
+    def test_instruction_only_cli_reports_no_checks_without_execution(self):
+        runner = load_runner()
+        selected = {"execution_status": "EMPTY", "commands": [],
+                    "classifications": [{"path": "AGENTS.md", "classification": "instruction change"}]}
+        with mock.patch.object(runner, "plan", return_value=selected), \
+                mock.patch.object(runner, "execute", side_effect=AssertionError("unnecessary execution")), \
+                redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(runner.main(["--profile", "affected", "--execute", "--actor", "user"]), 0)
+        self.assertIn("NO CHECKS", output.getvalue())
+
 
 def temp_base():
     preferred = Path("/tmp/opencode")
@@ -252,9 +262,9 @@ class FixtureTests(unittest.TestCase):
         return code
 
     def report(self):
-        paths = list((self.root / "artifacts/validation-runs").glob("*/results.json"))
-        self.assertEqual(len(paths), 1)
-        return json.loads(paths[0].read_text()), paths[0].parent
+        profile = self.system.reports[-1].get("selection", {}).get("profile", "fixture")
+        directory = self.root / ("artifacts/validation/latest-" + profile)
+        return json.loads((directory / "results.json").read_text()), directory
 
     def test_serial_success_full_streams_argv_identity_atomic_reports(self):
         probes = self.manifest(
@@ -265,7 +275,7 @@ class FixtureTests(unittest.TestCase):
         self.assertEqual(self.run_fixtures(probes), 0)
         report, directory = self.report()
         self.assertEqual(report["status"], "PASS")
-        self.assertEqual(report["schema_version"], 1)
+        self.assertEqual(report["schema_version"], 2)
         self.assertIn("DECLARED_ONLY", report["attribution"])
         self.assertEqual(report["actor"], "implementer")
         self.assertEqual(report["manifest"], self.runner.identity(probes))
@@ -281,10 +291,13 @@ class FixtureTests(unittest.TestCase):
             self.assertEqual(item["exit_code"], 0)
             self.assertGreaterEqual(item["duration_seconds"], 0)
             self.assertLessEqual(item["started_at"], item["ended_at"])
-        for key in ("input_before", "input_after"):
-            ref = report[key]
-            self.assertEqual(hashlib.sha256((directory / ref["path"]).read_bytes()).hexdigest(), ref["sha256"])
-        self.assertEqual(report["input_before"]["sha256"], report["input_after"]["sha256"])
+        self.assertNotIn("input_before", report)
+        self.assertNotIn("input_after", report)
+        self.assertTrue(report["input_stable"])
+        self.assertEqual(report["scope"]["head"], "fixture-head")
+        self.assertEqual({p.name for p in directory.iterdir()},
+                         {"results.json", "probe_0.stdout.log", "probe_0.stderr.log",
+                          "probe_1.stdout.log", "probe_1.stderr.log"})
         states = [[e["status"] for e in r["commands"]] for r in self.system.reports]
         self.assertEqual(states[0], ["NOT_RUN", "NOT_RUN"])
         for state in (["RUNNING", "NOT_RUN"], ["PASS", "NOT_RUN"], ["PASS", "RUNNING"], ["PASS", "PASS"]):
@@ -396,6 +409,20 @@ class FixtureTests(unittest.TestCase):
         self.assertIsNone(report["commands"][1]["stdout"])
         self.assertFalse((directory / "probe_1.stdout.log").exists())
         self.assertEqual(len(self.system.children), 1)
+
+    def test_advisory_failure_is_visible_but_does_not_block_required_checks(self):
+        manifest = self.manifest("raise SystemExit(2)", "print('required check')")
+        selected = {"profile": "affected", "execution_status": "READY", "commands": [
+            {"id": name, "requested_argv": list(argv), "reasons": ["fixture"],
+             "layer": "static", "advisory": i == 0}
+            for i, (name, argv) in enumerate(manifest)]}
+        with mock.patch.object(self.runner, "plan", return_value=selected), redirect_stdout(io.StringIO()):
+            self.assertEqual(self.runner.execute(self.root, "implementer", _plan=selected,
+                                                _system=self.system), 0)
+        report, _ = self.report()
+        self.assertEqual(report["status"], "PASS")
+        self.assertEqual([c["status"] for c in report["commands"]], ["WARN", "PASS"])
+        self.assertIn("advisory check failed", report["reasons"][0])
 
     def test_current_checker_failure_stays_visible_and_historical_context_is_not_a_command(self):
         path = "tools/check_current_structure.py"
@@ -540,7 +567,11 @@ class FixtureTests(unittest.TestCase):
                     original(self.system, directory, report)
                 self.system.write_report = fail_write
                 previous_children = len(self.system.children)
-                self.assertEqual(self.run_fixtures(self.manifest("pass")), 2)
+                # Keep fault cases independent: a failed report can leave an unrecorded
+                # stream, which must be preserved rather than guessed to be runner-owned.
+                manifest = (("report_failure_" + str(target),
+                             (sys.executable, "-B", "-c", "pass")),)
+                self.assertEqual(self.run_fixtures(manifest), 2)
                 self.assertEqual(len(calls), target)
                 self.assertNotIn('"status": "PASS"', self.output)
                 if target <= 3:
@@ -548,17 +579,14 @@ class FixtureTests(unittest.TestCase):
                 else:
                     self.assertEqual(len(self.system.children), previous_children + 1)
 
-    def test_snapshot_file_write_failures_never_pass(self):
-        original = self.runner.save_snapshot
-        for target in ("input-before.json", "input-after.json"):
-            def fail_write(directory, name, value):
-                if name == target:
-                    raise OSError("controlled snapshot write failure")
-                return original(directory, name, value)
-            with self.subTest(target=target), \
-                    mock.patch.object(self.runner, "save_snapshot", side_effect=fail_write):
-                self.assertEqual(self.run_fixtures(), 2)
-                self.assertNotIn('"status": "PASS"', self.output)
+    def test_no_input_inventories_or_source_copies_are_persisted(self):
+        self.assertEqual(self.run_fixtures(), 0)
+        report, directory = self.report()
+        self.assertTrue(report["input_stable"])
+        self.assertNotIn("files", report)
+        self.assertTrue(all(p.name == "results.json" or p.name.endswith(".log")
+                            for p in directory.iterdir()))
+        self.assertFalse((self.root / "artifacts/validation-runs").exists())
 
     def test_atomic_replace_error_keeps_previous_report(self):
         directory = self.root / "owned"
@@ -582,16 +610,102 @@ class FixtureTests(unittest.TestCase):
         self.assertEqual((directory / "probe_0.stdout.log").read_bytes(), b"existing evidence")
         self.assertEqual(self.system.children, [])
 
-    def test_unique_runs_and_no_reuse(self):
+    def test_latest_attempt_replaces_old_results_and_logs_without_accumulation(self):
         self.assertEqual(self.run_fixtures(), 0)
         first, directory = self.report()
-        frozen = {p.name: p.read_bytes() for p in directory.iterdir()}
+        self.assertTrue((directory / "probe_1.stdout.log").exists())
+        (directory / "user-note.txt").write_text("preserve unfamiliar output")
+        (directory / "manual.stdout.log").write_text("not a runner-owned log")
+        (directory / "manual.stderr.log").write_text("also not runner-owned")
+        self.assertEqual(self.run_fixtures(self.manifest("raise SystemExit(8)")), 1)
+        latest, same_directory = self.report()
+        self.assertEqual(directory, same_directory)
+        self.assertNotEqual(first["run_id"], latest["run_id"])
+        self.assertEqual(latest["status"], "FAIL")
+        self.assertEqual(len(list(directory.parent.iterdir())), 1)
+        self.assertFalse((directory / "probe_1.stdout.log").exists())
+        self.assertEqual((directory / "user-note.txt").read_text(), "preserve unfamiliar output")
+        self.assertEqual((directory / "manual.stdout.log").read_text(), "not a runner-owned log")
+        self.assertEqual((directory / "manual.stderr.log").read_text(), "also not runner-owned")
+        self.assertFalse((directory / ".running.lock").exists())
+
+    def test_failed_lock_write_releases_ownership_and_allows_next_attempt(self):
+        original = self.runner.Path.open
+        for error, expected in ((OSError("fixture write failure"), 2), (KeyboardInterrupt(), 130)):
+            class FailedWrite:
+                def __init__(self, stream):
+                    self.stream = stream
+                def __enter__(self):
+                    return self
+                def __exit__(self, *args):
+                    self.stream.close()
+                def write(self, data):
+                    raise error
+            def fail_lock_write(path, *args, **kwargs):
+                stream = original(path, *args, **kwargs)
+                return FailedWrite(stream) if path.name == ".running.lock" else stream
+            with self.subTest(error=type(error).__name__), \
+                    mock.patch.object(self.runner.Path, "open", fail_lock_write):
+                self.assertEqual(self.run_fixtures(), expected)
+            lock = self.root / "artifacts/validation/latest-fixture/.running.lock"
+            self.assertFalse(lock.exists())
+            self.assertEqual(self.run_fixtures(), 0)
+
+    def test_unrecognized_summary_or_forged_log_reference_preserves_outputs(self):
         self.assertEqual(self.run_fixtures(), 0)
-        self.assertEqual(len(list(directory.parent.iterdir())), 2)
-        self.assertEqual({p.name: p.read_bytes() for p in directory.iterdir()}, frozen)
-        self.system.fixed_id = first["run_id"]
+        report, directory = self.report()
+        manual = directory / "manual.stdout.log"
+        manual.write_text("preserve")
+        for altered in ({"status": "personal note"}, dict(report, commands=[
+                dict(report["commands"][0], stdout="manual.stdout.log")])):
+            summary = directory / "results.json"
+            summary.write_text(json.dumps(altered))
+            before = summary.read_bytes()
+            children = len(self.system.children)
+            self.assertEqual(self.run_fixtures(), 2)
+            self.assertEqual(len(self.system.children), children)
+            self.assertEqual(summary.read_bytes(), before)
+            self.assertEqual(manual.read_text(), "preserve")
+
+    def test_active_output_lock_blocks_without_overwriting_another_attempt(self):
+        self.assertEqual(self.run_fixtures(), 0)
+        _, directory = self.report()
+        prior = (directory / "results.json").read_bytes()
+        lock = directory / ".running.lock"
+        lock.write_text("another-active-run")
+        children = len(self.system.children)
         self.assertEqual(self.run_fixtures(), 2)
-        self.assertEqual({p.name: p.read_bytes() for p in directory.iterdir()}, frozen)
+        self.assertEqual(len(self.system.children), children)
+        self.assertEqual(lock.read_text(), "another-active-run")
+        self.assertEqual((directory / "results.json").read_bytes(), prior)
+
+    def test_replacing_outputs_rejects_symlinks_without_following_them(self):
+        self.assertEqual(self.run_fixtures(), 0)
+        _, directory = self.report()
+        target = self.root / "preserved.txt"
+        target.write_text("preserve")
+        log = directory / "probe_0.stdout.log"
+        log.unlink()
+        log.symlink_to(target)
+        children = len(self.system.children)
+        self.assertEqual(self.run_fixtures(), 2)
+        self.assertEqual(len(self.system.children), children)
+        self.assertEqual(target.read_text(), "preserve")
+        self.assertTrue(log.is_symlink())
+        self.assertFalse((directory / ".running.lock").exists())
+
+    def test_latest_results_are_separate_for_each_profile(self):
+        manifest = self.manifest("pass")
+        for profile in ("unit", "integration"):
+            selected = {"profile": profile, "execution_status": "READY", "commands": [
+                {"id": manifest[0][0], "requested_argv": list(manifest[0][1]),
+                 "reasons": ["fixture"], "layer": profile}]}
+            with mock.patch.object(self.runner, "plan", return_value=selected), redirect_stdout(io.StringIO()):
+                self.assertEqual(self.runner.execute(self.root, "implementer", _plan=selected,
+                                                    _system=self.system), 0)
+        for profile in ("unit", "integration"):
+            path = self.root / ("artifacts/validation/latest-" + profile + "/results.json")
+            self.assertEqual(json.loads(path.read_text())["selection"]["profile"], profile)
 
     def test_output_ignore_failure_has_no_outputs(self):
         self.system.ignore_error = True
@@ -611,10 +725,9 @@ class FixtureTests(unittest.TestCase):
         self.assertEqual(self.system.children, [])
 
     def test_output_run_symlink_and_escape(self):
-        parent = self.root / "artifacts/validation-runs"
+        parent = self.root / "artifacts/validation"
         parent.mkdir(parents=True)
-        self.system.fixed_id = "collision"
-        (parent / "collision").symlink_to(self.root, target_is_directory=True)
+        (parent / "latest-fixture").symlink_to(self.root, target_is_directory=True)
         self.assertEqual(self.run_fixtures(), 2)
         self.system.fixed_id = "../../../escape"
         self.assertEqual(self.run_fixtures(), 2)
@@ -622,7 +735,7 @@ class FixtureTests(unittest.TestCase):
 
     def test_output_second_ancestor_symlink_is_rejected(self):
         (self.root / "artifacts").mkdir()
-        (self.root / "artifacts/validation-runs").symlink_to(self.root, target_is_directory=True)
+        (self.root / "artifacts/validation").symlink_to(self.root, target_is_directory=True)
         self.assertEqual(self.run_fixtures(), 2)
         self.assertEqual(self.system.children, [])
 
@@ -894,15 +1007,17 @@ class CatalogTests(unittest.TestCase):
         self.system.git.side_effect = git
         return queries
 
-    def assert_instruction_blocked_before_children(self, source):
+    def assert_instruction_classification(self, source):
         selected = self.plan(hints=["docs/additive.md"])
-        self.assertEqual(selected["execution_status"], "BLOCKED", selected)
-        self.assertIn("instruction/release input requires primary classification: " + source, selected["reasons"])
         self.assertEqual(len(self.system.git.call_args_list), 3)
-        with mock.patch.object(self.runner.System, "popen", side_effect=AssertionError("test child launched")), \
-                mock.patch.object(self.runner, "new_directory", side_effect=AssertionError("execution output created")), \
-                redirect_stdout(io.StringIO()):
-            self.assertEqual(self.runner.execute(self.root, "implementer", _plan=selected), 2)
+        if source.startswith(".github/"):
+            self.assertEqual(selected["execution_status"], "BLOCKED", selected)
+            self.assertIn("release input requires primary classification: " + source, selected["reasons"])
+        else:
+            self.assertEqual(selected["execution_status"], "EMPTY", selected)
+            self.assertEqual(selected["commands"], [])
+            notice = next(c for c in selected["classifications"] if c["path"] == source)
+            self.assertIn("instruction change", notice["classification"])
 
     def test_rename_instruction_or_workflow_source_to_allowed_docs_blocks_before_children(self):
         for source in ("AGENTS.md", ".github/workflows/check.yml", ".opencode/agents/implementer.md"):
@@ -911,7 +1026,7 @@ class CatalogTests(unittest.TestCase):
                     # --no-renames emits both deletion/source and addition/destination names.
                     data = (source + "\0docs/renamed.md\0").encode()
                     self.changed_inventory(**{phase: data})
-                    self.assert_instruction_blocked_before_children(source)
+                    self.assert_instruction_classification(source)
 
     def test_staged_reverted_instruction_changes_cannot_cancel_before_classification(self):
         for source in ("AGENTS.md", ".github/workflows/check.yml", ".opencode/agents/implementer.md"):
@@ -919,7 +1034,16 @@ class CatalogTests(unittest.TestCase):
                 # HEAD and working bytes agree; index differs. A combined HEAD->working diff is empty.
                 data = (source + "\0").encode()
                 self.changed_inventory(staged=data, unstaged=data)
-                self.assert_instruction_blocked_before_children(source)
+                self.assert_instruction_classification(source)
+
+    def test_instruction_changes_do_not_hide_simultaneous_affected_code(self):
+        self.changed_inventory(staged=b"AGENTS.md\0.opencode/agents/implementer.md\0",
+                               unstaged=b"CraftArmy/A.lua\0")
+        selected = self.plan()
+        self.assertEqual(selected["execution_status"], "READY", selected)
+        self.assertEqual([c["path"] for c in selected["commands"] if c["kind"] == "legacy_integration"],
+                         ["tests/first.lua", "tests/second.lua"])
+        self.assertEqual(len(selected["classifications"]), 2)
 
     def test_code_rename_endpoints_and_staged_reverted_code_stay_affected_with_untracked_hints(self):
         queries = self.changed_inventory(staged=b"CraftArmy/A.lua\0CraftArmy/B.lua\0",
@@ -954,8 +1078,8 @@ class CatalogTests(unittest.TestCase):
                 self.assertEqual(self.runner.execute(self.root, "implementer", _plan=plan), 2)
 
     def test_unmapped_changed_deleted_new_instruction_and_unsafe_inputs_block(self):
-        for path in ("CraftArmy/New.lua", "tests/test_new.py", "tools/new.sh", "AGENTS.md", ".github/a.yml",
-                     ".opencode/agents/implementer.md", "../x", "/x", "tests/./first.lua", "tests//first.lua",
+        for path in ("CraftArmy/New.lua", "tests/test_new.py", "tools/new.sh", ".github/a.yml",
+                     "../x", "/x", "tests/./first.lua", "tests//first.lua",
                      "tests/first.lua/", "tests\\first.lua", "tests/vendor/../x", "artifacts/private.lua"):
             with self.subTest(path=path):
                 self.assertEqual(self.plan(hints=[path])["execution_status"], "BLOCKED")
@@ -1117,7 +1241,8 @@ class CatalogTests(unittest.TestCase):
             with self.subTest(path=path):
                 selected = self.plan(hints=[path])
                 if path == "AGENTS.md":
-                    self.assertEqual(selected["execution_status"], "BLOCKED")
+                    self.assertEqual(selected["execution_status"], "EMPTY")
+                    self.assertIn("instruction change", selected["classifications"][0]["classification"])
                     continue
                 self.assertEqual(selected["schema_version"], 4)
                 self.assertEqual(selected["execution_status"], "READY", selected)
@@ -1141,7 +1266,7 @@ class CatalogTests(unittest.TestCase):
 
     def test_unknown_code_and_instruction_still_block_with_current_doc_selection(self):
         self.current_checker_fixture()
-        for path in ("CraftArmy/Unmapped.lua", "tests/test_unknown.py", "AGENTS.md", ".github/check.yml"):
+        for path in ("CraftArmy/Unmapped.lua", "tests/test_unknown.py", ".github/check.yml"):
             with self.subTest(path=path):
                 selected = self.plan(hints=["README.md", path])
                 self.assertEqual(selected["execution_status"], "BLOCKED")
@@ -1956,13 +2081,13 @@ class ExtendedExecutionTests(unittest.TestCase):
                                                "--approve-extended", token]), 0)
         report, directory = self.report()
         self.assertEqual(report["status"], "PASS")
-        self.assertEqual(report["schema_version"], 1)
+        self.assertEqual(report["schema_version"], 2)
         self.assertEqual(report["selection"], selected)
         self.assertEqual(report["selection"]["schema_version"], 4)
         self.assertEqual(report["extended_approval"]["supplied_token"], token)
         self.assertEqual(report["extended_approval"]["scope"], selected["extended_approval"]["scope"])
         self.assertIn("not authenticated", report["extended_approval"]["attribution"])
-        self.assertEqual(report["input_before"]["sha256"], report["input_after"]["sha256"])
+        self.assertTrue(report["input_stable"])
         self.assertEqual(len(self.system.children), 3)
         self.assertEqual([c["requested_argv"] for c in report["commands"]],
                          [c["requested_argv"] for c in selected["commands"]])

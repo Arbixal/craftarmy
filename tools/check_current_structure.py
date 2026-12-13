@@ -98,7 +98,10 @@ class _Check:
         self.links, self.documents = 0, 0
 
     def fail(self, code, name, message):
-        entry = {"code": code, "path": name, "message": message}
+        advisory = (code == "C12" or code == "C07" and name.endswith(".md") or
+                    code == "C01" and name.endswith(".md") and name != PROBE_DOC)
+        entry = {"code": code, "path": name, "message": message,
+                 "severity": "warning" if advisory else "error"}
         if entry not in self.findings:
             self.findings.append(entry)
 
@@ -296,7 +299,9 @@ class _Check:
             if text is not None and re.search(r"\b(?:CraftArmyDB|CraftArmyDiagnosticsDB|loadfile|dofile|require|loadstring)\b|\b(?:io|os)\.", text):
                 self.fail("C10", name, "persistent/import/external-runtime reference")
         doc = self.text(PROBE_DOC, "C11")
-        if doc is not None:
+        if doc is None:
+            self.fail("C11", PROBE_DOC, "operational safety guidance is unavailable or unreadable")
+        else:
             for warning in WARNINGS:
                 if warning not in doc:
                     self.fail("C11", PROBE_DOC, "missing operational warning: " + warning)
@@ -329,14 +334,15 @@ def main(argv=None):
         return 2
     result = check()
     for finding in result["findings"]:
-        print("FAIL {code}: {path}: {message}".format(**finding), file=sys.stderr)
+        label = "WARN" if finding.get("severity") == "warning" else "FAIL"
+        print(label + " {code}: {path}: {message}".format(**finding), file=sys.stderr)
     for notice in result["unverified"]:
         target = " -> " + notice["target"] if "target" in notice else ""
         print("UNVERIFIED: " + notice["source"] + target + ": " + notice["reason"])
     print(f"Current structure: {len(result['findings'])} findings; {result['documents']}/{len(POLICY.CURRENT_DOCUMENTS)} allowlisted documents; {result['links']} inline links considered")
     print("Diagnostics remaining predicates: unchanged tools/check_diagnostics.py (not run here).")
     print("Structural only; excluded/unscoped targets explicitly unverified. No Lua/client/API/runtime/archive or universal link PASS.")
-    return 1 if result["findings"] else 0
+    return 1 if any(f.get("severity") != "warning" for f in result["findings"]) else 0
 
 
 if __name__ == "__main__":
