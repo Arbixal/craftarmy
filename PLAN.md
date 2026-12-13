@@ -36,6 +36,10 @@ an explicitly selected assignment belongs in TASKS; do not revive completed task
   gate ≤5min. Last complete post-TR06 full/extended observations were approximately
   26.54/30.49 minutes; these are host timings, not native performance or a controlled
   speedup comparison. Further optimization/final redesign acceptance remains unfinished.
+  The [latest full-run breakdown](docs/references/testing-redesign.md#latest-full-run-bottlenecks)
+  prioritizes dashboard/embedded selftests, then the shared legacy/native viewport family;
+  those three hosts consumed 63% of the gate. Cache/render suites follow. This is migration
+  prioritization, not authorization to reduce coverage or execute another extended batch.
 - **Finish quality validation after meaningful code changes:** relevant regression tests,
   independent implementation review, full normal validation and mapped extended checks.
   Every real extended batch still needs fresh user approval; reporting edits need no rerun.

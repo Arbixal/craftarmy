@@ -79,6 +79,70 @@ extended host timings were approximately26.54/30.49minutes; they are not control
 before/after measurements or native latency. Optimize overruns without losing protection.
 Use latest profile output for subsequent timings; no ongoing historical receipt collection.
 
+### Latest full-run bottlenecks
+
+Latest complete normal full observation: **2026-12-12**, run
+`20261212T121622Z-060ae5f800844fff889774b6d719a80f`, **PASS, 75/75 commands**.
+Gate wall time was **1,592.18s (26m 32s)**; summed child time **1,589.03s**,
+bookkeeping **3.15s**, and all three unit hosts together **0.053s**.
+The five-minute gate target was missed by **1,292.18s**. This is a host-level observation,
+not per-case profiling, a controlled speedup comparison or native performance evidence.
+
+| Normal host | Seconds | Share of gate |
+| --- | ---: | ---: |
+| `tests/dashboard.lua` | 369.28 | 23.2% |
+| `tests/legacy_ready_scroll.lua` | 349.41 | 21.9% |
+| `tests/native_viewport.lua` | 288.35 | 18.1% |
+| `tests/display_cache.lua` | 86.54 | 5.4% |
+| `tests/render_diff.lua` | 84.73 | 5.3% |
+| `tests/setter_allocation.lua` | 83.07 | 5.2% |
+| `tests/render_transactions.lua` | 80.20 | 5.0% |
+| `tests/integration/test_startup_recovery.lua` | 77.15 | 4.8% |
+| `tests/collection_continuity.lua` | 48.39 | 3.0% |
+| `tests/scroll_performance.lua` | 41.62 | 2.6% |
+| `tests/refresh_continuity.lua` | 37.53 | 2.4% |
+
+These eleven hosts account for **97.1%** of gate time. The top three account for
+**63.2% (16m 47s)**; even eliminating their entire cost would leave **9m 45s**,
+so splitting only those three cannot meet the target.
+
+Recommended next bounded migration choices, not active assignments:
+
+1. **Dashboard/embedded selftests:** `tests/dashboard.lua` runs the shipped
+   `SelfTests.Run()` as well as additional host checks. Separate minimal policy units,
+   representative lifecycle integration and mapped exhaustive matrices; coordinate with
+   production test-only code removal. The run does not isolate the cost of each component.
+2. **Shared viewport/scrolling family:** `legacy_ready_scroll.lua` extracts fixtures and
+   surfaces from `native_viewport.lua`, `refresh_continuity.lua` and production SelfTests,
+   uses private-upvalue lookup and debug hooks, and repeats rich account-size matrices.
+   `native_viewport.lua` also extracts shared fixture text and loads the shipped selftests.
+   Untangle reusable host fixtures before retiring either owner; retain normal fallback,
+   coalescing, publication/reentry, binding/hover and same-clock parity safety. Map exhaustive
+   growth/burst/instrumented workloads to required extended risks.
+3. **Cache/render family:** the four cache/render/allocation hosts above cost **334.54s**
+   combined. Preserve normal ownership/invalidation, throwing/reentrant refusal and physical
+   clearing/parity while separating pure policy and rich stress. The unresolved display-cache
+   SIGSEGV remains a distinct deferred risk, not explained by this timing.
+
+The already migrated startup integration remains a **77.15s** follow-up optimization
+candidate, not permission to discard its normal safety cases. Use the existing
+[family coverage proposals](test-categorisation.md#remaining-family-migrations--proposals-not-active-assignments)
+when settling each assignment; timing alone does not decide U/N/E ownership.
+
+Latest complete extended observation: run
+`20261212T124747Z-dc017c9b175b48ab90652b8420f49e34`, **PASS, 23/23 commands**,
+**1,829.64s (30m 30s)** gate time; the extended-only startup host took **216.02s**.
+Extended overlaps normal hosts and this was a separate observation: do not infer the
+extended-only cost by subtracting the two gates.
+
+Raw latest full/extended/unit results and command logs are retained under ignored
+`artifacts/validation/latest-<profile>/`; the latest affected output remains there too.
+Old source snapshots, candidate diffs, checkpoints and completed-run collections are removed.
+The unresolved crash's original result/log records remain in
+`artifacts/u22-comparison/writer/run-29/` and
+`artifacts/u22-comparison/source/primary-triage-{1,2,3}/`, without the old baseline source copy.
+These historical crash records are not executable validation dependencies or fresh PASS.
+
 Native API behavior, estimate accuracy and the deferred standalone Lua SIGSEGV are separate
 questions. A process crash is a failed/incomplete check, not a reason to retry into green.
 Ace remains deferred. Reporting-only edits need no runtime reruns or independent review.
