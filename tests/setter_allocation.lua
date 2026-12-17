@@ -2,32 +2,33 @@
 io.stdout:setvbuf("no")
 assert(#arg == 0 or (#arg == 1 and arg[1] == "--baseline"), "sole optional argument --baseline")
 local baseline = arg[1] == "--baseline"
-local function read(path)
-    local f = assert(io.open(path, "rb"))
-    local s = f:read("*a")
-    f:close()
-    return s
+local checks, passed, failed = 0, 0, 0
+local function check(v, why)
+    checks = checks + 1
+    assert(v, why or "check")
 end
--- ONLY the inspected U19 helper prefix, never its case list. This one loader
--- substitution selects the frozen Dashboard ONLY; no module body changes.
-local source = read("tests/legacy_ready_scroll.lua")
-local prefix = source:sub(1, assert(source:find('for _, path in ipairs({ "legacy", "fallback" }) do', 1, true)) - 1)
-local loader = 'assert(loadfile("CraftArmy/" .. name .. ".lua"))("CraftArmy", ns)'
-local a = assert(prefix:find(loader, 1, true))
-assert(not prefix:find(loader, a + #loader, true))
-prefix = prefix:sub(1, a - 1)
-    .. "assert(loadfile(baseline and name=='Dashboard' and "
-    .. "'artifacts/u21-comparison/CraftArmy__Dashboard.lua.preimage' or "
-    .. "'CraftArmy/'..name..'.lua'))('CraftArmy',ns)"
-    .. prefix:sub(a + #loader)
-local h = assert(loadstring("local baseline=...\n" .. prefix .. [[
-return {check=check,eq=eq,case=case,newview=newview,private=private,frame=frame,wheel=wheel,
- unchanged=unchanged,surface=surface,equivalent=equivalent,treeHovers=treeHovers,bounds=bounds,
- finish=function() print(string.format(
-     'U21: %d groups passed; %d failed; %d assertions (mocked local only)',passed,failed,checks)); if
-     failed>0 then os.exit(1) end end}
-]], "@U21-helper-only"))(baseline)
-local check, eq, case, private = h.check, h.eq, h.case, h.private
+local function eq(a, b, why)
+    check(a == b, (why or "equality") .. ": " .. tostring(a) .. " ~= " .. tostring(b))
+end
+local function case(name, body)
+    local ok, why = xpcall(body, debug.traceback)
+    if ok then
+        passed = passed + 1
+        print("PASS " .. name)
+    else
+        failed = failed + 1
+        print("FAIL " .. name .. "\n" .. why)
+    end
+end
+local Factory = assert(loadfile("tests/fixtures/legacy_viewport.lua"))()
+local h = Factory.New({ check = check, eq = eq, baseline = baseline })
+local private = h.private
+function h.finish()
+    print(string.format("U21: %d groups passed; %d failed; %d assertions (mocked local only)", passed, failed, checks))
+    if failed > 0 then
+        os.exit(1)
+    end
+end
 local function ledger(ui)
     return private(ui.Render, "setterLedger")
 end

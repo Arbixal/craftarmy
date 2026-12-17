@@ -2,10 +2,17 @@
 
 Policy: [PLAN D13](../PLAN.md#d13--meaningful-efficient-tests-through-one-maintained-runner-).
 Remaining outcomes: [roadmap](../PLAN.md#testing-redesign--current-engineering-priority).
-Active assignments: [TASKS](../TASKS.md). TR01–TR06 are complete; production test-only
+Active assignments: [TASKS](../TASKS.md). TR01–TR14 are complete; production test-only
 separation, further family migration and five-minute normal full target remain unfinished.
 
 ## One maintained runner
+
+The [public display-cache instrumentation](references/test-categorisation.md#public-display-cache-instrumentation)
+slice replaces private-upvalue counters with a shared public-boundary observer and focused
+LuaUnit helper coverage. The original cache cases remain in the legacy integration host;
+the whole family has not been migrated. Focused unit/cache qualification passes, without
+proof of a native SIGSEGV fix. The later G01 full/affected qualification includes the
+rewrite and all three mapped extended hosts, without claiming a crash fix.
 
 Use `tools/run_validation.py` for discovery, dependency/risk selection, progress, timing,
 logs/results. Exact CLI/schema/output/security: [tools guide](../tools/README.md).
@@ -23,8 +30,10 @@ independent review. Missing/unmapped code needs classification, not silent omiss
 | extended | All mapped high-risk suites including normal overlap; fresh approval per batch. |
 
 Targets: affected units ≤10s, all units ≤60s, complete normal gate ≤5min. Optimization targets,
-not cutoffs/permission to skip or relabel work. Last post-TR06 complete full/extended observations
-approximately 26.54/30.49 minutes were different host-profile runs, not controlled speedups.
+not cutoffs/permission to skip or relabel work. Latest final full took approximately
+30.15 minutes after G02; the freshly approved affected batch executing all three extended hosts
+took32.41 minutes. Both had stable inputs; latest six full-profile unit hosts took2.216s.
+These were different host-profile runs, not controlled speedups.
 Measure wall time including planning/preflight/memory-only drift/completion bookkeeping;
 child sums separate. Report failures/incomplete/unrun/overruns honestly, never raise limits
 or silently discard expensive checks. Local mocks/counters are not native API/FPS proof.
@@ -48,12 +57,20 @@ or silently discard expensive checks. Local mocks/counters are not native API/FP
 
 ## Current coverage and migration boundaries
 
-Three unit hosts: capabilities, item enchants and actual runtime-used
-`Dashboard.AdmitStartupRecovery`. Two migrated normal integration hosts: Cooking/Fishing
-full collection/storage/view/widget safety and startup. Sixteen standalone Lua suites still
-normal, including shipped extensive production SelfTests. Current plans:
-full 75 / integration 20 / unit 3 / extended 23, with 46 maintained Lua syntax inputs
+Six unit hosts: capabilities, item enchants, actual runtime-used
+`Dashboard.AdmitStartupRecovery`, Core numeric/graph validation, oversized-data safety and
+public display-count forwarding/restoration (the retained `test_model_counts_lifetime.lua`
+path no longer runs private-upvalue lifetime experiments).
+Seven normal integration hosts cover Cooking/Fishing
+full collection/storage/view/widget safety, startup, focused ready scrolling and shared
+viewport fixture/runtime contracts, plus Core/Storage copy ownership, native-failure and oversized-data safety.
+Sixteen standalone Lua suites still run normally, including
+shipped extensive production SelfTests. Current plans:
+full 106 / integration 25 / unit 6 / extended 31, with 69 maintained Lua syntax inputs
 (counts are descriptive, not permanent acceptance predicates). READY is not executed PASS.
+The [bounded remaining inventory](references/test-categorisation.md#remaining-migration-inventory)
+accounts for all current owners, registration groups, fixture closure and slow migrated hosts.
+Its priorities and proposed target layers are planning, not migration/deletion or run approval.
 
 Retired Cooking and startup paths have reviewed owners/coverage anchors in the catalog.
 Cooking: capabilities/enchants units + normal integration. Startup: unit/normal/mandatory
@@ -61,6 +78,77 @@ extended, with real lifecycle and rich/canonical cost/safety coverage. See
 [Cooking map](references/testing-redesign.md#tr02-coverage-map) and
 [startup map](references/test-categorisation.md#tr06-startup-retirement-mapping).
 Do not restore/reexecute old sources or add runnable aliases merely for another baseline.
+
+The [focused viewport map](references/test-categorisation.md#tr07-focused-viewport-and-scrolling)
+records the nine replaced case blocks, preserved domains/bounds and explicit lazy host
+fixtures. All are normal integration, not artificial policy units or extended-only moves.
+Old viewport/scroll owners retain their other cases; G01 foreign-source extraction is now detached.
+[G01 closure](references/test-categorisation.md#g01-implementation-closure) is complete:
+explicit setter/widget/runtime/rich/native supports replace foreign viewport-owner source
+acquisition, with owner-local case workers and actual dependency/risk routing. Independent
+source/closure and separator-fix reviews PASS. Corrected affected99/99 (all three mapped
+extended hosts) and normal full104/104 PASS, stable inputs. Runtime4/4, fixtures17/17,
+runner125 and all affected legacy hosts pass; cache76/76 retains4,412,648 assertions,
+all41 fine/50 phase pairs and empty stderr in both batches.
+
+The initial affected helper-join failure was corrected with an explicit newline, not
+relabelled as PASS or mistaken for SIGSEGV. G02 fixture/source decoupling and independent
+static review are now complete; normal full106/106 PASS in30m09s with stable inputs,
+runtime8/8, fixtures19/19, runner126/126 and repository lint/style PASS. Earlier failed/
+interrupted attempts are not relabelled PASS. Freshly approved affected101/101 PASS in32m25s
+includes all three mapped extended hosts; inputs stable, approvals consumed. Genuine Commands behavior and dashboard
+SelfTests.Run stay intact. No host retirement, whole testing
+redesign completion, measured speedup or native crash fix is implied.
+
+The [Core validation map](references/test-categorisation.md#tr08-core-validation-and-copy-ownership)
+records the bounded K5/K6 replacement. Independent static review, approved extended execution,
+final legacy-case deletion review and the post-deletion normal gate passed.
+The [remaining K5 merge/atomicity map](references/test-categorisation.md#tr09-remaining-k5-merge-and-atomicity)
+records TR09's four replacements, all normal, with nested equipment ownership and exact
+malformed/scope refusal protection. Independent static coverage/deletion review and primary
+normal/approved-extended gates passed.
+
+The [K7 oversized-data safety map](references/test-categorisation.md#tr10-k7-oversized-data-safety)
+records dedicated normal unit/integration and required extended owners. Authored native
+streams and exact raw-search limits replace the copied walker, with meaningful same-instance
+fault restoration. Independent static coverage/deletion review, approved affected execution
+and final normal full passed. Dashboard keeps its unchanged runner/owner, without the old
+supplement/helper dependency. Earlier Core-related cases and production selftest packaging remain.
+
+The [finite-number/integer map](references/test-categorisation.md#tr11-finite-number-and-integer-policy)
+records TR11's two R4 registrations moved into existing normal Core units, including
+actual-host nonfinite rejection, native strict dispatch and same-instance fault/restoration.
+Independent coverage/deletion reviews, freshly approved affected90/90 and final full95/95
+passed. Shared samples, other R4 cases and dashboard runner remain; suite counts are unchanged.
+
+The [typed nonfinite map](references/test-categorisation.md#tr12-typed-nonfinite-payload-rejection)
+records TR12's eight typed leaves across NaN/both infinities and active/archive/incoming
+lifecycle: all72 combinations remain normal in existing Core integration, with real
+ViewModel refusal/attention checks and23 fault/restoration probes. Independent coverage/
+deletion reviews, freshly approved affected90/90 and final full95/95 passed. The77-line
+registration and17 lines of exclusive helpers are removed; shared fixtures/adjacent cases
+remain. Dependency-selection and user-approved deterministic UTC fixture regressions pass;
+production runner/clock behavior is unchanged.
+
+The [malformed typed payload map](references/test-categorisation.md#tr13-malformed-typed-payload-rejection)
+records TR13's39 corruptions across active/archive/incoming and five invalid dynamic keys,
+all normal in existing Core integration with26 fault/restoration probes. Independent static
+coverage/deletion reviews and freshly approved affected90/90 pass. Only the two qualified
+registrations and exclusive helper (244 lines) are removed. The explicitly requested later
+post-retirement normal replay passed95/95, with Core integration41/41. Earlier display-cache
+SIGSEGV failures remain real failures, not relabelled successes or proof of a fix.
+
+The [identity-label/zero-false map](references/test-categorisation.md#tr14-identity-label-refusal-and-zerofalse-preservation)
+records TR14's ten malformed-label domains, optional/required label semantics, four exact
+typed leaves and real Commands failed/valid startup, all normal in existing Core integration
+with22 fault/restoration probes. Static coverage/deletion reviews and freshly approved
+affected90/90 pass; only the54-line registration is removed. Genuine Commands/Collectors/
+Dashboard/Knowledge edges and selection regressions are retained. The latest approved
+post-retirement memory-monitored normal run passed95/95 in1,771.959s, stable inputs;
+Core integration41/41 passed in0.826s and display-cache76/76 passed with all41 fine pairs. The earlier
+failure log is preserved at `/tmp/opencode/craftarmy-cache-prior-failure-578vgvon.log`; its
+last flushed marker identifies the96-row comparison case, not the faulting operation.
+The crash remains unresolved and no automatic retry is approved.
 
 Admission units cover callbacks/raw-map/clock policy, not actual UI arming/consumption/
 native retirement/ordinary later-clock-loss build. Normal startup uses 17 rich rows and genuine

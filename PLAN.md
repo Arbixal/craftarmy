@@ -21,24 +21,66 @@ an explicitly selected assignment belongs in TASKS; do not revive completed task
 
 ### Testing redesign — current engineering priority
 
-- **Continue meaningful test migration:** foundation, current structural gates, Cooking/
-  Fishing replacement, admission units and startup unit/integration/extended split are done
-  (TR01–TR06). The remaining sixteen standalone Lua suites still need incremental behavior/
-  risk-based decomposition where worthwhile. Prioritize repeated rich fixture construction,
-  source-text extraction/private-binding coupling and unnecessarily exhaustive normal work.
-  Preserve representative negative/safety cases and required extended risk coverage.
-- **Separate production test code:** move pure fixtures/selftest runner and test-only scan
-  measurement out of `CraftArmy/SelfTests.lua`, production commands, startup and packaging.
-  Preserve real acquisition, Knowledge capture, batching and saved-data validation.
-  Optional `CraftArmy_Tests`/`/catest` is only for justified client-only checks, never autorun.
-  Leave Diagnostics and GuideProbe functionality/selftests intact.
+- **Execute the bounded migration roadmap, one selected slice at a time:** the
+  [source-backed remaining inventory](docs/references/test-categorisation.md#remaining-migration-inventory)
+  accounts for every live owner and registration group, priorities, proposed unit/normal/
+  extended boundaries, fixture consumers and retirement criteria. Initial group-level
+  categorisation is complete; detailed assertion/fixture equivalence is settled and reviewed
+  per selected chunk, not claimed complete by inventorying titles. Of sixteen legacy owners,
+  fourteen remain migration owners; the Diagnostics/GuideProbe launchers and their full shared
+  registries are deliberately retained. No implementation assignment or run approval follows.
+- **P1 — coupling and dominant costs:** G01 viewport fixture adoption is complete; G02
+  replaces profession/collector/embedded fixture roots through explicit producer+consumer
+  adoption. G02 implementation, independent static review, normal full106/106 and freshly
+  approved affected101/101 qualification (all three extended hosts) are complete. The user selected complete
+  G02 adoption before validation;
+  current assignment and review/qualification status live in TASKS. Explicit lazy profession/
+  collector supports and shared-schema1 rich seeds replace acquisition, while genuine
+  Commands behavior and the dashboard selftest runner remain for G03. This does not
+  authorize extended execution or semantic case/host retirement.
+  B27 eight-pack→B29 seed is the key embedded fixture
+  seam, with B32/B33 small safety/batching alternatives once their fixtures are settled.
+  Continue B-family dashboard decomposition and L/S/N viewport chunks, especially N08–N10
+  publication/repair/LAST-input. Cache C01–C05, render
+  D01–D05/T01–T05 and setter A01–A04 follow within the same priority band. Independent slices
+  need only their actual fixture dependencies, not completion of an entire family.
+- **P2 — complete remaining behavior and speed work:** H/Q/F continuity, P01–P13 profession
+  slices, O01/O02 slow migrated startup/ready-scroll hosts, and G04 owner/helper retirement
+  and measured final acceptance. Preserve all distinct normal failure/ownership predicates,
+  exact thresholds and reviewed risk-mapped exhaustive coverage.
+- **P3 — optional development-host organization:** X/J inventory groups account for all
+  Diagnostics/GuideProbe tests, including late refinements. Keep their shared in-client
+  functionality/selftests intact; they are not production-selftest-removal backlog.
+- **Separate production test code (G03):** after the relevant embedded replacements and source
+  consumers detach, move pure fixtures/selftest runner and test-only scan measurement out of
+  `CraftArmy/SelfTests.lua`, production commands, startup and packaging. Preserve real
+  acquisition, Knowledge capture, batching and saved-data validation. Optional
+  `CraftArmy_Tests`/`/catest` is only for justified client-only checks, never autorun.
+- **Retain accepted migration coverage:** TR01–TR14 foundation, Cooking/Fishing, startup,
+  focused viewport, K5/K6/K7 and numeric/typed/identity safety replacements are complete;
+  mappings and qualification boundaries remain in the [test map](docs/references/test-categorisation.md).
+  The public cache observer rewrite is separately qualified, not whole-cache migration or a
+  diagnosed native crash fix. Other Core/Knowledge/embedded cases and whole-dashboard
+  retirement remain in the inventory. G01 is implemented, independently source-reviewed
+  and qualified by corrected affected99/99 (all three mapped extended hosts) and normal
+  full104/104, both inputs stable. Explicit runtime/scroll/native supports replace all
+  cross-G01 owner-source acquisition while retaining cases, live bindings and diagnostics.
+  The initial cache helper join compile failure was corrected and reviewed, not relabelled
+  as PASS. G02 now replaces embedded K09 and profession/collector fixture acquisition,
+  removing incidental SelfTests/Commands loads; normal full106/106 and approved affected101/101 PASS.
+  Genuine Commands coverage and dashboard SelfTests.Run remain. No host retirement,
+  production separation, measured speedup or native crash fix follows.
+  Keep unresolved crash pointers and actual failures.
 - **Reach the runtime targets:** affected units ≤10s, all units ≤60s, complete normal full
-  gate ≤5min. Last complete post-TR06 full/extended observations were approximately
-  26.54/30.49 minutes; these are host timings, not native performance or a controlled
-  speedup comparison. Further optimization/final redesign acceptance remains unfinished.
+    gate ≤5min. Latest complete normal full took approximately30.15 minutes after G02;
+    the latest approved affected batch with all three extended hosts took32.41 minutes.
+    Both had stable inputs; latest six unit hosts totaled2.216s in full.
+    These are host timings,
+  not native performance or a controlled speedup comparison. Further optimization/final
+  redesign acceptance remains unfinished.
   The [latest full-run breakdown](docs/references/testing-redesign.md#latest-full-run-bottlenecks)
   prioritizes dashboard/embedded selftests, then the shared legacy/native viewport family;
-  those three hosts consumed 63% of the gate. Cache/render suites follow. This is migration
+  those three hosts consumed 60% of the gate. Cache/render suites follow. This is migration
   prioritization, not authorization to reduce coverage or execute another extended batch.
 - **Finish quality validation after meaningful code changes:** relevant regression tests,
   independent implementation review, full normal validation and mapped extended checks.
@@ -102,9 +144,52 @@ Facts and outstanding gaps: [feasibility](docs/guides/g01-feasibility.md),
 ### Known issues and evidence gaps
 
 - **Standalone Lua SIGSEGV:** intermittent display-cache process crashes reproduced against
-  both current and previously accepted Dashboard sources; cause unknown. Investigation is
-  explicitly deferred, not resolved and not a guide-planning prerequisite. No speculative
-  addon/runtime fix, debugger/package installation or automatic retry is implied.
+   both current and previously accepted Dashboard sources; cause unknown. User reopened
+   investigation after TR13's final normal gate hit the same symptom. Five focused GDB runs
+   did not reproduce it; a two-hour Memcheck run was incomplete with no reported memory errors.
+   Host-only flushed phase/case timing and live-heap diagnostics are implemented and reviewed;
+   the latest bounded three-attempt native batch passed76/76 each in259.807s without
+   reproducing the crash. An earlier post-TR14 normal gate reproduced SIGSEGV: last flushed
+   marker identifies the96-row cached/strict comparison case at `tests/display_cache.lua:145`.
+   Ordinary prints inside that case are buffered; their absence does not narrow the failing
+   operation. Diagnostic success does not qualify the failed full gate or explain the crash.
+   User then reopened bounded investigation:41 finer flushed operation checkpoints were
+   added only to that96-row case, preserving assertions/order. The explicitly requested same
+   full-normal sequence subsequently passed. Latest approved memory-monitored full passed
+   95/95 in1,771.959s with stable inputs, including display-cache76/76 and all41 fine pairs.
+   Validator RSS stayed approximately23MiB after startup; display-cache RSS high-water was
+   226.34MiB, settling at143.43MiB. Available memory stayed≥27.79GiB with no swap use,
+   PSI/allocation stalls or OOM kills. This run offers no evidence of system exhaustion or
+   accumulating validator memory, not proof against leaks/native defects or a crash fix.
+   Samples: `/tmp/opencode/craftarmy-memory-glklo78z/`.
+   The last failing execution remains preserved in
+    `/tmp/opencode/craftarmy-cache-prior-failure-578vgvon.log`.
+    The user subsequently supplied two valid WSL Lua cores, Git-ignored under
+    `artifacts/wsl-crash-*-_usr_bin_lua5.1-11.dmp`; embedded build IDs match installed Lua.
+    Both reconstruct the Lua caller as `Storage.lua:1743`, `catalogue(owned)`: the catalogue
+    upvalue points to the malformed test-only `modelCounts` counter wrapper installed at
+     pre-rewrite `tests/display_cache.lua:98`. Native dispatch attempts to execute its surviving prototype
+    address in non-executable heap memory. This narrows the immediate mechanism; a GC/
+    shared closed-upvalue lifetime/barrier issue is suspected, not proven. No production
+     defect or fix is established. A bounded pre-rewrite lifetime diagnostic passed16/16:
+     NOT REPRODUCED, not proof against the hypothesis. User chose safer test instrumentation:
+     shared `tests/fixtures/display_counts.lua` observes public constructor/record-request/
+     Step/Row/Active/Read boundaries, with no private-upvalue replacement. The accepted
+     contract is public-boundary zero work, not exact attempted-private-audit counts.
+     Independent cold/strict known-input controls and both-path catalogue-drift refusal remain.
+     Corrected qualification passed focused LuaUnit8/8 and legacy display-cache76/76 in92.184s,
+     retaining all41 fine checkpoint pairs. Production validation is unchanged; the removed
+     mechanism is not a diagnosed native fix, and other private injections remain out of scope.
+     Broader gates have not been rerun; the legacy cache family is not fully migrated.
+     [Core findings](docs/references/testing-redesign.md#native-core-observation).
+     [Focused regression](docs/references/testing-redesign.md#focused-wrapper-lifetime-regression).
+     [Public instrumentation](docs/references/test-categorisation.md#public-display-cache-instrumentation).
+   User directed independent test migration to continue, retaining the
+   timings and phase/case pointers for any recurrence; dedicated reproduction work is paused.
+   Any new failure must remain visible, never silently skipped or retried into success.
+   The external ASan build plan is cancelled. Preserve failure logs before proposing a fix.
+   No speculative addon/runtime fix, agent package installation or automatic full/extended
+   retry is implied; this remains unresolved, not a guide-planning prerequisite.
 - **Fishing permanent enchant:** applicability remains unverified, not ineligible; its
   missing-enchant warning stays disabled. Cooking's applicability/warning is accepted.
 - **API semantics:** authoritative roster absence/automatic unlearning is unsupported;

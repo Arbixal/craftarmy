@@ -11,12 +11,20 @@
 - **Lint:** `luacheck ./` (must pass before finishing any task)
 - **Stylecheck:** `stylua --check ./` (must pass before finishing any task)
 
-## Conventions & Gotchas
-- Use `living-plan` for requested design interviews and current-state planning maintenance.
-- Use `.opencode/agents/architect.md` to design solutions
-- Use `.opencode/agents/implementer.md` for settled implementation (one writer by default).
+## Specialist delegation
+- Delegate only when bounded specialist work adds value; do not require every task to pass through every agent.
+- Use `architect` to design solutions
+- Use `implementer` for settled implementation (one writer by default).
 - Use `agent-handoff` across every agent boundary
 - Before delegation, specify ownership, scope, dependencies, validation and report.
+- Use `explorer` for substantial repository discovery: locating relevant files, tracing behavior/dependencies, or identifying existing patterns. Keep small lookups with the primary.
+- Use `scaffolder` for repetitive boilerplate with settled contracts, explicit file ownership, and clear acceptance criteria. Do not delegate architectural choices or core business behavior to it.
+- The primary coordinates these assignments. Architect, Implementer, and Verifier do not launch children.
+- Keep one writer per working tree. Scaffolder finishes its assigned edits before Implementer continues; Implementer completes behavior and regression coverage.
+- Generated scaffolding is not validated implementation. Run applicable checks and retain required independent review.
+
+## Conventions & Gotchas
+- Use `living-plan` for requested design interviews and current-state planning maintenance.
 - A blocked piece blocks its dependents; only independent pieces may proceed.
 
 ## Boundaries

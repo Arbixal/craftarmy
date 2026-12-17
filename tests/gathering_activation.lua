@@ -1,20 +1,5 @@
 -- P02 standalone private fixtures. No native API/all-rank/timing proof or real snapshots.
-local NS = {}
-for _, name in ipairs({
-    "Core",
-    "Storage",
-    "Data",
-    "Knowledge",
-    "Collectors",
-    "KnowledgeCheck",
-    "Details",
-    "ViewModel",
-    "Dashboard",
-    "SelfTests",
-    "Commands",
-}) do
-    assert(loadfile("CraftArmy/" .. name .. ".lua"))("CraftArmy", NS)
-end
+local NS = assert(loadfile("tests/fixtures/viewport_runtime.lua"))().Modules()
 local C, D, S, K, V = NS.Core, NS.Data, NS.Storage, NS.Knowledge, NS.ViewModel
 local checks, passed, failed = 0, 0, 0
 local function check(ok, why)

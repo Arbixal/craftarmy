@@ -1,18 +1,5 @@
 -- U19 production callbacks with private rich fixtures. NOT client/API/FPS evidence.
 io.stdout:setvbuf("no")
-local function read(path)
-    local f = assert(io.open(path, "rb"))
-    local s = f:read("*a")
-    f:close()
-    return s
-end
-local function between(path, first, last)
-    local s = read(path)
-    local a = assert(s:find(first, 1, true), first)
-    local b = assert(s:find(last, a + #first, true), last)
-    assert(not s:find(first, a + #first, true), "unique helper boundary " .. first)
-    return s:sub(a, b - 1)
-end
 local checks, passed, failed = 0, 0, 0
 local function check(v, why)
     checks = checks + 1
@@ -48,51 +35,27 @@ local function modules()
     end
     return ns
 end
--- Stable textual boundaries; no old testcase bodies, SelfTests registration or
--- ignored investigation artifacts are executed to obtain fixture data.
-local widgetText = between("tests/refresh_continuity.lua", "local function widgets(e)", "\nlocal specs =")
-local widgetsFactory = assert(loadstring("local eq,check=...\n" .. widgetText .. "\nreturn widgets", "@U19-widgets"))
-local nativeText = between("tests/native_viewport.lua", "local legacyWidgets=widgets", "\nlocal function frame")
-local nativeFactory = assert(
-    loadstring("local widgets,eq,check=...\n" .. nativeText .. "\nreturn widgets,legacyWidgets", "@U19-native-widgets")
-)
-local surfaceText = between("tests/native_viewport.lua", "local function surface(", "\ncase('U16c all13 professions")
-local surface, equivalent = assert(
-    loadstring("local eq,check=...\n" .. surfaceText .. "\nreturn surface,equivalent", "@U19-surfaces")
-)(eq, check)
-local fixtureText = between("CraftArmy/SelfTests.lua", "local function fixtureAPI()", "\n-- U13 READ_GUARD BEGIN")
-    .. "\n"
-    .. between("CraftArmy/SelfTests.lua", "local function k2Fixture()", "\nlocal function k2Raw(")
-    .. "\n"
-    .. between(
-        "CraftArmy/SelfTests.lua",
-        "local specs = {\n        {\n            2909,\n            333,\n            9,\n            4056,",
-        "\n    local function active(c, s, id)"
-    )
-local seed = modules()
-local k2, k09, specs = assert(
-    loadstring(
-        "local NS,C,eq,character=...\n" .. fixtureText .. "\nreturn k2Fixture,fixture,specs",
-        "@U19-native-derived-fixtures"
-    )
-)(seed, seed.Core, eq, { guid = "U19-own", name = "Fixture", realm = "Fixture" })
-local packs = {}
-local apply = seed.Storage.Apply
-seed.Storage.Apply = function(db, who, id, obs, at, build)
-    local g, why = apply(db, who, id, obs, at, build)
-    if g then
-        packs[#packs + 1] = assert(seed.Core.Copy({ who, id, obs, at, build }))
+local Widgets = assert(loadfile("tests/fixtures/viewport_widgets.lua"))()
+local Accounts = assert(loadfile("tests/fixtures/viewport_accounts.lua"))()
+local Surface = assert(loadfile("tests/fixtures/viewport_surface.lua"))()
+-- Local adapters preserve helper signatures and positional returns for setter.
+local function widgetsFactory(assertEq)
+    return function(e)
+        Widgets.Legacy(e, assertEq)
     end
-    return g, why
 end
-local _, _, _, sc = k2()
-assert(sc:Scan())
-for _, spec in ipairs(specs) do
-    local _, _, _, c = k09(spec)
-    assert(c:Scan())
+local function nativeFactory(legacyWidgets, assertEq)
+    return function(e)
+        Widgets.Native(e, legacyWidgets, assertEq)
+    end, legacyWidgets
 end
-seed.Storage.Apply = apply
-eq(#packs, 8, "helper-derived packs")
+local function surface(ui)
+    return Surface.Surface(ui)
+end
+local function equivalent(a, b, path)
+    return Surface.Equivalent(a, b, eq, check, path)
+end
+local packs = Accounts.Packs(modules(), { guid = "U19-own", name = "Fixture", realm = "Fixture" }, eq)
 local function private(fn, name, seen)
     seen = seen or {}
     if type(fn) ~= "function" or seen[fn] then
@@ -594,82 +557,6 @@ for _, path in ipairs({ "legacy", "fallback" }) do
                 eq(s.Render, 1, "one drain")
                 eq(ui.offset, math.min(3, limit))
             end
-        end
-    end)
-    case("U19 numeric visibility source and precommit reentry latest wins " .. path, function()
-        for _, boundary in ipairs({ "finite", "visibility", "source", "round", "combat" }) do
-            local ui, e, _, _, _, ns = newview(48, path)
-            local t, key = ns.Core, "Finite"
-            if boundary == "visibility" then
-                t, key = ui.frame, "IsShown"
-            elseif boundary == "source" then
-                t, key = ns.Storage, "Check"
-            elseif boundary == "round" then
-                t, key = math, "floor"
-            elseif boundary == "combat" then
-                t, key = e, "InCombatLockdown"
-            end
-            local fired = false
-            if boundary == "combat" then
-                wheel(ui)
-            end
-            withHook(t, key, function(old)
-                return function(...)
-                    if not fired then
-                        fired = true
-                        ui:QueueScroll(17)
-                    end
-                    return old(...)
-                end
-            end, function()
-                if boundary == "combat" then
-                    frame(ui, 30)
-                else
-                    wheel(ui)
-                end
-            end)
-            check(fired, boundary)
-            eq(ui.offset, 0, "older request cannot commit " .. boundary)
-            frame(ui)
-            eq(ui.offset, 17, "replacement survives " .. boundary)
-        end
-        -- Accepted wheel must revoke drag BEFORE a fallible visibility call.
-        local ui = newview(48, path)
-        ui:QueueScroll(20)
-        withHook(ui.frame, "IsShown", function()
-            return function()
-                error("visibility unavailable")
-            end
-        end, function()
-            wheel(ui)
-        end)
-        frame(ui)
-        eq(ui.offset, 0)
-        -- Old-offset superseding request during an entered direct or dequeued move.
-        for _, direct in ipairs({ false, true }) do
-            ui = newview(48, path)
-            local fired = false
-            if not direct then
-                wheel(ui)
-            end
-            withHook(ui.frame, "IsShown", function(old)
-                return function(...)
-                    if not fired then
-                        fired = true
-                        ui:QueueScroll(0)
-                    end
-                    return old(...)
-                end
-            end, function()
-                if direct then
-                    ui:ScrollTo(3)
-                else
-                    frame(ui)
-                end
-            end)
-            check(fired)
-            frame(ui)
-            eq(ui.offset, 0, "old-offset request preserved")
         end
     end)
     case("U19 clock timer movement and postcommit next-frame queue " .. path, function()

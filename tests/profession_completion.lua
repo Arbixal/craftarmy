@@ -1,20 +1,5 @@
 -- P03 private synthetic fixtures only, never native API/build/neutral-query proof.
-local NS = {}
-for _, name in ipairs({
-    "Core",
-    "Storage",
-    "Data",
-    "Knowledge",
-    "Collectors",
-    "KnowledgeCheck",
-    "Details",
-    "ViewModel",
-    "Dashboard",
-    "SelfTests",
-    "Commands",
-}) do
-    assert(loadfile("CraftArmy/" .. name .. ".lua"))("CraftArmy", NS)
-end
+local NS = assert(loadfile("tests/fixtures/viewport_runtime.lua"))().Modules()
 local C, D, S, V = NS.Core, NS.Data, NS.Storage, NS.ViewModel
 local checks, passed, failed = 0, 0, 0
 local function check(ok, why)
