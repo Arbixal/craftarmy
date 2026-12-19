@@ -101,6 +101,12 @@ closure and already-migrated slow-host work. These are unassigned roadmap chunks
 authorization to migrate, move, delete or execute tests. Counts are static registration
 templates with closed loop domains, not invented runtime-expanded case totals.
 
+B29/B34/N08/N09/N10 are now implemented and independently source/coverage/deletion-reviewed.
+All replacements remain normal integration; shared legacy consumers and whole-owner
+retirement remain unfinished. Full normal qualification passes123/123 with stable inputs.
+Freshly approved affected qualification passes107/107 with stable inputs, including all
+three mapped extended hosts. The five migrations are complete; batch approval is consumed.
+
 The large `CraftArmy/SelfTests.lua` registers extensive fixtures inside the shipped addon.
 `Commands.lua` embeds selftest runner/measurement/startup mutual-exclusion behavior.
 Separate those test-only surfaces without removing ordinary scan, scheduling, cancellation,
@@ -110,8 +116,9 @@ GuideProbe are optional development modules whose selftests remain.
 ## Runtime and evidence policy
 
 Targets: affected units≤10s, all units≤60s, normal full≤5min. Latest complete full took
-approximately29.53 minutes after TR14; the approved affected batch executing all three extended
-hosts took30.40 minutes for TR14. These are not controlled before/after measurements or native latency.
+approximately30.80 minutes after B29/B34/N08–N10; the freshly approved affected batch
+executing all three extended hosts took27.67 minutes. Both qualification gates pass.
+These are not controlled before/after measurements or native latency.
 Optimize overruns without losing protection.
 Use latest profile output for subsequent timings; no ongoing historical receipt collection.
 
@@ -135,31 +142,30 @@ Retain the host's flushed timing/phase/case records for recurrence; preserve act
 results and obtain fresh approval for each mapped extended batch. Known-risk continuation is
 not permission to discard normal coverage or relabel earlier failed/unrun checks.
 
-Latest complete normal full observation after G02, run
-`20261217T044551Z-6d0b3ebd21e1471c83cd6a8df883519a`, **PASS, 106/106 commands**.
-Gate wall time was **1,809.26s (30m 09s)**; summed child time **1,805.57s**,
-bookkeeping **3.69s**, and all six unit hosts together **2.216s**.
-The five-minute gate target was missed by **1,509.26s**. Inputs remained stable. This is a host-level observation,
+Latest complete normal full observation after the five selected slices, run
+`20261218T084214Z-c6fc3518a8c249bda9fb28f7c3249370`, **PASS, 123/123 commands**.
+Gate wall time was **1,847.914s (30m48s)**; summed child time **1,843.624s**,
+bookkeeping **4.290s**, and all seven unit hosts together **2.207s**.
+The five-minute gate target was missed by **1,547.914s**. Inputs remained stable. This is a host-level observation,
 not per-case profiling, a controlled speedup comparison or native performance evidence.
 
 | Normal host | Seconds | Share of gate |
 | --- | ---: | ---: |
-| `tests/dashboard.lua` | 399.28 | 22.1% |
-| `tests/legacy_ready_scroll.lua` | 369.04 | 20.4% |
-| `tests/native_viewport.lua` | 289.30 | 16.0% |
-| `tests/render_diff.lua` | 98.30 | 5.4% |
-| `tests/setter_allocation.lua` | 96.39 | 5.3% |
-| `tests/display_cache.lua` | 94.20 | 5.2% |
-| `tests/render_transactions.lua` | 86.55 | 4.8% |
-| `tests/integration/test_startup_recovery.lua` | 84.00 | 4.6% |
-| `tests/integration/test_ready_scrolling.lua` | 67.53 | 3.7% |
-| `tests/collection_continuity.lua` | 50.58 | 2.8% |
-| `tests/refresh_continuity.lua` | 45.27 | 2.5% |
-| `tests/scroll_performance.lua` | 42.29 | 2.3% |
-| `tests/integration/test_viewport_fixtures.lua` | 25.41 | 1.4% |
+| `tests/dashboard.lua` | 351.13 | 19.0% |
+| `tests/legacy_ready_scroll.lua` | 342.74 | 18.5% |
+| `tests/native_viewport.lua` | 179.74 | 9.7% |
+| `tests/render_diff.lua` | 88.73 | 4.8% |
+| `tests/display_cache.lua` | 88.30 | 4.8% |
+| `tests/setter_allocation.lua` | 87.76 | 4.7% |
+| `tests/integration/test_startup_recovery.lua` | 83.51 | 4.5% |
+| `tests/integration/test_native_repair.lua` | 82.01 | 4.4% |
+| `tests/render_transactions.lua` | 79.69 | 4.3% |
+| `tests/integration/test_ready_scrolling.lua` | 66.47 | 3.6% |
+| `tests/integration/test_storage_migration.lua` | 56.33 | 3.0% |
+| `tests/integration/test_native_publication.lua` | 50.71 | 2.7% |
+| `tests/integration/test_native_input.lua` | 49.27 | 2.7% |
 
-The twelve slowest hosts account for **95.2%** of gate time. The top three account for
-**58.5% (17m 38s)**; even eliminating their entire cost would leave **12m 32s**,
+The top three account for **47.3% (14m34s)**; even eliminating their entire cost would leave **16m14s**,
 so splitting only those three cannot meet the target.
 
 Priority evidence for the [complete chunk roadmap](test-categorisation.md#remaining-migration-inventory),
@@ -182,36 +188,50 @@ not active assignments (the three broad choices below are no longer the inventor
    publication/repair, binding/hover and same-clock parity migration before retiring owners.
    Map exhaustive growth/burst/instrumented workloads to required extended risks only with
    representative normal safety and coverage review.
-3. **Cache/render family:** the four cache/render/allocation hosts above cost **375.44s**
+3. **Cache/render family:** the four cache/render/allocation hosts above cost **344.47s**
    combined. Preserve normal ownership/invalidation, throwing/reentrant refusal and physical
    clearing/parity while separating pure policy and rich stress. The unresolved display-cache
    SIGSEGV remains a distinct deferred risk, not explained by this timing.
 
-The already migrated startup and ready-scrolling integrations remain **84.00s/67.53s**
+The already migrated startup and ready-scrolling integrations remain **83.51s/66.47s**
 follow-up optimization chunks **O01/O02**, not permission to discard normal safety cases.
 Use G01/G02 for actual fixture-adoption dependencies and G03/G04 for production/retirement
 closure; timing alone does not decide U/N/E ownership. The current plan-only count is
-full106/unit6/integration25/extended31. The full above includes the public observer rewrite,
+full123/unit7/integration32/extended39. The full above includes the public observer rewrite,
 G01 and complete G02 producer/consumer adoption, including19 fixture and8 runtime contract
-methods plus126 runner regressions. Independent source review, normal qualification and
-freshly approved mapped G02 extended qualification pass. No owner retirement or
-measured speedup is established. Earlier G02 interrupted/failed checks were corrected
-before this freshly approved full run, not relabelled as passing attempts.
+methods plus131 runner regressions. B32 reuses existing Core/cooking supports for five
+normal ownership scenarios and15 fault probes; source/actual-deletion reviews and normal
+qualification pass. Freshly approved B32 affected92/92 PASS in1,386.848s (23m07s), stable
+inputs, includes all three mapped extended hosts; B32 qualification is complete. The
+affected run selected no unit hosts. B33 adds public batch policy units and genuine
+startup/publication integration, retaining all46/100/200×two-profession growth normal.
+Independent source/coverage and actual-deletion reviews PASS; primary Git scope confirms
+exactly510 B33 lines removed, retaining B34 and shared consumers. Reviewer shell access was
+denied, so scope/executions remain primary/implementer-attributed. The latest normal full includes
+B33 unit5/5, integration12/12 and24 fault/restoration probes; dashboard468/468 and cache76/76
+with4,412,648 assertions PASS. Freshly approved affected96/96 PASS in1,214.186s (20m14s),
+stable inputs, includes all three mapped extended hosts and both B33 hosts with24 probes.
+B33 qualification is complete; batch approval is consumed. B29/B34/N08–N10 pass38/37/20/29/18
+methods and44 probes in the latest normal full, with source/deletion reviews PASS;
+their freshly approved affected107/107 qualification also passes. No whole-owner retirement or
+measured speedup is established.
+The first B32 full attempt was terminated by a120s harness timeout; its user-approved single
+retry produced its B32 PASS. The incomplete attempt is not relabelled PASS.
 
 The initial consolidated affected attempt failed on a missing newline at the retained G02
 helper join (`endreturn`, not SIGSEGV). Its explicit separator correction passed independent
 review and focused/cache qualification; the corrected approved gates below are separate
 results, not a relabeling of that failure.
 
-Latest completed approved extended execution was **affected-profile**, run
-`20261217T051917Z-400167a64a424edf82e3b822b29177fa`, **PASS, 101/101 commands**,
-**1,944.873s (32m 25s)** gate time, stable inputs. K7 oversized-data extended took
-**0.445s** (4 methods); Core's extended repeated-alias method took **0.184s**; startup
-extended took **244.488s** (233 methods). It includes mapped normal/static overlap,
-not a separate execution of the current31-command extended profile.
-This qualifies G02 alongside source/closure review and normal full.
-Both affected/full cache executions passed76/76,4,412,648 assertions, all41 fine/50 phase
-pairs balanced and empty stderr. Earlier failed executions remain failures; these passing
+Latest completed approved extended execution is the **five-slice affected-profile** batch, run
+`20261218T102027Z-9a2a4bf0f8f44e5f9e30cb7639e5dab2`, **PASS, 107/107 commands**,
+**1,660.011s (27m40s)** gate time, stable inputs. K7 oversized-data extended took
+**0.447s** (4 methods); Core's extended repeated-alias method took **0.186s**; startup
+extended took **249.890s** (233 methods). It includes mapped normal/static overlap,
+not a separate execution of the current39-command extended profile.
+All five replacements and44 probes pass in this batch; affected unit time is0.008s.
+Both latest affected and full cache executions passed76/76,4,412,648 assertions and empty
+stderr. Earlier failed executions remain failures; these passing
 runs do not explain or repair the intermittent SIGSEGV. Latest outputs:
 `artifacts/validation/latest-full/` and `artifacts/validation/latest-affected/`.
 Do not infer extended-only cost by subtracting these different gates, or reuse batch approval.

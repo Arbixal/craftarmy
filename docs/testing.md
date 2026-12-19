@@ -31,8 +31,9 @@ independent review. Missing/unmapped code needs classification, not silent omiss
 
 Targets: affected units ≤10s, all units ≤60s, complete normal gate ≤5min. Optimization targets,
 not cutoffs/permission to skip or relabel work. Latest final full took approximately
-30.15 minutes after G02; the freshly approved affected batch executing all three extended hosts
-took32.41 minutes. Both had stable inputs; latest six full-profile unit hosts took2.216s.
+30.80 minutes after B29/B34/N08–N10; the freshly approved affected107 batch executing
+all three extended hosts took27.67 minutes. Both had stable inputs; latest seven full-profile
+unit hosts took2.207s, while affected's one unit host took0.008s.
 These were different host-profile runs, not controlled speedups.
 Measure wall time including planning/preflight/memory-only drift/completion bookkeeping;
 child sums separate. Report failures/incomplete/unrun/overruns honestly, never raise limits
@@ -57,16 +58,18 @@ or silently discard expensive checks. Local mocks/counters are not native API/FP
 
 ## Current coverage and migration boundaries
 
-Six unit hosts: capabilities, item enchants, actual runtime-used
+Seven unit hosts: capabilities, item enchants, actual runtime-used
 `Dashboard.AdmitStartupRecovery`, Core numeric/graph validation, oversized-data safety and
 public display-count forwarding/restoration (the retained `test_model_counts_lifetime.lua`
-path no longer runs private-upvalue lifetime experiments).
-Seven normal integration hosts cover Cooking/Fishing
+path no longer runs private-upvalue lifetime experiments), plus public Storage frame batching.
+Fourteen normal integration hosts cover Cooking/Fishing
 full collection/storage/view/widget safety, startup, focused ready scrolling and shared
-viewport fixture/runtime contracts, plus Core/Storage copy ownership, native-failure and oversized-data safety.
+viewport fixture/runtime contracts, plus Core/Storage copy ownership, native-failure,
+oversized-data safety, B32 registered-catalogue ownership, B33 startup/growth batching,
+B29 migration, B34 reentry and N08–N10 native publication/repair/input.
 Sixteen standalone Lua suites still run normally, including
 shipped extensive production SelfTests. Current plans:
-full 106 / integration 25 / unit 6 / extended 31, with 69 maintained Lua syntax inputs
+full 123 / integration 32 / unit 7 / extended 39, with 78 maintained Lua syntax inputs
 (counts are descriptive, not permanent acceptance predicates). READY is not executed PASS.
 The [bounded remaining inventory](references/test-categorisation.md#remaining-migration-inventory)
 accounts for all current owners, registration groups, fixture closure and slow migrated hosts.
@@ -99,6 +102,38 @@ interrupted attempts are not relabelled PASS. Freshly approved affected101/101 P
 includes all three mapped extended hosts; inputs stable, approvals consumed. Genuine Commands behavior and dashboard
 SelfTests.Run stay intact. No host retirement, whole testing
 redesign completion, measured speedup or native crash fix is implied.
+
+The [B32 ownership replacement](references/test-categorisation.md#b32-storage-ownership-migration)
+reuses existing Core/Storage and cooking fixture supports with tiny local authored inputs.
+All five catalogue/Details corruption domains stay normal, with successful reuse, rejected-write
+atomicity, touched-read refusal and15 fault probes. Independent source/actual-deletion reviews
+and final normal full108/108 PASS (29m51s); freshly approved affected92/92 PASS (23m07s)
+includes all three mapped extended hosts. Both inputs stable; the B32 host is6/6 in both.
+B32 qualification is complete.
+
+The [B33 batching replacement](references/test-categorisation.md#b33-batching-migration)
+uses existing public `Storage.NewFrameBatch` units and genuine startup/publication integration,
+with minimal authored failure inputs and explicit G02 packs only for46/100/200×two-profession
+normal growth. Independent source/coverage and actual-deletion reviews PASS; focused5/5 unit,
+12/12 integration and128/128 runner checks PASS with24 fault/restoration probes. Git scope and
+executions are primary/implementer-attributed because reviewer shell access was denied.
+Normal full112/112 PASS in34m28s, stable inputs, includes both B33 hosts and all24 probes.
+Freshly approved affected96/96 PASS in20m14s, stable inputs, includes all three mapped
+extended hosts and both B33 hosts with24 probes. B33 qualification is complete; approval
+is consumed. B34 has since been replaced separately; shared consumers remain. No
+whole-owner retirement or production separation follows.
+
+B29/B34/N08/N09/N10 replacements and independent source/coverage/actual-deletion reviews
+PASS. All behavior remains normal integration. Twelve embedded and nineteen native
+registration templates are removed, with shared S01/B35 and N01–N07/N11 consumers retained.
+Focused hosts pass38/37/20/29/18 methods with44 total intended RED/restored GREEN probes;
+the remaining native owner passes51 groups. The earlier combined smoke timed out and
+remains INTERRUPTED, not PASS; later corrected individual hosts passed separately.
+Full normal qualification passes123/123 in1,847.914s (30m48s), stable inputs, including all
+five hosts and44 probes, runner131/131, dashboard468/468, native51 groups and cache76/76.
+Freshly approved affected qualification passes107/107 in1,660.011s (27m40s), stable inputs,
+including all three existing extended hosts (4/1/233 methods), all five replacements and
+all44 probes. The five migrations are complete; approval is consumed, not reusable.
 
 The [Core validation map](references/test-categorisation.md#tr08-core-validation-and-copy-ownership)
 records the bounded K5/K6 replacement. Independent static review, approved extended execution,

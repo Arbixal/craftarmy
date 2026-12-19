@@ -6,7 +6,7 @@ Commands and safety: [runner guide](../../tools/README.md).
 
 ## Current coverage
 
-Six unit hosts, seven normal integration hosts (including shared viewport fixture contracts)
+Seven unit hosts, fourteen normal integration hosts (including shared viewport fixture contracts)
 and sixteen legacy standalone Lua suites remain. Startup and Core alias limits have required
 extended-only owners; oversized-data safety adds a third. All three executed in the latest
 freshly approved TR14 affected batch, before the public-instrumentation rewrite.
@@ -412,7 +412,8 @@ The later G01 widget/factory adoption (through2026-12-17) moves helpers and lift
 case strings into owner-local workers, shifting host line references below. Registration
 membership is retained; ranges are pre-adoption navigation aids, not current
 copy/delete boundaries; use live symbols for the selected chunk.
-All listed remaining chunks are **categorised/proposed, not migrated** unless marked retained.
+All listed remaining chunks are **categorised/proposed, not migrated** unless marked retained
+or explicitly replaced below.
 No current owner is awaiting initial group-level categorisation; each selected chunk still
 needs its detailed behavior/fixture contract and independent coverage review before migration.
 
@@ -460,10 +461,10 @@ used helper exports and preserve every affected consumer before retirement.
 ### Owner reconciliation and intentionally retained coverage
 
 Catalog: `tests/validation_catalog.json`; discovery: `tools/run_validation.py`.
-Plan-only discovery is READY: **33 normal owners = 6 unit + 7 integration + 16 legacy Lua
+Plan-only discovery is READY: **41 normal owners = 7 unit + 14 integration + 16 legacy Lua
 + 2 Python regression + 2 structural checkers**, plus **3 extended-only** and **3 historical**
 owners. The dispatcher is infrastructure, not a seventeenth legacy suite.
-Current plans: full106 / integration25 / unit6 / extended31;69 Lua syntax inputs.
+Current plans: full123 / integration32 / unit7 / extended39;78 Lua syntax inputs.
 Plan-only inspection does not execute commands; latest real G01 qualification is recorded
 under [closure](#g01-implementation-closure).
 
@@ -472,23 +473,28 @@ under [closure](#g01-implementation-closure).
 | `unit.capabilities` / `tests/unit/test_profession_capabilities.lua`; `unit.enchants` / `tests/unit/test_item_enchants.lua` | Retain migrated policy/parser units and fault contracts (5/6 authored methods); no legacy work hidden here. |
 | `unit.startup` / `tests/unit/test_startup_recovery.lua` | Retain admission policy,13 clocks/raw maps/owner callbacks and restoration (14 authored methods). |
 | `unit.core_validation`, `integration.core_validation` / `tests/{unit,integration}/test_core_validation.lua` | Retain TR08/09/11–14,25 unit and41 integration methods; typed/sanitized/atomicity/ownership negatives remain normal. Remaining embedded cases are separate chunks below. |
+| `integration.storage_ownership` / `tests/integration/test_storage_ownership.lua` | B32 replacement COMPLETE: five corruption modes and15 ordinary-assertion fault probes through real Storage;6/6 in normal full108/108 and approved affected92/92, independent source/actual-deletion reviews PASS. Reuses Core/cooking supports, not rich G01/G02 acquisition. All three mapped extended hosts qualified; see [B32](#b32-storage-ownership-migration). |
+| `integration.storage_migration` / `tests/integration/test_storage_migration.lua` | B29 COMPLETE: source/coverage and actual deletion-source reviews PASS; only six mapped registrations (531 lines) removed. Normal full123/123 and approved affected107/107 qualify38/38 with17 probes. See [B29](#b29-storage-migration-replacement). |
+| `integration.storage_reentry` / `tests/integration/test_storage_reentry.lua` | B34 COMPLETE: source/coverage and actual deletion-source reviews PASS; six originals, three exclusive helpers and empty PIECE8/9 scaffolding removed (552 lines). Full123/123 and approved affected107/107 qualify37/37 with8 probes; see [B34](#b34-storage-reentry-replacement). |
+| `integration.native_publication`, `integration.native_repair`, `integration.native_input` / `tests/integration/test_native_{publication,repair,input}.lua` | N08/N09/N10 COMPLETE: normal replacements with composed `viewport_repair` support pass source/coverage and actual-deletion source review. Exactly19 original templates/exclusive helpers (961 lines) and the unused Core alias removed. Full123/123 and approved affected107/107 qualify20/29/18 methods and19 probes. See [native mapping](#n08n09n10-native-replacements). |
+| `unit.frame_batch`, `integration.storage_batch` / `tests/unit/test_frame_batch.lua`, `tests/integration/test_storage_batch.lua` | B33 COMPLETE, independently source/coverage/deletion-reviewed and qualified;5/5 and12/12 with24 fault/restoration probes PASS in normal full112/112 and freshly approved affected96/96 (all three extended hosts). All growth sizes remain normal; see [B33](#b33-batching-migration). |
 | `unit.core_oversized`, `integration.core_oversized`, `extended.core_oversized` / `tests/{unit,integration,extended}/test_core_oversized.lua` | Retain TR10 normal exact thresholds and original mapped sparse/alias extended workloads (7/4/4 methods). |
 | `unit.model_counts_lifetime` / `tests/unit/test_model_counts_lifetime.lua` | Retain8 public observer/forwarding/cleanup methods, not the superseded private-upvalue diagnostic. Cache43 templates below remain unmigrated. |
 | `integration.cooking` / `tests/integration/test_cooking_enchant.lua` | Retain13 full-pipeline methods and both-schema/N/A/history/UI safety. Cooking/Fishing legacy retirement is complete. |
 | `integration.viewport_fixtures` / `tests/integration/test_viewport_fixtures.lua` | Retain8 fixture topology/freshness/widget/surface/restoration methods plus5 G01 legacy-viewport methods,4 shared-widget ordering/fault methods and2 G02 full path-oracle methods. Current19/19 PASS in full/affected; independent review and qualification complete. |
 | `integration.viewport_runtime` / `tests/integration/test_viewport_runtime.lua` | Eight normal methods protect runtime/harness/refresh/rich/native and G02 profession/collector contracts, live packs/installers, ownership, clocks/surfaces and fault restoration. Current8/8 PASS in focused/full/affected; independent closure review and qualification complete. This does not migrate remaining host cases. |
-| `integration.ready_scrolling` / `tests/integration/test_ready_scrolling.lua` | Retain14 methods replacing nine TR07 blocks. **O02/P2:** optimize repeated `Ready.Scroll/Native/Legacy` setup in methods46–508 without losing11 behavior methods or sensitivity/cleanup contracts; latest full69.89s. Depends on fresh shared-fixture contracts, not legacy retirement. |
-| `integration.startup`, `extended.startup` / `tests/{integration,extended}/test_startup_recovery.lua` | Migration complete, optimization unfinished. **O01/P2:** normal wrapper delegates to `tests/fixtures/startup_dashboard.lua:955–2509`:22 literal methods plus cancellation24, clocks13, failed rebuild3, reentry96 and drift/reader/raw36 =194 methods. Optimize fixture/loading/assertion work; retain every distinct normal safety domain. Extended retains rich/post-AUTO/budget/observer families (233 methods) and its narrow Q2 exception; no new hook permission. Latest normal86.91s, approved extended250.89s. |
+| `integration.ready_scrolling` / `tests/integration/test_ready_scrolling.lua` | Retain14 methods replacing nine TR07 blocks. **O02/P2:** optimize repeated `Ready.Scroll/Native/Legacy` setup in methods46–508 without losing11 behavior methods or sensitivity/cleanup contracts; latest full71.64s. Depends on fresh shared-fixture contracts, not legacy retirement. |
+| `integration.startup`, `extended.startup` / `tests/{integration,extended}/test_startup_recovery.lua` | Migration complete, optimization unfinished. **O01/P2:** normal wrapper delegates to `tests/fixtures/startup_dashboard.lua:955–2509`:22 literal methods plus cancellation24, clocks13, failed rebuild3, reentry96 and drift/reader/raw36 =194 methods. Optimize fixture/loading/assertion work; retain every distinct normal safety domain. Extended retains rich/post-AUTO/budget/observer families (233 methods) and its narrow Q2 exception; no new hook permission. Latest normal97.10s, approved extended231.86s. |
 | `extended.core_validation` / `tests/extended/test_core_validation.lua` | Retain the original repeated-alias50,000/50,001 workload; no migration backlog here. |
-| `tests/test_validation_runner.py` | Retain126 normal tests: `PlanningTests`7, `FixtureTests`41, `CatalogTests`59, `ExtendedExecutionTests`9, `LuaHostTests`10. These cover selection/retirement, no-follow/privacy, drift, process/signal/output ownership, approval and host failure semantics, including complete G01/G02 fixture/dependency detachment. Not candidates for safety-negative removal or an E-only move. |
+| `tests/test_validation_runner.py` | Retain131 normal tests: `PlanningTests`7, `FixtureTests`41, `CatalogTests`64, `ExtendedExecutionTests`9, `LuaHostTests`10. These cover selection/retirement, no-follow/privacy, drift, process/signal/output ownership, approval and host failure semantics, including complete G01/G02 fixture/dependency detachment, B29/B32/B33/B34 selection and N08–N10 composition/fanout/risk obligations. Not candidates for safety-negative removal or an E-only move. |
 | `tests/test_current_structure.py`; `tools/check_current_structure.py`; `tools/check_diagnostics.py` | Retain33 normal structural regressions and both current static checkers/C01–C13. Current bounded checks replace historical context freezes, not runtime/client proof. |
 | `tools/check_dashboard.py`, `tools/check_guide_probe.py`, `tests/interface_metadata.py` | Intentionally historical/execution-prohibited, not uncategorised or awaiting migration/rebaselining. |
 
-The sixteen `tests/fixtures/*.lua` supports are non-runnable dependencies: cooking_enchant,
+The seventeen `tests/fixtures/*.lua` supports are non-runnable dependencies: cooking_enchant,
 core_validation, core_oversized, display_counts, startup_recovery, startup_dashboard,
 viewport_widgets, viewport_accounts, viewport_surface, ready_scroll, legacy_viewport,
 viewport_runtime, viewport_scroll, viewport_native, profession_expansion and
-collection_continuity. Retain their current
+collection_continuity and viewport_repair. Retain their current
 isolation contracts; adopt them where suitable, not by aliasing old source text. The pinned
 LuaUnit vendor, `tests/run_profile.lua`, runner/catalog and static configuration are retained
 infrastructure with the tooling coverage above. No source/vendor/runtime rewrite follows
@@ -675,14 +681,14 @@ No native crash fix, semantic migration/retirement or five-minute target accepta
 
 ### Embedded dashboard chunks
 
-Registration source: `CraftArmy/SelfTests.lua`, real EOF30430; normal owner:
+Registration source: `CraftArmy/SelfTests.lua`; normal owner:
 `tests/dashboard.lua:1–27`. The wrapper delegates to `SelfTests.Run()` and has no remaining
 K6/K7 supplement. Membership ranges below partition the entire embedded source, while counts
 select live registration starts. Supports in those ranges may serve several chunks and are
 not owned exclusively by the first row containing their definition.
 
-Lexically checked live counts: **308 direct `case` + 85 `innerCase` + 1 U07 `registerGroup`
-=394 named registration templates**. Three historical E04 calls inside long comments are
+Live counts after B29/B32/B33/B34 removal: **308 direct `case` + 65 `innerCase` + 1 U07 `registerGroup`
+=374 named registration templates**. Three historical E04 calls inside long comments are
 excluded. U07 additionally has **9 collected `innerCase2` scenario templates**, expanded by
 closed loops into19 scenarios and scheduled in four groups, not76 scenarios. The single
 `register` forwarding call21724 is infrastructure, not another independent test. This
@@ -723,12 +729,12 @@ old profession expectations justify discarding those refinements.
 | B26 | P1;17702–18972;25 | K08 real knowledgecapture admission/completeness, zero slash-stack traversal, one capture/format unit/frame, final gap/cancel/event/source/clock/cleanup/retained success. U policy, N driver + E\* graph/clock/callback matrix. Keep100ms accepted/>100ms refusal, full-callback timing and10,000cap normal. Only selftest mutual exclusion detaches with G03. |
 | B27 | P1, fixture-first;18973–20377;14 | K09 eight resolver tuples/currency/legacy-marker rules, real Scan/Apply/Open/archive/hover, first-unknown/recovery/source and cross-owner/partial-raw history. U identity rules, N lifecycle + E\* combined eight-pack budget workload. Replace named case19704 acquisition with independent lazy packs before any consumer deletion. |
 | B28 | P2;20378–21718;25 | U05 native-ID palette/class syntax/typed sorting/ties/weighted Knowledge; real class reads/error/Apply/Open/ColorMixin/recycling,14headers/menu invalidation/chrome/Details/combat. U policy; N widgets + E\* sort/filter/palette. Preserve U08 chrome/title amendments; heading fixture is a B31 dependency. |
-| B29 | P1, fixture-first;21719–22380;6 | S01 private handle/schema1 facade, real eight-pack schema2 migration, independent times/detached ownership/cancel/invalid legacy/no partial publication/atomic writes/revisions. U schema, N migration + E\* rich corruption. Replace `oldCase`/`seed`21735–21767 using B27 authored packs; preserve U13 current-GUID ordering/filter parity21872–21975. |
+| B29 | COMPLETE, source/coverage/deletion-reviewed and full/approved-affected qualified; six mapped registrations removed | [B29 mapping](#b29-storage-migration-replacement) preserves schema1 facade, real eight-pack schema2 migration, U13 independent GUID permutations, times/detached ownership/cancellation/atomic writes/catalogue conflicts and all30 reload corruptions in normal integration. Replacement acquisition uses explicit G02 packs; shared S01 `oldCase`/`seed` remain for B30/B35 and other consumers. |
 | B30 | P1;22381–23338;12 | S01 archive/delete/relearn/tokens/startup/view/iterator/Details and raw/structural rejection; historical9then17trees, independent times,≤1actual catalogue definition validated perStep. N + E\*12→13/46×2/100×2/200×2growth. B29; named Details sample acquisition22539/22917 must detach via B20 support. |
 | B31 | P1;23339–24341;19 | S01 definition/allocation/aggregate policy, touched corruption/atomic preflight/counter overflow/no account copying, late iterator/build/item/Details faults, detached nested/sparse archive and nested Apply/Archive/Delete refusal. U limits; N ownership + E\* reentry/corruption/growth. B29/B30/K2/Details; heading acquisition24243 uses B28, not an independent fixture today. |
-| B32 | P1;24342–24430;2 | S01 review: new owners cannot reuse replaced/equal-content-aliased catalogues; Details dependency/nested clone corruption rejects without new owners/token/revision/counter mutation, with successful reuse/touched-read controls. U minimal identity policy; N real storage; no E needed. B29/B30 exports; includes `batchJob` support for B33. |
-| B33 | P1;24431–24941;6 | S01 batch clocks/max16Steps/exact2ms/overshoot/seconds/selected-clock failure/no switching, guards and clock/job reentry, real startup terminal/publication cleanup. U batch policy; N startup + E\* growth/fault repetition. B32 support/B29 fixtures. |
-| B34 | P1;24942–25475;6 | S01 selected-clock termination/revision/source/setup return/throw/cancel/work/finish/cleanup reentry; cleanup order and newer pending/status ownership. N + E\* repeated boundary cross-product. B29/B33. |
+| B32 | COMPLETE; original24342–24430;2 templates replaced; source/deletion-reviewed and normal/extended-qualified | S01 review: new owners cannot reuse replaced/equal-content-aliased catalogues; Details dependency/nested clone corruption rejects without new owners/token/revision/counter mutation, with successful reuse/touched-read controls. [B32 replacement](#b32-storage-ownership-migration): normal real-Storage integration reuses existing Core/cooking supports and authors only tiny local inputs; no separate unit/extended suite. |
+| B33 | COMPLETE, source/coverage/deletion-reviewed and normal/extended-qualified; original24431–24941;6 | S01 batch clocks/max16Steps/exact2ms/overshoot/seconds/selected-clock failure/no switching, guards and clock/job reentry, real startup terminal/publication cleanup. [B33 replacement](#b33-batching-migration) uses public batch units, tiny startup inputs and explicit G02 packs only for rich growth; B29 is not a prerequisite. All three growth sizes remain normal. |
+| B34 | COMPLETE, source/coverage/deletion-reviewed and full/approved-affected qualified; six originals/exclusive helpers removed | [B34 mapping](#b34-storage-reentry-replacement) preserves PIECE8/9 terminal-clock, revision, source, setup return/throw/failure, cancel/entry and work/finish/failure cleanup reentry. All35 behavior domains remain normal with tiny fresh inputs, not B29 rich seed acquisition. |
 | B35 | P1, fixture-first;25476–26535;15 | R01 retained values/close/pending/failure/coalescing/supersession, historical normal/Shift hover, stale actions/confirm/Details refusal, source/generation/lifecycle/native cleanup reentry. U request/selection; N redraw + E\* action/boundary matrix. Export `redrawFixture`/pump independently of B29 seed; retain U14 thumb creation/failure refinements. |
 | B36 | P1;26536–28105;2 | R01 large amended lifecycle/native/coalescing and post-cleanup visibility/combat reentry. **Three bounded sub-slices below are required**, not merely two smoke tests. U queue/estimate policies, N actual effects/newer-owner safety + E\*5000rows/bursts/native matrices. B35/B06. |
 | B37 | P1;28106–28511;7 | R01 round1 obsolete hover/new hover, persistent early Name/layout and later-marker isolation, label/partial publication faults, replacement-safe sweep and exact row/tree pointers. N + E\* boundary/throw matrix. B35/round1 helpers. |
@@ -746,9 +752,9 @@ them:
 - **B36-L/P1**,28011–28104: original lifecycle assertions and the second post-cleanup
   visibility/combat reentry registration. Parent retires only when all three children qualify.
 
-Embedded reconciliation: original/unprefixed/R families44; K1 16/K2 30/K3 15/K3b12/K4 11;
+Remaining embedded reconciliation: original/unprefixed/R families44; K1 16/K2 30/K3 15/K3b12/K4 11;
 U01 15/U02 17/U03 33/U04 6/U05 25; E01 11/E02 7/E03 8/E04 8/E05 11; K08 25/K09 14
-=308 direct. S01 51 + R01 24 + U06 10 =85 adapted. B39's one grouping template yields394
+=308 direct. S01 31 + R01 24 + U06 10 =65 adapted. B39's one grouping template yields374
 named templates overall; its nine collected scenario templates are accounted separately.
 Named acquisition is not another test registration: B27→B29 seed, B20→B30 sample Details,
 B28→B31 headings and the external K09 eight-pack consumer in `tests/scroll_performance.lua:10–24`
@@ -761,6 +767,182 @@ Remove only test-only operands/state, preserving real safety/capture/batching/or
 commands and event driver1083–1098. `SelfTests.lua:23–217` measurement and runner definitions
 need B12/B14/B15/B17 disposition; TOC15/catalog/current load-order changes follow qualified
 replacements, never a documentation-only removal of SelfTests from packaging.
+
+### B29 storage migration replacement
+
+Owner: `integration.storage_migration`, a normal integration fixture. No behavior moves
+to extended-only execution. Independent source/coverage review passed (source review only,
+not verifier execution). The six complete registrations formerly21850–22380 are removed:
+531 lines, zero shared helpers or neighboring cases. Actual deletion-source review passed;
+normal full123/123 and freshly approved affected107/107 qualification PASS.
+Review evidence is source-only, not reviewer execution.
+
+| Original S01 registration (live start before this replacement) | Replacement behavior |
+| --- | --- |
+| 21850 private handle / schema1 facade | `test_private_handle_and_schema1_facade`: private handle versus raw root, empty Open and genuine schema1 Check/Apply/Active/Archive/Read/Delete reference compatibility. |
+| 21869 full eight-pack migration, including U13 GUID_MODEL | `test_eight_pack_semantic_migration`: genuine Core.Apply of all eight explicit native-derived G02 packs,32 catalogues, complete compact raw/tree projections, every field attempt/success/build/generation/scan time, detached identity/character/field views, eight rows/four trees and compact tooltip distinctions. `test_guid_model_all_recipes_and_headings`: three GUIDs×two professions, archive/relearn, original ten recipes plus UTF/exact-GUID filters,14 headings×both directions, active/archive and current-player grouping, all six invalid GUID inputs. Membership/permutations are authored from the six-row recipe; real schema parity is supplementary. |
+| 22040 cancellation / invalid legacy / structural extensions | Cancel after actual Step, no partial result/root, later Step inert; all six extension locations (root,character,profession,generation,field,attempt), malformed character and schema999 reject unchanged. |
+| 22102 atomic writes / revisions / failed attempts / gear ownership | Rejected Apply preserves graph/token/revision and caller inputs; unknown attempt retains zero and time; only affected generation/token changes with shared revision advancement; same-instance gear retains metadata while changed instance clears it; nested caller ownership. |
+| 22184 catalogue conflicts / independent times / immutability | Reuse, label revision, build/locale scope, independent old-tree/new-raw times, child-order revision, previous catalogue bindings/content and previous read immutability, genuine reload. |
+| 22251 schema2 corruption / limits | Thirty individually named normal reload methods preserve every original mutation, including21-link depth,50,000 added values,4097-byte strings, cycles, metatables, aliases, counters and root extension. Positive reload precedes rejection; poisoned graphs remain unchanged with no partial result/root. |
+
+Fixtures import `cooking_enchant`, `core_validation` and `viewport_accounts` explicitly;
+`H.PipelineNamespace(false)` genuinely loads Core/Storage/Data/Knowledge/Collectors/
+ViewModel, without SelfTests, Commands or B27 execution. The replacement's schema1 root
+is built through genuine Core.Apply of the returned eight packs. This detaches only its
+own acquisition: retain shared S01 `oldCase`, `seed`, `finish`, `opened`, `applyPack`,
+`visits`, `count`, `frozen` and `build` for surviving consumers. No whole-seed retirement,
+production API/behavior/packaging change or B30/B35 migration is included.
+
+Open work retains `maxEdges <= 128`, `maxUnits <= 1`; build retains
+`maxOperations <= 128`. Delegated public-path fault probes use ordinary assertion
+markers and `H.Kill` restoration/clean-GREEN semantics, not loader/setup errors or
+changed expectations. The saved-data risk includes this owner as trigger and suite;
+actual Core/Storage/cooking/accounts/ViewModel dependency fanout and absence of invented
+SelfTests/Commands/Details/Dashboard edges have a dedicated runner regression.
+
+Whole U13 GUID_MODEL assertion audit: original row counts/membership/order, key, current
+flag, name, cells, sort values, priority, invalid-GUID behavior and graph immutability are
+retained. Both real schemas now check full authored six-row presentation records in grouped
+and ungrouped runs; neither production baseline nor schema parity supplies expected content.
+Graph immutability is checked after each build pair as well as at completion.
+Two legacy flag-only and two name-only probes preserve other genuine row content/order.
+Two further probes apply identical grouped cells/priority drift to both schema delegates,
+which independent content assertions reject despite matching schema parity.
+
+Latest post-deletion focused validation: normal host38/38 in61.235s, including17 intended
+ordinary assertion RED/restored GREEN probes. Earlier failed
+implementation runs were repaired explicitly, not relabelled as passes. These are host
+fixtures, not native-client integration evidence.
+
+All five selected migrations are complete: normal full123/123 PASS in1,847.914s and freshly
+approved affected107/107 PASS in1,660.011s, both inputs stable. B29 passes38/38 and17 probes
+in both gates; affected includes all three mapped extended hosts. Approval is consumed.
+
+### B34 storage reentry replacement
+
+Owner: normal `integration.storage_reentry`. Independent source/coverage review passed
+(source-only). Only the six PIECE8/9 registrations below, exclusive `pumpDashboard`,
+`startupFixture`, `completeReplacement` and empty enclosing PIECE8/9 scaffolding are removed:
+552 lines total. Actual deletion-source review passed (source-only). These are not B35 R01 redraw
+cases. The original bodies and helpers were audited, not just the registration titles.
+
+| Original registration start before B29 deletion | Normal replacement domains and retained predicates |
+| --- | --- |
+| 24360 batched dashboard terminal clock cleanup | Seven render modes: optionsClock/contextClock/clockError/hiddenClock/writeClock/retryCleanup/combatCleanup. No unsafe rows or handle/root replacement; real persisted write, sanitized failure, successor job/batch/driver/status ownership, old callbacks inert pending/complete, explicit post-combat recovery, frame/step accounting and≤16Steps per callback. |
+| 24514 combined terminal clock error / cleanup retry | Actual selected terminal clock throws, Hide starts genuine retry, old failure cannot overwrite pending root/job/frame/batch/collector or visible status; successor completes and real writes remain live. |
+| 24559 source drift | beforeBatch/terminalClock/finishHide/noRetry/setupShow. Original and replacement input graphs remain unchanged; current invocation explains source drift without original-root ownership, with writes disabled and visible/raw explanation. Retry cases retain the new pending owner; noRetry callback remains inert. |
+| 24660 setup return/throw/failure cleanup | createReturn/createThrow/setReturn/setThrow/showReturn/showThrow/failureHide/failureSet. Genuine creation/setup delegates reenter; assertions outside protected calls require actual replacement, pending ownership, inert earlier callbacks and successful successor publication. |
+| 24753 explicit cancel/entry cleanup | Both actions×jobCancel/setScript/hide. Exact outer cleanup prefix cancel→SetScript(nil)→Hide stops at reentry; nested replacement cleanup is distinct, and obsolete cleanup cannot continue after successor installation. |
+| 24818 thrown work/finish/batch failure | workError/finish/batchFailure×three cleanup boundaries except original finish/jobCancel exclusion (eight domains). Failure uses cancellation; successful finish starts at SetScript(nil). Replacement root/status and liveness remain protected. |
+
+Fresh fixtures use `Runtime.Modules()`, genuine Commands and explicit Native/Legacy widgets,
+plus a tiny independently authored `F.DB` startup record. Rendering uses one genuine schema2
+record with real Collectors/Dashboard. No rich pack/seed, SelfTests loading, private binding,
+source extraction or production API/behavior/packaging change is introduced.
+All shared S01 helpers and B35 `redrawPump`/`redrawFixture` remain.
+
+There are35 behavioral domains, one fault method and one three-error cleanup method.
+Temporary public bindings restore after setup/delegate/body failures. Cleanup observations
+verify order and pre-publication state, without requiring obsolete cleanup after reentry.
+Eight public-delegate fault probes cover stale root/job/visible status, stale callback work,
+surviving armed successor driver, lost source-drift explanation and private startup/render
+error leakage, each requiring ordinary intended assertion RED and exact restoration/GREEN.
+
+Catalog dependencies are the actual host, Core/cooking/runtime/widgets supports and Commands;
+the catalog retains Commands' genuine SelfTests source dependency without loading SelfTests.
+Direct-host changes and real support/Commands/SelfTests fanout select saved_data,
+display_ownership and collection_continuity obligations, including all three existing
+extended hosts. No new extended suite or invented accounts/seed dependency is added.
+Post-deletion focused normal host37/37 passed in0.931s, including eight intended ordinary assertion
+RED/restored GREEN probes. Final full123/123 and freshly approved affected107/107 PASS
+include B34 37/37, eight probes and runner131/131. All mapped extended hosts pass; approval
+is consumed. This completes B34, not whole-dashboard retirement or G03 separation.
+
+### B32 storage ownership migration
+
+B32 is complete: implemented, independently source/deletion-reviewed and normal/extended-qualified.
+Its two original embedded templates
+are replaced by five normal corruption scenarios: catalogue replacement/identity-subtree alias and Details
+catalogue replacement/tree-identity alias/definition clone. Existing TR Core tests protect
+ordinary copy/alias/ownership semantics; G01/G02 protect detached rich fixture producers.
+Neither replaces B32's registered-catalogue audit on new-owner reuse or corrupt Details
+touched reads.
+
+The bounded replacement is `tests/integration/test_storage_ownership.lua`, normal-only
+through real public Storage APIs. Reuse `core_validation.Namespace(true)`, identity/character
+inputs and cooking fixture Copy/Unchanged/Kill assertions. Two tiny numeric trees and one
+literal Details value are local authored inputs; do not repeat eight-profession topology,
+source-extract embedded fixtures or introduce a production test API. B29/B30 fixture exports
+remain proposed work, not prerequisites for this independently authored minimal contract.
+
+Each corruption retains a successful cross-owner reuse control, unchanged catalogue
+allocation, readable expected values, rejected new-owner absence and unchanged revision,
+both captured tokens, counter, caller inputs and identity-aware whole root. Details also
+retains corrupt-dependency touched-read refusal; its complete authored value oracle includes
+rank0/state2, booleans, ordered multiline descriptions, config/source time and the separate
+field observation/build/generation envelope. Public-call faults must fail those ordinary
+assertions, restore exact bindings and rerun the same body green.
+
+The new owner's real dependencies are validation.host, support.core_validation and
+support.cooking, with saved-data risk trigger/suite membership. No whole-host retirement
+entry or production dependency is invented. Focused6/6 and independent source coverage/
+deletion-scope review pass; primary also ran runner127/127. Exactly72 registration lines
+are removed, with independent actual-deletion source review PASS. Final normal full108/108
+PASS in1,790.729s (29m51s), inputs stable; B32 host6/6, runner127/127 and repository statics
+PASS. Freshly approved affected92/92 PASS in1,386.848s (23m07s), inputs stable, includes all
+three mapped extended hosts (Core oversized4/4, Core validation1/1, startup233/233).
+B32 host6/6 with15 fault probes, runner127/127, dashboard488/488 and cache76/76 with
+4,412,648 assertions PASS. Results: `artifacts/validation/latest-affected/results.json`,
+run `20261217T105154Z-bd5c2424da7f49eca8fef801e0986685`. Approval is consumed; no automatic
+repeat is authorized. The later B33 migration replaces its batching registrations and exclusive
+helpers; B34 and shared embedded consumers remain. Reviewer shell/Git
+access was denied; scope/execution evidence is primary-attributed, not independently run.
+Active status/results live in TASKS.
+
+### B33 batching migration
+
+Replacements and independent source/coverage/actual-deletion review are complete; normal
+full112/112 and freshly approved affected96/96 PASS. Six replaced embedded registration
+templates include three expanded growth cases. Match titles, not original line ranges.
+
+| Embedded title suffix | Required replacement |
+| --- | --- |
+| frame batch zero clock max16 terminal work counts and clockless fallback | Public `Storage.NewFrameBatch`:33 units as16/16/1, exact counters/statuses, profile priority and clockless one-Step behavior. |
+| frame batch two ms boundary seconds conversion and one unit overshoot | Both clock units stop at exactly2ms;7ms indivisible overshoot completes once; a pre-unit2ms observation performs zero work. |
+| frame batch selected clock nil nonfinite throw backward overflow no switch fail closed | All nine existing invalid-clock domains, cross-frame backward time, sanitized absorbing failure and no alternate-clock switching. |
+| frame batch guard pauses errors and reentry from clock guard job stop additional work | Initial/post-unit guard refusal and resume; clock/guard/job reentry and guard/job throws. Assert nested results outside production protected calls. |
+| actual batched startup dashboard growth…callbacks versus steps | Genuine migration, growth, schema2 reopen and Dashboard publication at46/100/200 characters×two professions, exact accounting/caps and at most one distinct catalogue definition per individual Step. |
+| batched startup terminal clock cleanup pause supersession and stale publication guards | All seven terminal modes: replaced root, clock failure, combat/selftest pause, clock/cleanup supersession and combat introduced during cleanup; real saved-root/handle publication, cleanup and inert stale callbacks. |
+
+The replacement owners are `tests/unit/test_frame_batch.lua` and
+`tests/integration/test_storage_batch.lua`. Units reuse Core/Storage supports and authored
+jobs/clocks; integration uses real Commands with minimal schema1 startup inputs. Only rich
+growth acquires explicit G02 K09 packs. No production test API, new shared fixture or
+extended-only growth split is planned. Fault probes must fail ordinary assertions, restore
+exact public bindings and prove clean reuse without presenting a new batch as recovery of
+an absorbing failed instance.
+
+Retained B34's distinct **batched dashboard terminal clock cleanup supersession safety and
+store revision guards** registration, `pumpDashboard`, the enclosing scope and all shared
+consumers. Exactly510 lines containing the six mapped registrations and newly exclusive
+`batchJob`, `pumpStartup` and `observeUnitCatalogues` are removed. Both coverage and actual
+deletion passed independent source review; reviewer shell access was denied, so Git scope and
+execution checks are primary/implementer-attributed. Primary focused5/5 unit,12/12 integration
+and128/128 runner checks PASS, with24 intended assertion RED/restored GREEN probes.
+Normal full112/112 PASS in2,067.933s (34m28s), stable inputs: B33 hosts5/5 and12/12,
+runner128/128, dashboard480/480 and cache76/76 with4,412,648 assertions PASS. All seven unit
+hosts total2.264s; B33 integration host31.873s. Lint/style, all72 syntax inputs, structure
+and whitespace PASS. Freshly approved affected96/96 PASS in1,214.186s (20m14s), stable
+inputs, includes all three existing extended hosts (Core oversized4/4, Core validation1/1,
+startup233/233), both B33 hosts with24 probes, runner128/128, dashboard480/480 and cache76/76
+with4,412,648 assertions. Affected's unit host took0.008s and integration host28.948s.
+Results: `artifacts/validation/latest-full/` and `artifacts/validation/latest-affected/`,
+affected run `20261217T132922Z-15594fcdea8944da8b2427d7795537c4`.
+B33 qualification is complete; batch approval is consumed, with no further execution/retry authorized.
+No whole-dashboard retirement, G03 separation or native crash fix follows.
+Current assignment and validation status live in TASKS; every affected extended batch still
+requires fresh approval.
 
 ### Viewport and continuity chunks
 
@@ -804,20 +986,119 @@ allocation also consumes the legacy helper root and must detach before that root
 | N05/P1 | `native_viewport`;746–840;6 | Six-method setup before/after failures, opaque wrapper/new hover ownership, F3 retired/intermediate ACK versus actual drift. N + E\* method/failure cross-product. |
 | N06/P1 | `native_viewport`;841–938;4 | F4 canvas/viewport/slot Hide failure, alternative ancestors/Dashboard Hide, all-original-row containment and newer explicit ownership. N. |
 | N07/P1 | `native_viewport`;939–967;3 | F5 positive crafting/gathering Tool letters, native-only omission sensitivity and clearing same physical Tool. N. |
-| N08/P1 | `native_viewport`;968–1217;8 | R1 latest compatible/incompatible publication input; R2 resumed Hide/combat/current repair/throw, unavailable recovery and explicit Hide. N + E\* repair/reentry matrix. |
-| N09/P1 | `native_viewport`;1218–1373;6 | R4 full layout/control repair and guarded Layout wrappers; R3 every physical binding/no offscreen lender, unsafe-row refusal and≤24audits/zero builds. N. |
-| N10/P1 | `native_viewport`;1374–1463;5 | R5 LASTnative/LASTrepair/guard old-offset input, operation-entry ownership, TRUEidle zero work and incompatible/new publication refusal. N. |
+| N08/P1 | COMPLETE; source/coverage/deletion reviews and full/approved-affected qualification PASS;8 originals removed | [N08 mapping](#n08n09n10-native-replacements): latest compatible/incompatible publication, resumed Hide/combat/current repair/throw, unavailable recovery and explicit Hide; all19 behavior domains normal. |
+| N09/P1 | COMPLETE; source/coverage/deletion reviews and full/approved-affected qualification PASS;6 originals removed | [N09 mapping](#n08n09n10-native-replacements): full layout/control repair, guarded Layout wrappers, every physical binding/no offscreen lender, unsafe-row refusal and exactly24audits/zero builds; all28 behavior domains normal. |
+| N10/P1 | COMPLETE; source/coverage/deletion reviews and full/approved-affected qualification PASS;5 originals removed | [N10 mapping](#n08n09n10-native-replacements): LASTnative/LASTrepair old-offset input, operation-entry ownership, TRUEidle zero work and incompatible/new publication refusal; all16 behavior domains normal. |
 | N11/P1 | `native_viewport`;1464–1585;9 | Unknown neutral surface; recovered-refresh/requested/successful/failed/closed actual collector paths, backward-clock physical cyan clearing, native nil labels. N. |
 
-Viewport/continuity reconciliation: **192 templates = legacy16 + refresh48 + collection31
-+ FontString9 + scroll23 + native65**. Ordinary and extracted string-host cases both count;
+Viewport/continuity reconciliation: **173 templates = legacy16 + refresh48 + collection31
++ FontString9 + scroll23 + native46**. Ordinary and extracted string-host cases both count;
 helper definitions, instrumentation and source-string boundary searches do not. Legacy/native
 loops and all48/96/path/before-after/throw variants travel with their listed template.
+
+<a id="n08n09n10-native-replacements"></a>
+### N08/N09/N10 native replacements
+
+All three replacements remain normal integration and pass independent source/coverage
+and actual-deletion source review (not reviewer execution). Exactly19 original templates
+and exclusive `deferredRepair`, `dashboardSurface`, `transitions`, `atLastR5` helpers are
+removed:961 lines, plus the newly unused Core alias. Shared helpers and N11's later
+actual-collector R3 string-host cases remain. There are46 remaining native templates:
+38 main-run and8 actual-string sites. Focused remaining-owner validation passed51 groups,
+1,631,696 synthetic assertions in191.311s. Normal full123/123 PASS includes all three new
+hosts20/29/18 with19 probes and remaining native51 groups. Freshly approved affected107/107
+also passes, including all three extended hosts. All five replacements total44 probes in
+each gate; both inputs stable. No native crash fix or controlled speedup is claimed.
+The following map uses pre-removal registration starts, not current source positions.
+
+| Slice / original start and behavior | Normal replacement domain |
+| --- | --- |
+| N08 1398 LAST compatible publication | Real final range-write→IsShown→one final Check; callback3 then9, never recursive drain. |
+| N08 1431 resumed Hide | canvas/viewport/slot/alternative×return/throw (eight domains). New rows/completed/context/selection/raw and visible status/presentation reference survive; no false readiness, zero rebuilds, all16 originals contained/reused, actual hover/selection work after next queued9. |
+| N08 1545 incompatible publication | serial/fresh/GUID/new publication: queued9 never inherits; newer publication references survive. |
+| N08 1621 combat deferral | Two refused callbacks preserve exact source/selection/status/queue; later9 needs one fallback ancestor and reuses all16 rows/ancestor. |
+| N08 1661 repair LAST input | Actual third final Check after range/IsShown; callback9 then12, visible ownership restored. |
+| N08 1709 CURRENTrepair | Both return/throw after successor publication: pending successor references/status survive, remains unavailable until next bounded12 repair. |
+| N08 1768 recovery fault | Explicitly unavailable, source/context/selection/status retained, every original effectively hidden; restored public method permits recovery9. |
+| N08 1795 explicit Hide | Older resumed effect cannot reopen newer Dashboard Hide or advertise readiness. |
+| N09 1903 complete transitions | Seven authored grow/shrink/empty/single/twelve/thirteen/sort transitions×return/throw, constrained1000×560 screen; independent geometry/control boundaries as well as complete dashboard/hidden geometry and row surfaces against matching legacy histories. |
+| N09 1954 visible certificate | Exact database/rows/completed/widget/row references and GUID/ID/generation for every visible binding; no offscreen lender. |
+| N09 1974 unsafe certificate | Archive/N/A/unknown/clock99/detached provenance cases; explicit fixture witnesses outside protected callbacks and no unsafe estimate (or archived dot). |
+| N09 2033 audit limit | Exactly24 selected Active audits, zero builds, unchanged saved/session/row graphs. |
+| N09 2067 self-only Layout | Exactly one wrapper call with genuine receiver; adapter publishes the exact fallback target captured through public CreateFrame (no extra private lookup), with matching-history full dashboard/row surfaces. |
+| N09 2088 Layout reentry | pre-entry/after-entry/screen-query×return/throw: successor references/status/queued12 survive, no false certificate, next callback repairs geometry/sort arrow. All12 certificate entries bind exact current widget/successor row/widget.row/GUID/ID/generation with no offscreen lenders in every variant. |
+| N10 2201 native old offset | Direct/drag/wheel submit0 at LAST; callback3 then0, later idle0, unchanged saved/session/rows. |
+| N10 2224 repair old offset | Drag0 at repair LAST: callback9 then0, no recursive drain. |
+| N10 2239 before operation entry | Both dequeued-source and pretransaction-visibility reached witnesses outside protected calls; no entered operation yet, callback3 then0. |
+| N10 2276 true idle | Idle and queued-cancellation×100 repetitions: zero widget/native-control, Check/Token/Active/Read/Copy/clock/estimate/progress/palette/render/build/create/sort work; request clears and later callback stays0. |
+| N10 2309 incompatible old input | Both native/repair×serial/fresh/GUID/new publication: FIRST callback rejects entered destination and retains exact submitted request after real operation retirement, with one observed public dispatch. Target0 (or new-publication6) waits for the explicit NEXT callback; final successor-only6 and unavailable/retained source predicates remain. |
+
+Owners are `integration.native_publication` (19 behavior methods plus fault method),
+`integration.native_repair` (28 plus fault method) and `integration.native_input`
+(16 plus fault method and three-error scope restoration method). Fault probes total19:
+six publication, seven repair and six input. They use real delegated work and intended
+ordinary assertion RED/restored GREEN, not loader/setup errors or invented certificates.
+They cover lost requests, false readiness, physical containment, successor selection/status,
+explicit Hide, binding/certificate/layout/audit faults, dropped old offsets, recursive drain,
+idle work and incompatible publication inheritance.
+
+Whole original N09/N10 assertion-set audits retain unsafe certificate exclusions,
+exact24 selected audits/zero builds and saved/session/row ownership, all Layout outcomes
+and complete surfaces, LAST native/repair old-offset sequencing, actual pre-entry
+witnesses, both100-repetition zero-work idle cases and all eight incompatible domains.
+Additional review corrections close shared-oracle and first-callback blind spots:
+
+- Authored geometry examples use the existing preferred1184/1138 frame/content widths,
+  28px rows, one-row empty reservation/twelve-row page,194px chrome and30px screen reserve.
+  Cases0/1/6/12/13/48 explicitly expect viewport28/168/336, frame222/362/530, correct
+  visible bindings, range, slider max0/1/36, thumb28/168/336/84 or12/13 of336, and sort arrow.
+  Width-constrained scale uses970 available pixels; both dimensions retain the screen
+  reserve. A shared native+legacy SetScale fault survives full parity and fails the
+  independent predicate.
+- A wrong successor roster still has12 entries and12 widgets; the ordinary per-entry
+  identity assertion rejects its public-facade reorder after genuine repair, without
+  modifying a private certificate.
+- First offset0 is deliberately not the only N10 evidence. Native early dispatch
+  consumes the exact queued request; repair early dispatch can reject with request
+  and offset unchanged, so the independent public callback count detects it. Both
+  genuine early-dispatch probes fail the new ordinary assertions, not final-offset
+  assertions. Read-only request/operation witnesses are captured at actual LAST and
+  checked outside protected callbacks; no invented private flags are used.
+
+`support.viewport_repair` composes only explicit Runtime/Scroll/Native/Widgets/Surface
+supports. Import is inert; seed packs are lazy per binding, while every New has fresh
+runtime namespace, storage, collector, state, controls and widgets. Capture the physical
+roster at widget installation and identify16 nativeSlot rows, without private pool lookup.
+Installation observers and temporary facade/widget hooks restore on all exits. Deferred
+requires genuine resumed Hide/new publication/capability failure and exact pending9.
+Only read-only lastPaint/request/operation witnesses use the bounded debug lookup exception;
+no private state/binding mutation, source extraction or old host evaluation is introduced.
+
+Dashboard/row comparisons include hidden geometry using the existing leaf-wise surface
+comparator, so failures remain bounded without dropping fields. Ordering and transitions
+use authored counts/targets; legacy surfaces are supplementary presentation oracles.
+Public work windows include nativeControl.calls. All original fixed limits remain normal.
+
+Catalog support dependencies reflect all five genuine composed imports; each owner also
+declares host/Core/cooking support imports. All three are display_ownership triggers and
+suites, with real direct-host/support/source fanout and mandatory extended-selection
+regressions. N08's prior publication20/20 in53.705s (six probes) and runner131/131 in10.718s
+predate the N09/N10 corrections; no catalog or shared support changed in this correction.
+Primary's combined normal smoke was INTERRUPTED at120s/SIGTERM143 before a terminal
+summary, not PASS or SIGSEGV; it was not automatically retried. Corrected-host validation
+is separate, using individual maintained host commands with300-second timeouts.
+Corrected repair29/29 in89.201s (seven probes) and input18/18 in53.777s (six probes) pass;
+repository lint/style, changed-host syntax and current structure/whitespace checks pass.
+Earlier self-only surface fixture/history failures were explicitly
+repaired and rerun, not relabelled as passes. Final full123/123 and freshly approved
+affected107/107 pass; the latter includes all three mapped extended hosts. No retry is approved.
+No whole-owner retirement follows: retain N01–N07/N11, especially the later actual-collector
+R3 registrations2398/2406/2416 and their string-host dependencies.
 
 ### Cache, rendering and profession chunks
 
 All sources are `tests/<owner>.lua`; ranges have the same registration-start meaning.
-Cache/render/setter work is P1 because those four hosts consumed364.86s in the latest full.
+Cache/render/setter work is P1 because those four hosts consumed433.56s in the latest full.
 Their registration templates are not units merely because they use injected widgets.
 Completed G01 exports and remaining G02 acquisition are dependencies as actually consumed; individual
 semantic chunks need only their used fixture exports, not completion of both global families.
@@ -860,7 +1141,7 @@ estimates. All late actual-producer runners after the first embedded runner are 
 | P13/P2 | `gathering_activation`;1388–1498;2 | Actual gathering→secondary widget reuse/native hover and mixed46 active-field read-only sort/filter workload. N + E\* full Tool-letter/secondary/account sequence. |
 
 Reconciliation: **144 templates = cache43 + diff29 + transactions19 + setter10 + expansion16
-+ completion15 + gathering12**. Together with viewport/continuity this is **336 remaining
++ completion15 + gathering12**. Together with viewport/continuity this is **317 remaining
 standalone-host templates**, excluding dashboard's delegated registry and the intentionally
 retained development-addon registries below. Commented historical profession expectations are
 not registrations or oracles; migrate the current active predicates and later refinements.
@@ -907,12 +1188,13 @@ tests or automatic deletion candidates.
 
 ### Recommended sequence and completion boundary
 
-The roadmap contains **106 accounted migration groups** (B39 + viewport/continuity35 +
-cache/render/profession32), with bounded child work for dense embedded registrations,
+The roadmap contains **99 remaining legacy migration groups** (B35 + viewport/continuity32 +
+cache/render/profession32), plus B29/B32/B33/B34/N08/N09/N10's implemented replacements,
+with bounded child work for dense embedded registrations,
 **four shared/production closure chunks G01–G04**, and **two migrated-host optimization
 chunks O01/O02**. X01–X04/J01–J12 are16 retained development groups, not another mandatory
-migration queue. Remaining migration membership is **730 named templates =394 embedded
-+336 host**, plus the separately accounted nine U07 collected scenario templates. This is
+migration queue. Remaining legacy membership is **691 named templates =374 embedded
++317 host**, plus the separately accounted nine U07 collected scenario templates. This is
 source accounting, never an executed-case or assertion quota.
 
 1. **Current fixture gate:** G01/G02 are implemented, independently source-reviewed and
@@ -922,9 +1204,9 @@ source accounting, never an executed-case or assertion quota.
    is B27's eight-pack fixture→B29 seed; then detach B30's Details and B31's heading acquisition
    and B35 redraw support. Adopt explicit TR07 exports before inventing another rich fixture.
    A producer migration does not authorize deleting its still-consumed helper prefix.
-2. **Independent P1 choices:** B32's two new-owner/catalogue-refusal templates or B33 batching
-   are small safety slices once their minimal fixture contracts are authored. Continue
-   N08–N10 publication/repair/LAST-input, L/S movement and C/D/T/A cache/render/setter slices.
+2. **Independent P1 choices:** B29/B32/B33/B34/N08–N10 are complete and qualified, with
+   replacements, source/deletion reviews and applicable approved gates PASS.
+   Continue remaining bounded embedded slices, L/S/N movement and C/D/T/A cache/render/setter slices.
    Use whole-host timings only to rank families, not claim a speedup for any individual row.
 3. **Finish semantic P1/P2 groups:** remaining B families, H/Q/F continuity and P profession
    slices, preserving the embedded refinements and actual collector/Commands boundaries.

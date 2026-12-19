@@ -5,30 +5,32 @@
 
 ## Active implementation
 
-None. G02 fixture/source decoupling is complete, independently source-reviewed and qualified.
-Lazy profession/collection supports and shared-schema1 eight-profession seeds replace all
-foreign profession/collector helper and embedded K09 acquisition. Nine-module viewport
-namespaces omit incidental SelfTests/Commands loading; genuine Commands event/capture and
-dashboard SelfTests.Run coverage remain. Both storage facades and all228 authored path
-identities/relationships/ranks/costs remain protected. Coverage:
-[G02 closure](docs/references/test-categorisation.md#g02-implementation-preparation).
+None. **B29, B34, N08, N09 and N10 are complete and qualified.** Independent
+source/coverage and actual-deletion source reviews PASS; reviewers did not execute tools.
+Git scope and validation are primary/implementer-attributed. All five replacements remain
+normal integration;31 replaced templates and exclusive helpers are removed. Shared S01
+seed/oldCase, B35 redraw support, N01–N07 and N11 actual-collector cases remain.
+Coverage maps: [B29](docs/references/test-categorisation.md#b29-storage-migration-replacement),
+[B34](docs/references/test-categorisation.md#b34-storage-reentry-replacement),
+[native](docs/references/test-categorisation.md#n08n09n10-native-replacements).
 
-Normal full106/106 PASS in1,809.261s (30m09s); freshly approved affected101/101 PASS in
-1,944.873s (32m25s), including all three mapped extended hosts. Both inputs stable.
-Runtime8/8, fixture/path19/19, runner126/126 and all selected legacy owners PASS.
-Repository lint/style, syntax/structure/whitespace PASS. Cache76/76 retains4,412,648
-assertions, all41 fine/50 phase pairs balanced and empty stderr in both batches.
-Six full-profile units total2.216s; the five-minute full target remains unmet.
-Latest results: `artifacts/validation/latest-full/` and `artifacts/validation/latest-affected/`.
+Normal full **123/123 PASS** in1,847.914s (30m48s); freshly approved affected
+**107/107 PASS** in1,660.011s (27m40s), including all three extended hosts (4/1/233 methods).
+Both inputs stable. B29/B34/N08/N09/N10 pass38/37/20/29/18 methods and all44 intended
+RED/restored GREEN probes in both gates. Dashboard468/468, native51 groups, cache76/76
+with4,412,648 assertions and runner131/131 PASS. Repository lint/style, all78 syntax inputs,
+current structure and whitespace PASS. Seven full units total2.207s; affected unit0.008s.
+Latest outputs: `artifacts/validation/latest-full/` and `artifacts/validation/latest-affected/`.
 
-Independent source/coverage and correction reviews PASS; Git scope is primary-attributed
-because reviewer Git access was unavailable. Previously dirty/untracked files have no
-independent immediate pre-G02 snapshot proof. Earlier failed/interrupted attempts remain
-failures, not relabelled PASS. No host retirement, production separation, native crash
-fix or controlled speedup is claimed. G01 closure remains in its coverage reference.
+The earlier combined smoke remains INTERRUPTED120s/SIGTERM143, not PASS or SIGSEGV;
+corrected individual checks and final gates are separate executions. Review findings and
+unused-alias lint failure were corrected, not waived. Denied cleanup was subsequently
+explicitly approved. No controlled speedup, five-minute target acceptance, native crash
+fix, whole-owner retirement or G03 production separation is claimed.
 
-**Next:** select a remaining bounded semantic/G03/G04 slice from PLAN; no new writer,
-gate, retry or retirement is assigned. All qualification approvals are consumed.
+**Next:** select another bounded remaining roadmap slice. G01/G02/B32/B33 also remain
+complete and qualified. The107-command batch approval is consumed; no further writer,
+gate, automatic retry, commit or push is assigned.
 
 ### Known crash risk
 
@@ -68,10 +70,10 @@ Incomplete Memcheck evidence remains
 at `/tmp/opencode/craftarmy-cache-memcheck.log`; zero reported errors is not complete coverage.
 ASan remains explicitly cancelled.
 
-**Roadmap context:** remaining semantic/production migration work is in the
+**Roadmap context:** semantic/production migration work and selected-slice boundaries are in the
 [source-backed remaining inventory](docs/references/test-categorisation.md#remaining-migration-inventory).
-The group-level inventory and G01/G02 fixture adoption are complete. Other possible
-planning scopes remain independent P1 embedded/viewport slices with actual fixture needs settled. Priorities,
+The group-level inventory, G01/G02 fixture adoption and B29/B34/N08–N10 replacements
+are complete; other P1 embedded/viewport slices remain unassigned. Priorities,
 exact registration-group membership, retained coverage and closure dependencies live there,
 not in a duplicated active queue. Retain the pre-rewrite focused result as NOT REPRODUCED, not proof
 of a runtime defect or fix. No new lifetime-GC schedule or speculative production change is assigned.
@@ -86,8 +88,8 @@ Existing unrelated work stays in place. Latest priorities:
 
 No whole-dashboard retirement or further extended execution is approved. The five-minute
 normal gate target remains unmet. Older unit/extended-profile outputs are preserved and
-need scoped disposition before those output directories can be reused; migration hosts were
-exercised by full/affected, including the replacement public-helper unit.
+need scoped disposition before those output directories can be reused; prior migrations were
+exercised by full/affected, not qualification of the five current replacements.
 
 Use [AGENTS](AGENTS.md), `living-plan` and `agent-handoff` for the current workflow.
 Old READY labels, checkpoint/review loops and historical operation approvals are not

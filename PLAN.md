@@ -39,9 +39,21 @@ an explicitly selected assignment belongs in TASKS; do not revive completed task
   Commands behavior and the dashboard selftest runner remain for G03. This does not
   authorize extended execution or semantic case/host retirement.
   B27 eight-pack→B29 seed is the key embedded fixture
-  seam, with B32/B33 small safety/batching alternatives once their fixtures are settled.
-  Continue B-family dashboard decomposition and L/S/N viewport chunks, especially N08–N10
-  publication/repair/LAST-input. Cache C01–C05, render
+    seam. B32's focused normal ownership replacement is implemented, source/deletion-reviewed
+    and qualified by full108/108 plus freshly approved affected92/92, including all three
+     mapped extended hosts. Current disposition is in TASKS; B33's public batching units and
+   genuine startup/growth integration replacement are implemented and independently
+   source/coverage/deletion-reviewed and qualified by normal full112/112 plus freshly
+   approved affected96/96, including all three mapped extended hosts.
+   All46/100/200-character growth workloads remain normal.
+  B29, B34 and N08–N10 now have normal integration replacements and independent
+  source/coverage/actual-deletion reviews PASS. Twelve embedded and nineteen native
+  registrations are removed; shared seed/oldCase, B35 redraw and N11 actual-collector
+  consumers remain. Full verification was deferred until all five were ready and passed
+  123/123 with stable inputs. Freshly approved affected107/107 also passes with stable
+  inputs, including all three mapped extended hosts. These five slices are complete.
+  Active ownership/status lives in TASKS. Continue remaining B-family dashboard
+  decomposition and L/S/N viewport chunks. Cache C01–C05, render
   D01–D05/T01–T05 and setter A01–A04 follow within the same priority band. Independent slices
   need only their actual fixture dependencies, not completion of an entire family.
 - **P2 — complete remaining behavior and speed work:** H/Q/F continuity, P01–P13 profession
@@ -72,15 +84,15 @@ an explicitly selected assignment belongs in TASKS; do not revive completed task
   production separation, measured speedup or native crash fix follows.
   Keep unresolved crash pointers and actual failures.
 - **Reach the runtime targets:** affected units ≤10s, all units ≤60s, complete normal full
-    gate ≤5min. Latest complete normal full took approximately30.15 minutes after G02;
-    the latest approved affected batch with all three extended hosts took32.41 minutes.
-    Both had stable inputs; latest six unit hosts totaled2.216s in full.
+     gate ≤5min. Latest complete normal full took approximately30.80 minutes after the five slices;
+     the latest approved affected batch with all three extended hosts took27.67
+     minutes. Both had stable inputs; latest seven unit hosts totaled2.207s in full.
     These are host timings,
   not native performance or a controlled speedup comparison. Further optimization/final
   redesign acceptance remains unfinished.
   The [latest full-run breakdown](docs/references/testing-redesign.md#latest-full-run-bottlenecks)
   prioritizes dashboard/embedded selftests, then the shared legacy/native viewport family;
-  those three hosts consumed 60% of the gate. Cache/render suites follow. This is migration
+    those three hosts consumed about47% of the gate. Cache/render suites follow. This is migration
   prioritization, not authorization to reduce coverage or execute another extended batch.
 - **Finish quality validation after meaningful code changes:** relevant regression tests,
   independent implementation review, full normal validation and mapped extended checks.
