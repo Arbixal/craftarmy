@@ -683,12 +683,12 @@ No native crash fix, semantic migration/retirement or five-minute target accepta
 
 Registration source: `CraftArmy/SelfTests.lua`; normal owner:
 `tests/dashboard.lua:1–27`. The wrapper delegates to `SelfTests.Run()` and has no remaining
-K6/K7 supplement. Membership ranges below partition the entire embedded source, while counts
+K6/K7 supplement. Membership ranges below retain historical inventory offsets, while counts
 select live registration starts. Supports in those ranges may serve several chunks and are
 not owned exclusively by the first row containing their definition.
 
-Live counts after B29/B32/B33/B34 removal: **308 direct `case` + 65 `innerCase` + 1 U07 `registerGroup`
-=374 named registration templates**. Three historical E04 calls inside long comments are
+Live counts after B29/B32/B33/B34/B35 removal: **308 direct `case` + 50 `innerCase` + 1 U07 `registerGroup`
+=359 named registration templates**. Three historical E04 calls inside long comments are
 excluded. U07 additionally has **9 collected `innerCase2` scenario templates**, expanded by
 closed loops into19 scenarios and scheduled in four groups, not76 scenarios. The single
 `register` forwarding call21724 is infrastructure, not another independent test. This
@@ -735,7 +735,7 @@ old profession expectations justify discarding those refinements.
 | B32 | COMPLETE; original24342–24430;2 templates replaced; source/deletion-reviewed and normal/extended-qualified | S01 review: new owners cannot reuse replaced/equal-content-aliased catalogues; Details dependency/nested clone corruption rejects without new owners/token/revision/counter mutation, with successful reuse/touched-read controls. [B32 replacement](#b32-storage-ownership-migration): normal real-Storage integration reuses existing Core/cooking supports and authors only tiny local inputs; no separate unit/extended suite. |
 | B33 | COMPLETE, source/coverage/deletion-reviewed and normal/extended-qualified; original24431–24941;6 | S01 batch clocks/max16Steps/exact2ms/overshoot/seconds/selected-clock failure/no switching, guards and clock/job reentry, real startup terminal/publication cleanup. [B33 replacement](#b33-batching-migration) uses public batch units, tiny startup inputs and explicit G02 packs only for rich growth; B29 is not a prerequisite. All three growth sizes remain normal. |
 | B34 | COMPLETE, source/coverage/deletion-reviewed and full/approved-affected qualified; six originals/exclusive helpers removed | [B34 mapping](#b34-storage-reentry-replacement) preserves PIECE8/9 terminal-clock, revision, source, setup return/throw/failure, cancel/entry and work/finish/failure cleanup reentry. All35 behavior domains remain normal with tiny fresh inputs, not B29 rich seed acquisition. |
-| B35 | P1, fixture-first;25476–26535;15 | R01 retained values/close/pending/failure/coalescing/supersession, historical normal/Shift hover, stale actions/confirm/Details refusal, source/generation/lifecycle/native cleanup reentry. U request/selection; N redraw + E\* action/boundary matrix. Export `redrawFixture`/pump independently of B29 seed; retain U14 thumb creation/failure refinements. |
+| B35 | COMPLETE; source/coverage/deletion-reviewed and full/approved-affected qualified; 15 registrations removed | [B35 mapping](#b35-dashboard-redraw-replacement): normal integration including all action/reentry matrices, public request/selection behavior and U14 creation/failure. Shared helpers remain for B36–B39. |
 | B36 | P1;26536–28105;2 | R01 large amended lifecycle/native/coalescing and post-cleanup visibility/combat reentry. **Three bounded sub-slices below are required**, not merely two smoke tests. U queue/estimate policies, N actual effects/newer-owner safety + E\*5000rows/bursts/native matrices. B35/B06. |
 | B37 | P1;28106–28511;7 | R01 round1 obsolete hover/new hover, persistent early Name/layout and later-marker isolation, label/partial publication faults, replacement-safe sweep and exact row/tree pointers. N + E\* boundary/throw matrix. B35/round1 helpers. |
 | B38 | P1;28512–29818;10 | U06 Skill ratios/colors/caps and U09 Concentration scalar policy; actual geometry/pass-through/clearing/history/actions/fault/reentrant draw/hover. U scalar, N widgets + E\* operation/replacement/throw matrix. Preserve U09/U10 icon-border-atlas-font-badge/U13 Concentration UI/U15 native-only moved-detail amendments. B35/B37. |
@@ -754,7 +754,7 @@ them:
 
 Remaining embedded reconciliation: original/unprefixed/R families44; K1 16/K2 30/K3 15/K3b12/K4 11;
 U01 15/U02 17/U03 33/U04 6/U05 25; E01 11/E02 7/E03 8/E04 8/E05 11; K08 25/K09 14
-=308 direct. S01 31 + R01 24 + U06 10 =65 adapted. B39's one grouping template yields374
+=308 direct. S01 31 + R01 9 + U06 10 =50 adapted. B39's one grouping template yields359
 named templates overall; its nine collected scenario templates are accounted separately.
 Named acquisition is not another test registration: B27→B29 seed, B20→B30 sample Details,
 B28→B31 headings and the external K09 eight-pack consumer in `tests/scroll_performance.lua:10–24`
@@ -818,6 +818,51 @@ fixtures, not native-client integration evidence.
 All five selected migrations are complete: normal full123/123 PASS in1,847.914s and freshly
 approved affected107/107 PASS in1,660.011s, both inputs stable. B29 passes38/38 and17 probes
 in both gates; affected includes all three mapped extended hosts. Approval is consumed.
+
+### B35 dashboard redraw replacement
+
+Normal `integration.dashboard_redraw` uses lazy `support.dashboard_redraw`: real eight-pack
+K09 scans, schema1 `Core.Apply`, Commands login and bounded startup/redraw drivers.
+Direct dashboard fixtures exercise plain and transition-aware synthetic widgets; these
+are not client observations. The support loads Commands explicitly, not SelfTests.
+Independent replacement source/coverage review passed. Only the fifteen `innerCase`
+registrations at `CraftArmy/SelfTests.lua:23840–24870` (1,031 lines at `259400a`) were
+removed. Shared `redrawPump`/`redrawFixture` at 23812–23839 and all B36–B39 consumers
+remain. No unit or extended split or whole-owner retirement. Independent actual-deletion
+source review also passed; Git scope and execution are primary/implementer-attributed.
+Post-deletion focused16/16 passes in185.378s with17 intended RED/restored GREEN probes.
+Primary full normal126/126 passes in2,373.627s with stable inputs, including B35 16/16
+and17 probes, dashboard453/453, runner132/132 and all statics. Freshly approved affected112/112
+also passes in2,056.042s with stable inputs, including all three mapped extended hosts
+(4/1/233 methods), B35 16/16 and17 probes. B35 is complete and qualified; approval is consumed.
+Line numbers below refer to `259400a`.
+
+| Start | Normal `test_` method | Retained behavior |
+| --- | --- | --- |
+| 23840 | `close` | Trade close retains eight rows by identity, both heights, eight visible widgets and historical status until publication; unchanged saved graph. |
+| 23860 | `coalescing_and_supersession` | Incrementing clock, one tick and four identical requests preserve job/steps/rows. Serial, revision, fresh, character, profession, attention, sort, direction and archived View each cancel and supersede; stale callbacks inert and graph checked each time. Empty publication, empty refresh and reset to eight. |
+| 23941 | `saved_revision` | Real Apply at 900 supersedes, retains through stale callback and publishes eight new rows only on pump; post-write graph unchanged. |
+| 23965 | `historical_hover` | Fresh Skill sentinel turns gray, tooltip/confirmation dismissed, every bound cell/tree in both Shift states historical single-line without native link; historical status, normal Name after publication; frozen rows/root/fresh. Positive hyperlink, Hide retention and ClearLines controls. |
+| 24015 | `stale_actions` | Pending, failed Step, serial, revision, fresh, Apply at 901 and options drift reject old confirmation, character deletion, direct Confirm, all clicks, Details and new scope without writes. |
+| 24065 | `retained_failures` | Factory, Step, frame, batch, throwing clock, SetScript, Show and label SetText faults; retained nonactionable eight, historical reason and prior identity (completed identity for rendering), graph and restored retry. |
+| 24147 | `hidden_and_combat` | Combat/unknown stalls, Hide cancellation, inert stale callback and hidden Refresh; retained values, one reopen factory and plain Show Toggle builds eight. |
+| 24206 | `source_retirement` | Nil/pending, different handle, invalid root and schema1 retire completion/selection/confirmation; stale callbacks inert, hidden empty widgets vs one unspent-7 row; different handle completes empty. |
+| 24247 | `page_and_generation` | Sixteen genuine additions, 24 rows, twelve reused widgets, offset 12, temporary deselection and visible-key restore, off-page refusal, filtering/clamp/reset; archive 1000 and reapply 1001 block generation restore. |
+| 24302 | `lifecycle` | Retire, generation and character delete immediately clear completion/rows/restore key; failed replacement cannot resurrect, reopen seven without old key. Separate cancellation and failed generation 99999 preserve rows. |
+| 24348 | `setup_reentry` | Factory, batch factory, frame, installing SetScript, Show, status, before Render and after publishing cell × Refresh/Hide/source (24). Successor job/rows/reason through stale callback where available, detached empty vs retained nonactionable eight (original identity except cell); final Hide eight, others zero. |
+| 24487 | `cleanup_reentry` | Sort cancellation, completion and failed Step × Cancel/clearing SetScript/Hide × same three actions (27). Successor job/rows/reason, nil selection/confirmation, stale callbacks before and after publication, same final counts. |
+| 24582 | `final_cleanup_without_refresh` | Final Hide changes nil/different/invalid/combat/unknown without Refresh. No job/actions/selection/confirmation; detached clears, unsafe retains eight. |
+| 24633 | `initial_and_thumb` | U14 WHITE8X8 via captured `.texture`, RGBA (.45,.50,.58,1); delegated color throw and StopBuild/replacement both fail Create, frozen graph and successor rows/frame/job identity. Empty success vs initial factory/frame/nil clock failures: completion/actions/reason, no retention, retry. |
+| 24756 | `hover_and_confirmation_reentry` | Shift/owner/hyperlink/append/show/confirmation text/Hide/combat trigger revision and Refresh once. Presentation-only item:19019, no obsolete link, hidden or historical tooltip, cleared/refused confirmation, retained nonactionable values and unchanged graph before/after pump. |
+
+`test_fault_sensitivity` separately injects 17 worker faults through `Kill`: retained
+identity, coalescing, premature publication, native-link leak, false delete confirmation,
+stale action, raw graph edge replacement, false retry completion, retry loss,
+generation restore, lifecycle resurrection, setup and
+cleanup successor loss, unsafe actions, thumb asset, alpha and replacement loss. Each
+requires the intended LuaUnit failure marker and restored clean run. The normal owner
+triggers saved-data, display-ownership and collection-continuity extended obligations;
+focused execution does not qualify those gates.
 
 ### B34 storage reentry replacement
 
@@ -1188,12 +1233,12 @@ tests or automatic deletion candidates.
 
 ### Recommended sequence and completion boundary
 
-The roadmap contains **99 remaining legacy migration groups** (B35 + viewport/continuity32 +
-cache/render/profession32), plus B29/B32/B33/B34/N08/N09/N10's implemented replacements,
+The roadmap contains **98 remaining legacy migration groups** (34 embedded + viewport/continuity32 +
+cache/render/profession32), plus B29/B32/B33/B34/B35/N08/N09/N10's implemented replacements,
 with bounded child work for dense embedded registrations,
 **four shared/production closure chunks G01–G04**, and **two migrated-host optimization
 chunks O01/O02**. X01–X04/J01–J12 are16 retained development groups, not another mandatory
-migration queue. Remaining legacy membership is **691 named templates =374 embedded
+migration queue. Remaining legacy membership is **676 named templates =359 embedded
 +317 host**, plus the separately accounted nine U07 collected scenario templates. This is
 source accounting, never an executed-case or assertion quota.
 
@@ -1202,7 +1247,7 @@ source accounting, never an executed-case or assertion quota.
    host retirement or production test-only separation follows from that closure.
    For remaining embedded semantic decomposition, the highest-leverage seam
    is B27's eight-pack fixture→B29 seed; then detach B30's Details and B31's heading acquisition
-   and B35 redraw support. Adopt explicit TR07 exports before inventing another rich fixture.
+   and the remaining B36–B39 consumers of embedded redraw support. Adopt explicit TR07 exports before inventing another rich fixture.
    A producer migration does not authorize deleting its still-consumed helper prefix.
 2. **Independent P1 choices:** B29/B32/B33/B34/N08–N10 are complete and qualified, with
    replacements, source/deletion reviews and applicable approved gates PASS.

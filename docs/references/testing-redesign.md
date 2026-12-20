@@ -106,6 +106,9 @@ All replacements remain normal integration; shared legacy consumers and whole-ow
 retirement remain unfinished. Full normal qualification passes123/123 with stable inputs.
 Freshly approved affected qualification passes107/107 with stable inputs, including all
 three mapped extended hosts. The five migrations are complete; batch approval is consumed.
+B35 subsequently replaced fifteen registrations with all bounded matrices still normal.
+Its source/coverage/deletion reviews PASS; full126/126 and freshly approved affected112/112
+qualify the replacement, including all three mapped extended hosts. Inputs stable, approval consumed.
 
 The large `CraftArmy/SelfTests.lua` registers extensive fixtures inside the shipped addon.
 `Commands.lua` embeds selftest runner/measurement/startup mutual-exclusion behavior.
@@ -116,8 +119,9 @@ GuideProbe are optional development modules whose selftests remain.
 ## Runtime and evidence policy
 
 Targets: affected units≤10s, all units≤60s, normal full≤5min. Latest complete full took
-approximately30.80 minutes after B29/B34/N08–N10; the freshly approved affected batch
-executing all three extended hosts took27.67 minutes. Both qualification gates pass.
+approximately39.56 minutes after B35; the freshly approved affected112 batch
+executing all three extended hosts took34.27 minutes. Both qualification gates pass;
+B35 is complete and qualified, with that batch approval consumed.
 These are not controlled before/after measurements or native latency.
 Optimize overruns without losing protection.
 Use latest profile output for subsequent timings; no ongoing historical receipt collection.
@@ -142,31 +146,32 @@ Retain the host's flushed timing/phase/case records for recurrence; preserve act
 results and obtain fresh approval for each mapped extended batch. Known-risk continuation is
 not permission to discard normal coverage or relabel earlier failed/unrun checks.
 
-Latest complete normal full observation after the five selected slices, run
-`20261218T084214Z-c6fc3518a8c249bda9fb28f7c3249370`, **PASS, 123/123 commands**.
-Gate wall time was **1,847.914s (30m48s)**; summed child time **1,843.624s**,
-bookkeeping **4.290s**, and all seven unit hosts together **2.207s**.
-The five-minute gate target was missed by **1,547.914s**. Inputs remained stable. This is a host-level observation,
+Latest complete normal full observation after B35, run
+`20261220T105807Z-73f3fe7337e44eee8b9ccfa2bbba60af`, **PASS, 126/126 commands**.
+Gate wall time was **2,373.627s (39m34s)**; summed child time **2,368.125s**,
+bookkeeping **5.502s**, and all seven unit hosts together **2.377s**.
+The five-minute gate target was missed by **2,073.627s**. Inputs remained stable. This is a host-level observation,
 not per-case profiling, a controlled speedup comparison or native performance evidence.
 
 | Normal host | Seconds | Share of gate |
 | --- | ---: | ---: |
-| `tests/dashboard.lua` | 351.13 | 19.0% |
-| `tests/legacy_ready_scroll.lua` | 342.74 | 18.5% |
-| `tests/native_viewport.lua` | 179.74 | 9.7% |
-| `tests/render_diff.lua` | 88.73 | 4.8% |
-| `tests/display_cache.lua` | 88.30 | 4.8% |
-| `tests/setter_allocation.lua` | 87.76 | 4.7% |
-| `tests/integration/test_startup_recovery.lua` | 83.51 | 4.5% |
-| `tests/integration/test_native_repair.lua` | 82.01 | 4.4% |
-| `tests/render_transactions.lua` | 79.69 | 4.3% |
-| `tests/integration/test_ready_scrolling.lua` | 66.47 | 3.6% |
-| `tests/integration/test_storage_migration.lua` | 56.33 | 3.0% |
-| `tests/integration/test_native_publication.lua` | 50.71 | 2.7% |
-| `tests/integration/test_native_input.lua` | 49.27 | 2.7% |
+| `tests/legacy_ready_scroll.lua` | 452.55 | 19.1% |
+| `tests/dashboard.lua` | 376.80 | 15.9% |
+| `tests/native_viewport.lua` | 224.26 | 9.4% |
+| `tests/integration/test_dashboard_redraw.lua` | 168.77 | 7.1% |
+| `tests/render_diff.lua` | 117.09 | 4.9% |
+| `tests/setter_allocation.lua` | 112.80 | 4.8% |
+| `tests/display_cache.lua` | 110.50 | 4.7% |
+| `tests/render_transactions.lua` | 103.85 | 4.4% |
+| `tests/integration/test_startup_recovery.lua` | 82.01 | 3.5% |
+| `tests/integration/test_native_repair.lua` | 80.63 | 3.4% |
+| `tests/integration/test_storage_migration.lua` | 70.11 | 3.0% |
+| `tests/integration/test_ready_scrolling.lua` | 67.41 | 2.8% |
+| `tests/collection_continuity.lua` | 62.75 | 2.6% |
 
-The top three account for **47.3% (14m34s)**; even eliminating their entire cost would leave **16m14s**,
-so splitting only those three cannot meet the target.
+The top three account for **44.4% (17m34s)**; even eliminating their entire cost would leave **22m00s**,
+so splitting only those three cannot meet the target. B35's new host includes all17 fault
+probes and the bounded normal matrices. This run is not a controlled speedup comparison.
 
 Priority evidence for the [complete chunk roadmap](test-categorisation.md#remaining-migration-inventory),
 not active assignments (the three broad choices below are no longer the inventory itself):

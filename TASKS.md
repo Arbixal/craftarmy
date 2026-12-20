@@ -5,32 +5,30 @@
 
 ## Active implementation
 
-None. **B29, B34, N08, N09 and N10 are complete and qualified.** Independent
-source/coverage and actual-deletion source reviews PASS; reviewers did not execute tools.
-Git scope and validation are primary/implementer-attributed. All five replacements remain
-normal integration;31 replaced templates and exclusive helpers are removed. Shared S01
-seed/oldCase, B35 redraw support, N01–N07 and N11 actual-collector cases remain.
-Coverage maps: [B29](docs/references/test-categorisation.md#b29-storage-migration-replacement),
-[B34](docs/references/test-categorisation.md#b34-storage-reentry-replacement),
-[native](docs/references/test-categorisation.md#n08n09n10-native-replacements).
+None. **B35 is complete and qualified.** Independent OpenAI source/coverage and
+actual-deletion source reviews PASS. Only its fifteen reviewed registrations were removed
+(1,031 lines); shared redraw/seed/native helpers and B36–B39 consumers remain.
+All fifteen behavior families and bounded matrices remain normal integration.
+Coverage: [B35 mapping](docs/references/test-categorisation.md#b35-dashboard-redraw-replacement).
+Reviewers did not execute shell/runtime checks; Git scope and validation are
+primary/implementer-attributed.
 
-Normal full **123/123 PASS** in1,847.914s (30m48s); freshly approved affected
-**107/107 PASS** in1,660.011s (27m40s), including all three extended hosts (4/1/233 methods).
-Both inputs stable. B29/B34/N08/N09/N10 pass38/37/20/29/18 methods and all44 intended
-RED/restored GREEN probes in both gates. Dashboard468/468, native51 groups, cache76/76
-with4,412,648 assertions and runner131/131 PASS. Repository lint/style, all78 syntax inputs,
-current structure and whitespace PASS. Seven full units total2.207s; affected unit0.008s.
-Latest outputs: `artifacts/validation/latest-full/` and `artifacts/validation/latest-affected/`.
+Latest primary qualification: normal full **126/126 PASS** in2,373.627s (39m34s);
+freshly approved affected **112/112 PASS** in2,056.042s (34m16s), including all three
+extended hosts (4/1/233 methods). Both inputs stable. B35 passes16/16 with17 intended
+RED/restored GREEN probes in both gates; dashboard453/453, cache76/76 with4,412,648
+assertions and all41 fine checkpoint pairs, runner132/132 and lint/style PASS.
+All80 syntax inputs, current structure and whitespace PASS. Seven full unit hosts total2.377s;
+this affected batch selected no unit hosts. Reports: `artifacts/validation/latest-full/`
+and `artifacts/validation/latest-affected/`.
 
-The earlier combined smoke remains INTERRUPTED120s/SIGTERM143, not PASS or SIGSEGV;
-corrected individual checks and final gates are separate executions. Review findings and
-unused-alias lint failure were corrected, not waived. Denied cleanup was subsequently
-explicitly approved. No controlled speedup, five-minute target acceptance, native crash
-fix, whole-owner retirement or G03 production separation is claimed.
+G01/G02/B29/B32/B33/B34/N08–N10 remain complete and qualified. No controlled speedup,
+five-minute target acceptance, native crash fix, whole-owner retirement or G03 production
+separation is claimed. The112-command batch approval is consumed.
 
-**Next:** select another bounded remaining roadmap slice. G01/G02/B32/B33 also remain
-complete and qualified. The107-command batch approval is consumed; no further writer,
-gate, automatic retry, commit or push is assigned.
+**Next:** user selects another bounded remaining roadmap slice. No further writer, gate,
+automatic retry, commit or push is assigned. For further delegation in this session, use
+OpenAI models and stop to ask the user before any subagent needs context compaction.
 
 ### Known crash risk
 
@@ -72,7 +70,7 @@ ASan remains explicitly cancelled.
 
 **Roadmap context:** semantic/production migration work and selected-slice boundaries are in the
 [source-backed remaining inventory](docs/references/test-categorisation.md#remaining-migration-inventory).
-The group-level inventory, G01/G02 fixture adoption and B29/B34/N08–N10 replacements
+The group-level inventory, G01/G02 fixture adoption and B29/B34/B35/N08–N10 replacements
 are complete; other P1 embedded/viewport slices remain unassigned. Priorities,
 exact registration-group membership, retained coverage and closure dependencies live there,
 not in a duplicated active queue. Retain the pre-rewrite focused result as NOT REPRODUCED, not proof
@@ -89,7 +87,7 @@ Existing unrelated work stays in place. Latest priorities:
 No whole-dashboard retirement or further extended execution is approved. The five-minute
 normal gate target remains unmet. Older unit/extended-profile outputs are preserved and
 need scoped disposition before those output directories can be reused; prior migrations were
-exercised by full/affected, not qualification of the five current replacements.
+exercised by full/affected rather than new executions of those profile output directories.
 
 Use [AGENTS](AGENTS.md), `living-plan` and `agent-handoff` for the current workflow.
 Old READY labels, checkpoint/review loops and historical operation approvals are not

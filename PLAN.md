@@ -52,7 +52,11 @@ an explicitly selected assignment belongs in TASKS; do not revive completed task
   consumers remain. Full verification was deferred until all five were ready and passed
   123/123 with stable inputs. Freshly approved affected107/107 also passes with stable
   inputs, including all three mapped extended hosts. These five slices are complete.
-  Active ownership/status lives in TASKS. Continue remaining B-family dashboard
+   B35 redraw replacement is implemented and independently source/coverage/deletion-reviewed PASS;
+   all fifteen bounded registration families remain normal integration. Scoped registration
+   removal is complete; full normal126/126 and freshly approved affected112/112 pass with
+   stable inputs, including all three mapped extended hosts. B35 is complete and qualified. Active
+   ownership/status lives in TASKS. Continue remaining B-family dashboard
   decomposition and L/S/N viewport chunks. Cache C01–C05, render
   D01–D05/T01–T05 and setter A01–A04 follow within the same priority band. Independent slices
   need only their actual fixture dependencies, not completion of an entire family.
@@ -84,15 +88,16 @@ an explicitly selected assignment belongs in TASKS; do not revive completed task
   production separation, measured speedup or native crash fix follows.
   Keep unresolved crash pointers and actual failures.
 - **Reach the runtime targets:** affected units ≤10s, all units ≤60s, complete normal full
-     gate ≤5min. Latest complete normal full took approximately30.80 minutes after the five slices;
-     the latest approved affected batch with all three extended hosts took27.67
-     minutes. Both had stable inputs; latest seven unit hosts totaled2.207s in full.
+     gate ≤5min. Latest complete normal full took approximately39.56 minutes after B35;
+     the latest approved affected batch with all three extended hosts took34.27
+     minutes. Both had stable inputs; latest seven unit hosts totaled2.377s in full.
     These are host timings,
   not native performance or a controlled speedup comparison. Further optimization/final
   redesign acceptance remains unfinished.
   The [latest full-run breakdown](docs/references/testing-redesign.md#latest-full-run-bottlenecks)
   prioritizes dashboard/embedded selftests, then the shared legacy/native viewport family;
-    those three hosts consumed about47% of the gate. Cache/render suites follow. This is migration
+    those three hosts consumed about44% of the gate. The new B35 host took about7%; cache/render
+   suites follow. This is migration
   prioritization, not authorization to reduce coverage or execute another extended batch.
 - **Finish quality validation after meaningful code changes:** relevant regression tests,
   independent implementation review, full normal validation and mapped extended checks.

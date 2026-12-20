@@ -31,9 +31,9 @@ independent review. Missing/unmapped code needs classification, not silent omiss
 
 Targets: affected units ≤10s, all units ≤60s, complete normal gate ≤5min. Optimization targets,
 not cutoffs/permission to skip or relabel work. Latest final full took approximately
-30.80 minutes after B29/B34/N08–N10; the freshly approved affected107 batch executing
-all three extended hosts took27.67 minutes. Both had stable inputs; latest seven full-profile
-unit hosts took2.207s, while affected's one unit host took0.008s.
+39.56 minutes after B35; the freshly approved affected112 batch executing
+all three extended hosts took34.27 minutes. Both had stable inputs; latest seven full-profile
+unit hosts took2.377s, while this affected batch selected no unit hosts.
 These were different host-profile runs, not controlled speedups.
 Measure wall time including planning/preflight/memory-only drift/completion bookkeeping;
 child sums separate. Report failures/incomplete/unrun/overruns honestly, never raise limits
@@ -62,14 +62,14 @@ Seven unit hosts: capabilities, item enchants, actual runtime-used
 `Dashboard.AdmitStartupRecovery`, Core numeric/graph validation, oversized-data safety and
 public display-count forwarding/restoration (the retained `test_model_counts_lifetime.lua`
 path no longer runs private-upvalue lifetime experiments), plus public Storage frame batching.
-Fourteen normal integration hosts cover Cooking/Fishing
+Fifteen normal integration hosts cover Cooking/Fishing
 full collection/storage/view/widget safety, startup, focused ready scrolling and shared
 viewport fixture/runtime contracts, plus Core/Storage copy ownership, native-failure,
 oversized-data safety, B32 registered-catalogue ownership, B33 startup/growth batching,
-B29 migration, B34 reentry and N08–N10 native publication/repair/input.
+B29 migration, B34 reentry, B35 redraw and N08–N10 native publication/repair/input.
 Sixteen standalone Lua suites still run normally, including
 shipped extensive production SelfTests. Current plans:
-full 123 / integration 32 / unit 7 / extended 39, with 78 maintained Lua syntax inputs
+full 126 / integration 33 / unit 7 / extended 40, with 80 maintained Lua syntax inputs
 (counts are descriptive, not permanent acceptance predicates). READY is not executed PASS.
 The [bounded remaining inventory](references/test-categorisation.md#remaining-migration-inventory)
 accounts for all current owners, registration groups, fixture closure and slow migrated hosts.
@@ -134,6 +134,17 @@ five hosts and44 probes, runner131/131, dashboard468/468, native51 groups and ca
 Freshly approved affected qualification passes107/107 in1,660.011s (27m40s), stable inputs,
 including all three existing extended hosts (4/1/233 methods), all five replacements and
 all44 probes. The five migrations are complete; approval is consumed, not reusable.
+
+The [B35 redraw replacement](references/test-categorisation.md#b35-dashboard-redraw-replacement)
+has independent source/coverage and actual-deletion source reviews PASS. All fifteen
+registration families and their bounded matrices remain normal integration; the replacement
+passes16/16 with17 intended RED/restored GREEN probes. Only the fifteen reviewed registrations
+are removed; shared redraw/seed/native helpers and B36–B39 consumers remain. Full normal
+qualification passes126/126 in2,373.627s (39m34s), with stable inputs, B35 16/16 and17 probes,
+dashboard453/453 and runner132/132. Freshly approved affected112/112 also passes in2,056.042s
+(34m16s), stable inputs, including all three mapped extended hosts (4/1/233 methods),
+B35 16/16 and17 probes. B35 is complete and qualified; approval is consumed.
+Reviewers did not execute shell/runtime checks; Git scope and validation are primary/implementer-attributed.
 
 The [Core validation map](references/test-categorisation.md#tr08-core-validation-and-copy-ownership)
 records the bounded K5/K6 replacement. Independent static review, approved extended execution,
