@@ -5,30 +5,32 @@
 
 ## Active implementation
 
-None. **B35 is complete and qualified.** Independent OpenAI source/coverage and
-actual-deletion source reviews PASS. Only its fifteen reviewed registrations were removed
-(1,031 lines); shared redraw/seed/native helpers and B36–B39 consumers remain.
-All fifteen behavior families and bounded matrices remain normal integration.
-Coverage: [B35 mapping](docs/references/test-categorisation.md#b35-dashboard-redraw-replacement).
-Reviewers did not execute shell/runtime checks; Git scope and validation are
+None. **B36 is complete and qualified.** U14, U13 and lifecycle were independently
+implemented and source/coverage-reviewed before the single combined full run.
+Actual-deletion source review PASS: only two registrations removed (1,569 lines);
+shared redraw/seed/native helpers and B37–B39 consumers remain.
+Coverage: [B36 mapping](docs/references/test-categorisation.md#b36-dashboard-interaction-replacement).
+Reviewer Git access was denied; primary verified the exact deletion and working-tree scope.
+U14 focused execution is reviewer-confirmed; U13/lifecycle and gate execution are
 primary/implementer-attributed.
 
-Latest primary qualification: normal full **126/126 PASS** in2,373.627s (39m34s);
-freshly approved affected **112/112 PASS** in2,056.042s (34m16s), including all three
-extended hosts (4/1/233 methods). Both inputs stable. B35 passes16/16 with17 intended
-RED/restored GREEN probes in both gates; dashboard453/453, cache76/76 with4,412,648
-assertions and all41 fine checkpoint pairs, runner132/132 and lint/style PASS.
-All80 syntax inputs, current structure and whitespace PASS. Seven full unit hosts total2.377s;
-this affected batch selected no unit hosts. Reports: `artifacts/validation/latest-full/`
-and `artifacts/validation/latest-affected/`.
+Latest primary qualification: normal full **133/133 PASS** in2,069.698s (34m30s);
+approved/notified affected **111/111 PASS** in1,252.242s (20m52s), including all three
+extended hosts (4/1/233 methods). Both inputs stable. B36 passes30/30 with43 intended
+assertion RED/restored GREEN probes in both gates; dashboard451/451, cache76/76 with
+4,412,648 assertions and all41 fine checkpoint pairs, runner135/135 and lint/style PASS.
+All84 syntax inputs, current structure and whitespace PASS. Seven full unit hosts
+total2.272s; this affected batch selected no unit hosts. Reports:
+`artifacts/validation/latest-full/` and `artifacts/validation/latest-affected/`.
 
-G01/G02/B29/B32/B33/B34/N08–N10 remain complete and qualified. No controlled speedup,
+G01/G02/B29/B32/B33/B34/B35/N08–N10 remain complete and qualified. No controlled speedup,
 five-minute target acceptance, native crash fix, whole-owner retirement or G03 production
-separation is claimed. The112-command batch approval is consumed.
+separation is claimed. The B36 affected batch ran under the user's explicit approval
+after advance notification; that111-command execution is complete.
 
 **Next:** user selects another bounded remaining roadmap slice. No further writer, gate,
-automatic retry, commit or push is assigned. For further delegation in this session, use
-OpenAI models and stop to ask the user before any subagent needs context compaction.
+automatic retry, commit or push is assigned. Use OpenAI models for further delegation
+and stop to ask before any delegated agent needs context compaction.
 
 ### Known crash risk
 
@@ -70,8 +72,8 @@ ASan remains explicitly cancelled.
 
 **Roadmap context:** semantic/production migration work and selected-slice boundaries are in the
 [source-backed remaining inventory](docs/references/test-categorisation.md#remaining-migration-inventory).
-The group-level inventory, G01/G02 fixture adoption and B29/B34/B35/N08–N10 replacements
-are complete; other P1 embedded/viewport slices remain unassigned. Priorities,
+The group-level inventory, G01/G02 fixture adoption and B29/B34/B35/B36/N08–N10 replacements
+are complete; remaining P1 embedded/viewport slices are unassigned. Priorities,
 exact registration-group membership, retained coverage and closure dependencies live there,
 not in a duplicated active queue. Retain the pre-rewrite focused result as NOT REPRODUCED, not proof
 of a runtime defect or fix. No new lifetime-GC schedule or speculative production change is assigned.
@@ -84,7 +86,7 @@ Whole-dashboard retirement and broad production selftest separation are not assi
 Existing unrelated work stays in place. Latest priorities:
 [testing strategy](docs/references/testing-redesign.md#latest-full-run-bottlenecks).
 
-No whole-dashboard retirement or further extended execution is approved. The five-minute
+No whole-dashboard retirement or unrelated extended execution is approved. The five-minute
 normal gate target remains unmet. Older unit/extended-profile outputs are preserved and
 need scoped disposition before those output directories can be reused; prior migrations were
 exercised by full/affected rather than new executions of those profile output directories.

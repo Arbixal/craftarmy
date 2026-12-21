@@ -146,32 +146,35 @@ Retain the host's flushed timing/phase/case records for recurrence; preserve act
 results and obtain fresh approval for each mapped extended batch. Known-risk continuation is
 not permission to discard normal coverage or relabel earlier failed/unrun checks.
 
-Latest complete normal full observation after B35, run
-`20261220T105807Z-73f3fe7337e44eee8b9ccfa2bbba60af`, **PASS, 126/126 commands**.
-Gate wall time was **2,373.627s (39m34s)**; summed child time **2,368.125s**,
-bookkeeping **5.502s**, and all seven unit hosts together **2.377s**.
-The five-minute gate target was missed by **2,073.627s**. Inputs remained stable. This is a host-level observation,
+Latest complete normal full observation after B36, run
+`20261220T230709Z-ee2782b67fe648bf87ffcd55a3b2ec40`, **PASS, 133/133 commands**.
+Gate wall time was **2,069.698s (34m30s)**; summed child time **2,064.443s**,
+bookkeeping **5.255s**, and all seven unit hosts together **2.272s**.
+The five-minute gate target was missed by **1,769.698s**. Inputs remained stable. This is a host-level observation,
 not per-case profiling, a controlled speedup comparison or native performance evidence.
 
 | Normal host | Seconds | Share of gate |
 | --- | ---: | ---: |
-| `tests/legacy_ready_scroll.lua` | 452.55 | 19.1% |
-| `tests/dashboard.lua` | 376.80 | 15.9% |
-| `tests/native_viewport.lua` | 224.26 | 9.4% |
-| `tests/integration/test_dashboard_redraw.lua` | 168.77 | 7.1% |
-| `tests/render_diff.lua` | 117.09 | 4.9% |
-| `tests/setter_allocation.lua` | 112.80 | 4.8% |
-| `tests/display_cache.lua` | 110.50 | 4.7% |
-| `tests/render_transactions.lua` | 103.85 | 4.4% |
-| `tests/integration/test_startup_recovery.lua` | 82.01 | 3.5% |
-| `tests/integration/test_native_repair.lua` | 80.63 | 3.4% |
-| `tests/integration/test_storage_migration.lua` | 70.11 | 3.0% |
-| `tests/integration/test_ready_scrolling.lua` | 67.41 | 2.8% |
-| `tests/collection_continuity.lua` | 62.75 | 2.6% |
+| `tests/legacy_ready_scroll.lua` | 373.98 | 18.1% |
+| `tests/dashboard.lua` | 227.48 | 11.0% |
+| `tests/native_viewport.lua` | 202.82 | 9.8% |
+| `tests/integration/test_dashboard_redraw.lua` | 184.86 | 8.9% |
+| `tests/render_diff.lua` | 100.81 | 4.9% |
+| `tests/setter_allocation.lua` | 98.52 | 4.8% |
+| `tests/display_cache.lua` | 95.23 | 4.6% |
+| `tests/render_transactions.lua` | 87.53 | 4.2% |
+| `tests/integration/test_startup_recovery.lua` | 79.74 | 3.9% |
+| `tests/integration/test_native_repair.lua` | 78.90 | 3.8% |
+| `tests/integration/test_ready_scrolling.lua` | 63.76 | 3.1% |
+| `tests/integration/test_storage_migration.lua` | 57.83 | 2.8% |
+| `tests/integration/test_native_input.lua` | 51.79 | 2.5% |
+| `tests/integration/test_native_publication.lua` | 51.17 | 2.5% |
+| `tests/collection_continuity.lua` | 49.98 | 2.4% |
 
-The top three account for **44.4% (17m34s)**; even eliminating their entire cost would leave **22m00s**,
-so splitting only those three cannot meet the target. B35's new host includes all17 fault
-probes and the bounded normal matrices. This run is not a controlled speedup comparison.
+The top three account for **38.9% (13m24s)**; even eliminating their entire cost would leave **21m05s**,
+so splitting only those three cannot meet the target. B35's host includes all17 fault
+probes and bounded normal matrices; B36's three hosts total51.409s (2.5%), including
+all43 probes and original normal matrices. This run is not a controlled speedup comparison.
 
 Priority evidence for the [complete chunk roadmap](test-categorisation.md#remaining-migration-inventory),
 not active assignments (the three broad choices below are no longer the inventory itself):
@@ -193,53 +196,41 @@ not active assignments (the three broad choices below are no longer the inventor
    publication/repair, binding/hover and same-clock parity migration before retiring owners.
    Map exhaustive growth/burst/instrumented workloads to required extended risks only with
    representative normal safety and coverage review.
-3. **Cache/render family:** the four cache/render/allocation hosts above cost **344.47s**
+3. **Cache/render family:** the four cache/render/allocation hosts above cost **382.10s**
    combined. Preserve normal ownership/invalidation, throwing/reentrant refusal and physical
    clearing/parity while separating pure policy and rich stress. The unresolved display-cache
    SIGSEGV remains a distinct deferred risk, not explained by this timing.
 
-The already migrated startup and ready-scrolling integrations remain **83.51s/66.47s**
+The already migrated startup and ready-scrolling integrations remain **79.74s/63.76s**
 follow-up optimization chunks **O01/O02**, not permission to discard normal safety cases.
 Use G01/G02 for actual fixture-adoption dependencies and G03/G04 for production/retirement
-closure; timing alone does not decide U/N/E ownership. The current plan-only count is
-full123/unit7/integration32/extended39. The full above includes the public observer rewrite,
-G01 and complete G02 producer/consumer adoption, including19 fixture and8 runtime contract
-methods plus131 runner regressions. B32 reuses existing Core/cooking supports for five
-normal ownership scenarios and15 fault probes; source/actual-deletion reviews and normal
-qualification pass. Freshly approved B32 affected92/92 PASS in1,386.848s (23m07s), stable
-inputs, includes all three mapped extended hosts; B32 qualification is complete. The
-affected run selected no unit hosts. B33 adds public batch policy units and genuine
-startup/publication integration, retaining all46/100/200×two-profession growth normal.
-Independent source/coverage and actual-deletion reviews PASS; primary Git scope confirms
-exactly510 B33 lines removed, retaining B34 and shared consumers. Reviewer shell access was
-denied, so scope/executions remain primary/implementer-attributed. The latest normal full includes
-B33 unit5/5, integration12/12 and24 fault/restoration probes; dashboard468/468 and cache76/76
-with4,412,648 assertions PASS. Freshly approved affected96/96 PASS in1,214.186s (20m14s),
-stable inputs, includes all three mapped extended hosts and both B33 hosts with24 probes.
-B33 qualification is complete; batch approval is consumed. B29/B34/N08–N10 pass38/37/20/29/18
-methods and44 probes in the latest normal full, with source/deletion reviews PASS;
-their freshly approved affected107/107 qualification also passes. No whole-owner retirement or
-measured speedup is established.
-The first B32 full attempt was terminated by a120s harness timeout; its user-approved single
-retry produced its B32 PASS. The incomplete attempt is not relabelled PASS.
+closure; timing alone does not decide U/N/E ownership. Current plan-only counts are
+full133/unit7/integration36/extended43. G01/G02 and B29/B32–B36/N08–N10 remain qualified;
+earlier replacement domains and all46/100/200×two-profession growth workloads remain normal.
+B36's U14/U13/lifecycle replacements each passed independent source/coverage review;
+actual-deletion source review also passes. Primary verified exactly two registrations/
+1,569 lines removed, with shared helpers and B37–B39 retained. Reviewers' Git access was
+denied; scope and gate execution are primary-attributed.
 
-The initial consolidated affected attempt failed on a missing newline at the retained G02
-helper join (`endreturn`, not SIGSEGV). Its explicit separator correction passed independent
-review and focused/cache qualification; the corrected approved gates below are separate
-results, not a relabeling of that failure.
+Latest completed approved extended execution is the **B36 affected-profile** batch, run
+`20261220T234221Z-cc6faed8f87c45e38caf7bb94ce3dc44`, **PASS, 111/111 commands**,
+**1,252.242s (20m52s)** gate time, stable inputs. It ran under the user's explicit
+affected-selected extended approval after primary notification of exact scope/reasons,
+unknown duration with a comparable prior timing, and deferral impact.
+K7 oversized-data extended took **0.459s** (4 methods); Core's extended repeated-alias
+method took **0.188s**; startup extended took **232.616s** (233 methods).
+This includes mapped normal/static overlap, not a separate execution of the43-command
+extended profile; no unit hosts were selected.
 
-Latest completed approved extended execution is the **five-slice affected-profile** batch, run
-`20261218T102027Z-9a2a4bf0f8f44e5f9e30cb7639e5dab2`, **PASS, 107/107 commands**,
-**1,660.011s (27m40s)** gate time, stable inputs. K7 oversized-data extended took
-**0.447s** (4 methods); Core's extended repeated-alias method took **0.186s**; startup
-extended took **249.890s** (233 methods). It includes mapped normal/static overlap,
-not a separate execution of the current39-command extended profile.
-All five replacements and44 probes pass in this batch; affected unit time is0.008s.
-Both latest affected and full cache executions passed76/76,4,412,648 assertions and empty
-stderr. Earlier failed executions remain failures; these passing
-runs do not explain or repair the intermittent SIGSEGV. Latest outputs:
+Both latest gates pass B36's30 methods/43 intended assertion RED/restored GREEN probes,
+dashboard451/451, runner135/135, all84 syntax inputs and lint/style.
+Both cache executions pass76/76,4,412,648 assertions, all41 fine checkpoint pairs and empty
+stderr. Earlier failed/unrun executions are not relabelled PASS; these passing runs do not
+explain or repair the intermittent SIGSEGV. No whole-owner retirement, controlled speedup
+or five-minute acceptance is established. Latest outputs:
 `artifacts/validation/latest-full/` and `artifacts/validation/latest-affected/`.
-Do not infer extended-only cost by subtracting these different gates, or reuse batch approval.
+Do not infer extended-only cost by subtracting these different gates, or reuse a completed
+batch approval.
 
 ### Latest memory observation
 
