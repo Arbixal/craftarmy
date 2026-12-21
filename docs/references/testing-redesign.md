@@ -41,13 +41,14 @@ not an executable checkpoint queue in this reference.
   Instruction changes produce notices; cosmetic documentation checks are advisory.
 
 These foundation and focused migrations do not mean the whole suite is fast or production
-test-only code is separated. Sixteen standalone Lua suites still run normal integration,
+test-only code is separated. Fifteen standalone Lua suites still run normal integration,
 with nine viewport/scrolling blocks, all fifteen embedded K5 cases and the standalone K6
 supplement replaced by focused LuaUnit coverage. The K7 oversized-data safety supplement
 is also replaced, as are the two focused R4 numeric-policy registrations and single typed
 nonfinite payload registration, two R1 malformed typed payload registrations and one R1
 identity-label/zero-false registration. The unchanged dashboard runner still executes the
-remaining embedded cases.
+remaining embedded cases. L01–L04's complete legacy-scroll owner is now replaced by four
+reviewed/qualified normal hosts under the [bounded observer exception](test-categorisation.md#l01l04-legacy-scroll-replacement).
 
 ## Migration principles
 
@@ -119,9 +120,9 @@ GuideProbe are optional development modules whose selftests remain.
 ## Runtime and evidence policy
 
 Targets: affected units≤10s, all units≤60s, normal full≤5min. Latest complete full took
-approximately39.56 minutes after B35; the freshly approved affected112 batch
-executing all three extended hosts took34.27 minutes. Both qualification gates pass;
-B35 is complete and qualified, with that batch approval consumed.
+approximately39.92 minutes after L01–L04; the freshly approved affected101 batch
+executing only mapped extended startup took13.80 minutes. Both qualification gates pass;
+L01–L04 are complete and qualified, with that batch approval consumed.
 These are not controlled before/after measurements or native latency.
 Optimize overruns without losing protection.
 Use latest profile output for subsequent timings; no ongoing historical receipt collection.
@@ -146,35 +147,37 @@ Retain the host's flushed timing/phase/case records for recurrence; preserve act
 results and obtain fresh approval for each mapped extended batch. Known-risk continuation is
 not permission to discard normal coverage or relabel earlier failed/unrun checks.
 
-Latest complete normal full observation after B36, run
-`20261220T230709Z-ee2782b67fe648bf87ffcd55a3b2ec40`, **PASS, 133/133 commands**.
-Gate wall time was **2,069.698s (34m30s)**; summed child time **2,064.443s**,
-bookkeeping **5.255s**, and all seven unit hosts together **2.272s**.
-The five-minute gate target was missed by **1,769.698s**. Inputs remained stable. This is a host-level observation,
+Latest complete normal full observation after L01–L04, run
+`20261221T081318Z-7761bd6bfd8c4d66b8031b4185ef29b4`, **PASS, 141/141 commands**.
+Gate wall time was **2,395.282s (39m55s)**; summed child time **2,389.903s**,
+bookkeeping **5.379s**, and all seven unit hosts together **2.392s**.
+The five-minute gate target was missed by **2,095.282s**. Inputs remained stable. This is a host-level observation,
 not per-case profiling, a controlled speedup comparison or native performance evidence.
 
 | Normal host | Seconds | Share of gate |
 | --- | ---: | ---: |
-| `tests/legacy_ready_scroll.lua` | 373.98 | 18.1% |
-| `tests/dashboard.lua` | 227.48 | 11.0% |
-| `tests/native_viewport.lua` | 202.82 | 9.8% |
-| `tests/integration/test_dashboard_redraw.lua` | 184.86 | 8.9% |
-| `tests/render_diff.lua` | 100.81 | 4.9% |
-| `tests/setter_allocation.lua` | 98.52 | 4.8% |
-| `tests/display_cache.lua` | 95.23 | 4.6% |
-| `tests/render_transactions.lua` | 87.53 | 4.2% |
-| `tests/integration/test_startup_recovery.lua` | 79.74 | 3.9% |
-| `tests/integration/test_native_repair.lua` | 78.90 | 3.8% |
-| `tests/integration/test_ready_scrolling.lua` | 63.76 | 3.1% |
-| `tests/integration/test_storage_migration.lua` | 57.83 | 2.8% |
-| `tests/integration/test_native_input.lua` | 51.79 | 2.5% |
-| `tests/integration/test_native_publication.lua` | 51.17 | 2.5% |
-| `tests/collection_continuity.lua` | 49.98 | 2.4% |
+| `tests/dashboard.lua` | 247.22 | 10.3% |
+| `tests/native_viewport.lua` | 212.48 | 8.9% |
+| `tests/integration/test_legacy_scroll_ownership.lua` | 206.01 | 8.6% |
+| `tests/integration/test_dashboard_redraw.lua` | 200.60 | 8.4% |
+| `tests/integration/test_legacy_scroll_budgets.lua` | 149.99 | 6.3% |
+| `tests/integration/test_legacy_scroll_surfaces.lua` | 111.69 | 4.7% |
+| `tests/render_diff.lua` | 109.47 | 4.6% |
+| `tests/display_cache.lua` | 100.09 | 4.2% |
+| `tests/render_transactions.lua` | 98.53 | 4.1% |
+| `tests/integration/test_native_repair.lua` | 96.59 | 4.0% |
+| `tests/integration/test_startup_recovery.lua` | 95.80 | 4.0% |
+| `tests/setter_allocation.lua` | 92.28 | 3.9% |
+| `tests/integration/test_ready_scrolling.lua` | 75.84 | 3.2% |
+| `tests/integration/test_legacy_scroll_admission.lua` | 73.75 | 3.1% |
+| `tests/integration/test_storage_migration.lua` | 64.03 | 2.7% |
+| `tests/collection_continuity.lua` | 59.03 | 2.5% |
 
-The top three account for **38.9% (13m24s)**; even eliminating their entire cost would leave **21m05s**,
-so splitting only those three cannot meet the target. B35's host includes all17 fault
-probes and bounded normal matrices; B36's three hosts total51.409s (2.5%), including
-all43 probes and original normal matrices. This run is not a controlled speedup comparison.
+The four migrated L hosts total **541.444s (22.6%)** and need follow-up optimization,
+not more semantic migration or permission to discard exact proofs. Dashboard/native
+together consume **19.2%**; even eliminating those and all L costs would leave about23m14s.
+B35 includes all17 fault probes and bounded matrices; B36's three hosts total53.454s (2.2%),
+including all43 probes. This run is not a controlled speedup comparison.
 
 Priority evidence for the [complete chunk roadmap](test-categorisation.md#remaining-migration-inventory),
 not active assignments (the three broad choices below are no longer the inventory itself):
@@ -188,46 +191,46 @@ not active assignments (the three broad choices below are no longer the inventor
     nonfinite numeric-policy registrations; TR12 replaced the typed nonfinite payload
     registration; TR13/TR14 replaced the malformed-payload and identity-label/zero-false
     registrations, not the remaining embedded families.
-2. **Shared viewport/scrolling family:** TR07 replaced legacy's fixture acquisition and
-   nine focused blocks with explicit host fixtures/LuaUnit integration. The remaining
-    legacy cases still use private lookup/debug hooks. G01 detaches viewport-owner source
-     extraction; G02 now detaches embedded/profession/collector acquisition and incidental
-     SelfTests loading, with normal and approved mapped extended qualification complete. Continue bounded
-   publication/repair, binding/hover and same-clock parity migration before retiring owners.
-   Map exhaustive growth/burst/instrumented workloads to required extended risks only with
-   representative normal safety and coverage review.
-3. **Cache/render family:** the four cache/render/allocation hosts above cost **382.10s**
+2. **Shared viewport/scrolling family:** TR07 and G01/G02 detached owner-source acquisition.
+   L01–L04 now replace all sixteen legacy-scroll templates/thirty-five expanded groups;
+   the 1,244-line owner and its catalog component are retired with reviewed all-four
+   replacements. The detached legacy viewport helper remains for setter/fixture contracts.
+   Direct named witnesses and filtered hooks stay confined to the approved L observer;
+   all original domains/proofs remain normal. Continue remaining S/N migrations and measure
+   optimization of migrated hosts without widening that exception or dropping safety.
+3. **Cache/render family:** the four cache/render/allocation hosts above cost **400.38s**
    combined. Preserve normal ownership/invalidation, throwing/reentrant refusal and physical
    clearing/parity while separating pure policy and rich stress. The unresolved display-cache
    SIGSEGV remains a distinct deferred risk, not explained by this timing.
 
-The already migrated startup and ready-scrolling integrations remain **79.74s/63.76s**
-follow-up optimization chunks **O01/O02**, not permission to discard normal safety cases.
+The already migrated startup and ready-scrolling integrations remain **95.80s/75.84s**
+follow-up optimization chunks **O01/O02**; the L family also needs measured optimization,
+not permission to discard normal safety cases.
 Use G01/G02 for actual fixture-adoption dependencies and G03/G04 for production/retirement
 closure; timing alone does not decide U/N/E ownership. Current plan-only counts are
-full133/unit7/integration36/extended43. G01/G02 and B29/B32–B36/N08–N10 remain qualified;
+full141/unit7/integration39/extended46. G01/G02 and B29/B32–B36/L01–L04/N08–N10 remain qualified;
 earlier replacement domains and all46/100/200×two-profession growth workloads remain normal.
-B36's U14/U13/lifecycle replacements each passed independent source/coverage review;
-actual-deletion source review also passes. Primary verified exactly two registrations/
-1,569 lines removed, with shared helpers and B37–B39 retained. Reviewers' Git access was
-denied; scope and gate execution are primary-attributed.
+All four L slices and actual owner deletion passed separate source/coverage/exception
+reviews. Reviewer shell access was denied; exact Git scope and final gate execution are
+primary-attributed, not independent runtime re-execution.
 
-Latest completed approved extended execution is the **B36 affected-profile** batch, run
-`20261220T234221Z-cc6faed8f87c45e38caf7bb94ce3dc44`, **PASS, 111/111 commands**,
-**1,252.242s (20m52s)** gate time, stable inputs. It ran under the user's explicit
-affected-selected extended approval after primary notification of exact scope/reasons,
-unknown duration with a comparable prior timing, and deferral impact.
-K7 oversized-data extended took **0.459s** (4 methods); Core's extended repeated-alias
-method took **0.188s**; startup extended took **232.616s** (233 methods).
-This includes mapped normal/static overlap, not a separate execution of the43-command
-extended profile; no unit hosts were selected.
+Latest completed approved extended execution is the **L01–L04 affected-profile** batch, run
+`20261221T101145Z-5b1cc08b058d4f54974ce183d1679709`, **PASS, 101/101 commands**,
+**827.906s (13m48s)** gate time, child sum823.177s/bookkeeping4.729s, stable inputs.
+It ran under fresh user approval after exact scope/argv/reasons, mixed observed component
+timings (795.322s; actual new batch UNKNOWN) and deferral impact were shown.
+Only mapped startup extended executed: **271.346s, 233/233 methods**. Core extended hosts
+were syntax-checked, not executed or newly qualified by this batch.
+This includes normal/static overlap, not a separate execution of the46-command extended
+profile; no unit hosts were selected.
 
-Both latest gates pass B36's30 methods/43 intended assertion RED/restored GREEN probes,
-dashboard451/451, runner135/135, all84 syntax inputs and lint/style.
-Both cache executions pass76/76,4,412,648 assertions, all41 fine checkpoint pairs and empty
-stderr. Earlier failed/unrun executions are not relabelled PASS; these passing runs do not
-explain or repair the intermittent SIGSEGV. No whole-owner retirement, controlled speedup
-or five-minute acceptance is established. Latest outputs:
+Both latest gates pass L01–L04's185 methods/80 behavioral intended assertion RED/restored
+GREEN probes, runner141/141, all89 syntax inputs and lint/style. Inspector negatives are
+separately identified. Full cache passes76/76 and4,412,648 assertions; affected does not
+execute cache. Earlier failed/unrun checks are not relabelled PASS, and these passing runs
+do not explain or repair the intermittent SIGSEGV. L owner retirement is complete, but
+no controlled speedup, five-minute acceptance or broader production separation follows.
+Latest outputs:
 `artifacts/validation/latest-full/` and `artifacts/validation/latest-affected/`.
 Do not infer extended-only cost by subtracting these different gates, or reuse a completed
 batch approval.

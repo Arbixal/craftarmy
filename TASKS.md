@@ -5,32 +5,33 @@
 
 ## Active implementation
 
-None. **B36 is complete and qualified.** U14, U13 and lifecycle were independently
-implemented and source/coverage-reviewed before the single combined full run.
-Actual-deletion source review PASS: only two registrations removed (1,569 lines);
-shared redraw/seed/native helpers and B37–B39 consumers remain.
-Coverage: [B36 mapping](docs/references/test-categorisation.md#b36-dashboard-interaction-replacement).
-Reviewer Git access was denied; primary verified the exact deletion and working-tree scope.
-U14 focused execution is reviewer-confirmed; U13/lifecycle and gate execution are
-primary/implementer-attributed.
+None. **L01–L04 are complete and qualified.** Each slice passed independent source/
+coverage/exception review; complete-family and actual-deletion reviews PASS. Primary
+confirmed the whole 1,244-line legacy owner removal and unchanged production/pre-existing
+supports. The detached `legacy_viewport.lua` helper and its setter/fixture consumers remain.
+Coverage and the narrowly approved observer exception:
+[L01–L04 mapping](docs/references/test-categorisation.md#l01l04-legacy-scroll-replacement).
+Reviewer shell access was denied; independent review is source-based, while focused
+executions are implementer-attributed and both final gates are primary-attributed.
 
-Latest primary qualification: normal full **133/133 PASS** in2,069.698s (34m30s);
-approved/notified affected **111/111 PASS** in1,252.242s (20m52s), including all three
-extended hosts (4/1/233 methods). Both inputs stable. B36 passes30/30 with43 intended
-assertion RED/restored GREEN probes in both gates; dashboard451/451, cache76/76 with
-4,412,648 assertions and all41 fine checkpoint pairs, runner135/135 and lint/style PASS.
-All84 syntax inputs, current structure and whitespace PASS. Seven full unit hosts
-total2.272s; this affected batch selected no unit hosts. Reports:
+Latest primary qualification: normal full **141/141 PASS** in **2,395.282s (39m55s)**;
+freshly approved/notified affected **101/101 PASS** in **827.906s (13m48s)**. Both inputs
+stable. L01/L02/L03/L04 pass 27/28/38/92 methods and all 80 behavioral intended assertion
+RED/restored GREEN probes in both gates; inspector negatives are separately identified.
+Affected ran only mapped extended startup, **233/233 PASS** in 271.346s.
+Runner 141/141, all 89 syntax inputs, lint/style, current structure and whitespace PASS.
+Full cache passes 76/76 with 4,412,648 assertions; affected does not execute cache.
+Seven full unit hosts total 2.392s; affected selected no unit hosts. Latest reports:
 `artifacts/validation/latest-full/` and `artifacts/validation/latest-affected/`.
 
-G01/G02/B29/B32/B33/B34/B35/N08–N10 remain complete and qualified. No controlled speedup,
-five-minute target acceptance, native crash fix, whole-owner retirement or G03 production
-separation is claimed. The B36 affected batch ran under the user's explicit approval
-after advance notification; that111-command execution is complete.
+G01/G02/B29/B32–B36/N08–N10 remain complete and qualified. The five-minute full target
+remains unmet; migrated L hosts total 541.444s in full. No controlled speedup, native crash
+fix or G03 production separation is claimed. Both batch approvals are consumed.
 
-**Next:** user selects another bounded remaining roadmap slice. No further writer, gate,
-automatic retry, commit or push is assigned. Use OpenAI models for further delegation
-and stop to ask before any delegated agent needs context compaction.
+**Next:** user selects another bounded remaining roadmap slice; no writer, gate, automatic
+retry, commit or push is assigned. Use OpenAI models for delegation. Fresh implementation/
+review sessions were approved for this completed batch, never concurrent writers; stop
+to ask before any future delegated context compaction.
 
 ### Known crash risk
 
@@ -72,8 +73,8 @@ ASan remains explicitly cancelled.
 
 **Roadmap context:** semantic/production migration work and selected-slice boundaries are in the
 [source-backed remaining inventory](docs/references/test-categorisation.md#remaining-migration-inventory).
-The group-level inventory, G01/G02 fixture adoption and B29/B34/B35/B36/N08–N10 replacements
-are complete; remaining P1 embedded/viewport slices are unassigned. Priorities,
+The group-level inventory, G01/G02 fixture adoption and B29/B34/B35/B36/L01–L04/N08–N10
+replacements are complete; remaining P1 slices are unassigned. Priorities,
 exact registration-group membership, retained coverage and closure dependencies live there,
 not in a duplicated active queue. Retain the pre-rewrite focused result as NOT REPRODUCED, not proof
 of a runtime defect or fix. No new lifetime-GC schedule or speculative production change is assigned.

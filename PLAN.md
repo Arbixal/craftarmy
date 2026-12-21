@@ -26,8 +26,9 @@ an explicitly selected assignment belongs in TASKS; do not revive completed task
   accounts for every live owner and registration group, priorities, proposed unit/normal/
   extended boundaries, fixture consumers and retirement criteria. Initial group-level
   categorisation is complete; detailed assertion/fixture equivalence is settled and reviewed
-  per selected chunk, not claimed complete by inventorying titles. Of sixteen legacy owners,
-  fourteen remain migration owners; the Diagnostics/GuideProbe launchers and their full shared
+   per selected chunk, not claimed complete by inventorying titles. After the qualified
+   L01–L04 owner retirement, fifteen legacy owners remain, thirteen for migration; the
+   Diagnostics/GuideProbe launchers and their full shared
   registries are deliberately retained. No implementation assignment or run approval follows.
 - **P1 — coupling and dominant costs:** G01 viewport fixture adoption is complete; G02
   replaces profession/collector/embedded fixture roots through explicit producer+consumer
@@ -62,12 +63,21 @@ an explicitly selected assignment belongs in TASKS; do not revive completed task
     All30 methods/43 assertion probes remain normal; one combined full133/133 and
     user-approved/notified affected111/111 pass with stable inputs, including all three
     mapped extended hosts. Continue remaining B-family dashboard
-  decomposition and L/S/N viewport chunks. Cache C01–C05, render
+   decomposition and remaining S/N viewport chunks. L01–L04's four replacements and
+   complete owner retirement passed separate coverage/exception and actual-deletion reviews,
+   combined normal full141/141 and freshly approved affected101/101 (mapped extended startup).
+   All 185 methods/80 behavioral fault probes pass in both gates with stable inputs;
+   all original domains remain normal and the detached setter helper remains.
+   The user separately approved the bounded host-only observer exception recorded in the
+   [L01–L04 contract](docs/references/test-categorisation.md#l01l04-legacy-scroll-replacement);
+   all original domains remain normal and production code stays unchanged.
+   Cache C01–C05, render
   D01–D05/T01–T05 and setter A01–A04 follow within the same priority band. Independent slices
   need only their actual fixture dependencies, not completion of an entire family.
 - **P2 — complete remaining behavior and speed work:** H/Q/F continuity, P01–P13 profession
-  slices, O01/O02 slow migrated startup/ready-scroll hosts, and G04 owner/helper retirement
-  and measured final acceptance. Preserve all distinct normal failure/ownership predicates,
+   slices, O01/O02 slow migrated startup/ready-scroll hosts, measured optimization of the
+   migrated L01–L04 hosts (541.444s in latest full), and G04 owner/helper retirement
+   and measured final acceptance. Preserve all distinct normal failure/ownership predicates,
   exact thresholds and reviewed risk-mapped exhaustive coverage.
 - **P3 — optional development-host organization:** X/J inventory groups account for all
   Diagnostics/GuideProbe tests, including late refinements. Keep their shared in-client
@@ -93,16 +103,17 @@ an explicitly selected assignment belongs in TASKS; do not revive completed task
   production separation, measured speedup or native crash fix follows.
   Keep unresolved crash pointers and actual failures.
 - **Reach the runtime targets:** affected units ≤10s, all units ≤60s, complete normal full
-     gate ≤5min. Latest complete normal full took approximately34.50 minutes after B36;
-     the latest approved/notified affected batch with all three extended hosts took20.87
-     minutes. Both had stable inputs; latest seven unit hosts totaled2.272s in full.
+     gate ≤5min. Latest complete normal full took approximately39.92 minutes after L01–L04;
+     the latest approved/notified affected batch with only mapped extended startup took13.80
+     minutes. Both had stable inputs; latest seven unit hosts totaled2.392s in full.
     These are host timings,
   not native performance or a controlled speedup comparison. Further optimization/final
   redesign acceptance remains unfinished.
   The [latest full-run breakdown](docs/references/testing-redesign.md#latest-full-run-bottlenecks)
-  prioritizes dashboard/embedded selftests, then the shared legacy/native viewport family;
-    those three hosts consumed about39% of the gate. B35's host took about9% and B36's
-    three hosts about2.5%; cache/render suites follow. This is migration
+   prioritizes remaining dashboard/embedded and native/scroll migrations; newly migrated
+   L01–L04 hosts also need measured optimization (22.6% of the gate).
+   Dashboard/native together consumed19.2%; B35 took8.4% and B36's three hosts2.2%;
+   cache/render/allocation consumed16.7%. This is migration/optimization
   prioritization, not authorization to reduce coverage or execute another extended batch.
 - **Finish quality validation after meaningful code changes:** relevant regression tests,
   independent implementation review, full normal validation and mapped extended checks.

@@ -31,9 +31,9 @@ independent review. Missing/unmapped code needs classification, not silent omiss
 
 Targets: affected units ≤10s, all units ≤60s, complete normal gate ≤5min. Optimization targets,
 not cutoffs/permission to skip or relabel work. Latest final full took approximately
-39.56 minutes after B35; the freshly approved affected112 batch executing
-all three extended hosts took34.27 minutes. Both had stable inputs; latest seven full-profile
-unit hosts took2.377s, while this affected batch selected no unit hosts.
+39.92 minutes after L01–L04; the freshly approved affected101 batch executing
+only mapped extended startup took13.80 minutes. Both had stable inputs; latest seven full-profile
+unit hosts took2.392s, while this affected batch selected no unit hosts.
 These were different host-profile runs, not controlled speedups.
 Measure wall time including planning/preflight/memory-only drift/completion bookkeeping;
 child sums separate. Report failures/incomplete/unrun/overruns honestly, never raise limits
@@ -49,6 +49,9 @@ or silently discard expensive checks. Local mocks/counters are not native API/FP
 - Reliable cleanup/restoration even on failure/reentry, including controlled subprocesses.
 - Prefer public/runtime-used seams, not substring source extraction, recursive private-upvalue
   discovery, ordinary debug hooks or production test-only APIs.
+- The explicitly approved [L01–L04 observer exception](references/test-categorisation.md#l01l04-legacy-scroll-replacement)
+  preserves exact existing private proofs only in its four normal hosts. It permits no
+  recursive discovery, private binding replacement, `debug.setupvalue` or broader instrumentation.
 - Consolidate only after explicit behavior/risk mapping, replacements and substantive independent
   coverage/fault review. Preserve normal negative/ownership representatives; exhaustive extended
   complements normal, never replaces every normal rejection invariant.
@@ -62,24 +65,27 @@ Seven unit hosts: capabilities, item enchants, actual runtime-used
 `Dashboard.AdmitStartupRecovery`, Core numeric/graph validation, oversized-data safety and
 public display-count forwarding/restoration (the retained `test_model_counts_lifetime.lua`
 path no longer runs private-upvalue lifetime experiments), plus public Storage frame batching.
-Fifteen normal integration hosts cover Cooking/Fishing
+Twenty-two normal integration hosts cover Cooking/Fishing
 full collection/storage/view/widget safety, startup, focused ready scrolling and shared
 viewport fixture/runtime contracts, plus Core/Storage copy ownership, native-failure,
 oversized-data safety, B32 registered-catalogue ownership, B33 startup/growth batching,
-B29 migration, B34 reentry, B35 redraw and N08–N10 native publication/repair/input.
-Sixteen standalone Lua suites still run normally, including
+B29 migration, B34 reentry, B35 redraw, B36 interactions, L01–L04 legacy scrolling
+and N08–N10 native publication/repair/input.
+Fifteen standalone Lua suites still run normally, including
 shipped extensive production SelfTests. Current plans:
-full 126 / integration 33 / unit 7 / extended 40, with 80 maintained Lua syntax inputs
+full 141 / integration 39 / unit 7 / extended 46, with 89 maintained Lua syntax inputs
 (counts are descriptive, not permanent acceptance predicates). READY is not executed PASS.
 The [bounded remaining inventory](references/test-categorisation.md#remaining-migration-inventory)
 accounts for all current owners, registration groups, fixture closure and slow migrated hosts.
 Its priorities and proposed target layers are planning, not migration/deletion or run approval.
 
-Retired Cooking and startup paths have reviewed owners/coverage anchors in the catalog.
+Retired Cooking, startup and legacy-scroll paths have reviewed owners/coverage anchors in the catalog.
 Cooking: capabilities/enchants units + normal integration. Startup: unit/normal/mandatory
 extended, with real lifecycle and rich/canonical cost/safety coverage. See
 [Cooking map](references/testing-redesign.md#tr02-coverage-map) and
 [startup map](references/test-categorisation.md#tr06-startup-retirement-mapping).
+Legacy scrolling maps to all four normal [L01–L04 replacements](references/test-categorisation.md#l01l04-legacy-scroll-replacement);
+its detached setter/fixture support remains.
 Do not restore/reexecute old sources or add runnable aliases merely for another baseline.
 
 The [focused viewport map](references/test-categorisation.md#tr07-focused-viewport-and-scrolling)
@@ -145,6 +151,17 @@ dashboard453/453 and runner132/132. Freshly approved affected112/112 also passes
 (34m16s), stable inputs, including all three mapped extended hosts (4/1/233 methods),
 B35 16/16 and17 probes. B35 is complete and qualified; approval is consumed.
 Reviewers did not execute shell/runtime checks; Git scope and validation are primary/implementer-attributed.
+
+The [L01–L04 replacement](references/test-categorisation.md#l01l04-legacy-scroll-replacement)
+is complete: four separately source/coverage/exception-reviewed slices replace all16 original
+templates/35 expanded groups, and actual-deletion review passes for the1,244-line owner.
+Full141/141 PASS in2,395.282s and freshly approved/notified affected101/101 PASS in827.906s
+have stable inputs; both pass185 methods/80 behavioral assertion RED/restored GREEN probes.
+Only mapped extended startup executes in affected (233/233); other extended sources remain
+syntax-checked, not newly executed. The scoped observer, normal domains/thresholds and
+detached legacy_viewport support remain. Runtime target acceptance and measured optimization
+are unfinished: the four L hosts cost541.444s in full. No controlled speedup, production
+change or native crash fix is claimed. The batch approval is consumed.
 
 The [Core validation map](references/test-categorisation.md#tr08-core-validation-and-copy-ownership)
 records the bounded K5/K6 replacement. Independent static review, approved extended execution,
