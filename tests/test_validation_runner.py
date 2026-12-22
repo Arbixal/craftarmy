@@ -117,8 +117,8 @@ class PlanningTests(unittest.TestCase):
         self.assertEqual(plan["status"], "PLAN_ONLY")
         self.assertEqual(plan["profile"], "full")
         self.assertEqual(plan["schema_version"], 4)
-        self.assertEqual(plan["discovered"], 54)  # 48 normal, 3 extended and 3 historical.
-        self.assertEqual(plan["normal_discovered"], 48)
+        self.assertEqual(plan["discovered"], 58)  # 52 normal, 3 extended and 3 historical.
+        self.assertEqual(plan["normal_discovered"], 52)
         self.assertEqual(plan["execution_status"], "READY")
         self.assertFalse(any(c["blocked_reason"] for c in plan["commands"]))
         self.assertEqual(len(plan["historical_snapshots"]), 3)
@@ -149,7 +149,7 @@ class PlanningTests(unittest.TestCase):
         paths = sorted(str(p.relative_to(SCRIPT.parent.parent)) for p in
                        (SCRIPT.parent.parent / "tests").glob("*.lua") if p.name != "run_profile.lua")
         self.assertEqual(legacy, [["lua5.1", p] for p in paths])
-        self.assertEqual(len(legacy), 15)  # Reviewed Cooking/startup/legacy scrolling owners retired.
+        self.assertEqual(len(legacy), 14)  # Reviewed Cooking/startup/L/S scrolling owners retired.
         self.assertNotIn(["lua5.1", "tests/cooking_enchant.lua"], legacy)
         self.assertNotIn(["lua5.1", "tests/startup_recovery.lua"], legacy)
         self.assertNotIn(["lua5.1", "tests/legacy_ready_scroll.lua"], legacy)
@@ -165,7 +165,8 @@ class PlanningTests(unittest.TestCase):
         parses = [c for c in plan["commands"] if c["id"].startswith("parse:")]
         # L01-L04 retain all four normal hosts; the retired legacy owner is no longer parsed.
         # Extended hosts are still parsed, never run by full.
-        self.assertEqual(len(parses), 89)
+        self.assertEqual(len(parses), 94)
+        self.assertNotIn("parse:tests/scroll_performance.lua", [c["id"] for c in parses])
         self.assertNotIn("parse:tests/cooking_enchant.lua", [c["id"] for c in parses])
         self.assertNotIn("parse:tests/startup_recovery.lua", [c["id"] for c in parses])
         self.assertNotIn("parse:tests/legacy_ready_scroll.lua", [c["id"] for c in parses])
@@ -183,7 +184,12 @@ class PlanningTests(unittest.TestCase):
                               "tests/integration/test_native_input.lua",
                               "tests/integration/test_native_publication.lua",
                               "tests/integration/test_native_repair.lua",
-                            "tests/integration/test_ready_scrolling.lua",
+                             "tests/integration/test_ready_scrolling.lua",
+                                  "tests/integration/test_scroll_budgets.lua",
+                                  "tests/integration/test_scroll_handoff.lua",
+                                  "tests/integration/test_scroll_ownership.lua",
+                                 "tests/integration/test_scroll_revocation.lua",
+                                "tests/integration/test_scroll_surfaces.lua",
                               "tests/integration/test_startup_recovery.lua",
                                "tests/integration/test_storage_batch.lua",
                               "tests/integration/test_storage_migration.lua",
@@ -1405,7 +1411,7 @@ class CatalogTests(unittest.TestCase):
                                  "integration.dashboard_scroll_queue", "integration.dashboard_native_ui",
                                  "integration.dashboard_cleanup",
                               "integration.native_input", "integration.native_publication", "integration.native_repair",
-                            "integration.core_oversized", "integration.ready_scrolling",
+                                "integration.core_oversized", "integration.ready_scrolling", "integration.scroll_budgets", "integration.scroll_surfaces", "integration.scroll_revocation", "integration.scroll_ownership", "integration.scroll_handoff",
                              "integration.viewport_fixtures", "integration.viewport_runtime",
                                "integration.legacy_scroll_admission",
                                "integration.legacy_scroll_ownership",
@@ -1426,7 +1432,7 @@ class CatalogTests(unittest.TestCase):
                     self.assertIn("old source/context only", entry["context_limit"])
                 self.assertFalse(any(e["path"] in self.runner.HISTORICAL_BLOCKERS for e in selected["commands"]))
                 if profile in ("full", "integration"):
-                    self.assertEqual(len([c for c in selected["commands"] if c["kind"] == "legacy_integration"]), 15)
+                    self.assertEqual(len([c for c in selected["commands"] if c["kind"] == "legacy_integration"]), 14)
                     self.assertIn("tests/test_current_structure.py", [c["path"] for c in selected["commands"]])
                 if profile in ("full", "integration", "unit"):
                     expected = (normal_hosts["unit"] | normal_hosts["integration"]
@@ -1450,18 +1456,18 @@ class CatalogTests(unittest.TestCase):
                                    "integration.dashboard_redraw", "integration.dashboard_scroll_queue", "integration.dashboard_native_ui",
                                    "integration.dashboard_cleanup",
                                    "integration.native_publication", "integration.native_repair", "integration.native_input",
-                                     "integration.legacy_scroll_budgets", "integration.legacy_scroll_surfaces", "integration.legacy_scroll_admission", "integration.legacy_scroll_ownership"], ["fixture.native", "fixture.transactions", "fixture.diff",
-                "fixture.scroll", "fixture.setter", "unit.startup", "integration.startup",
+                                         "integration.legacy_scroll_budgets", "integration.legacy_scroll_surfaces", "integration.legacy_scroll_admission", "integration.legacy_scroll_ownership", "integration.scroll_budgets", "integration.scroll_surfaces", "integration.scroll_revocation", "integration.scroll_ownership", "integration.scroll_handoff"], ["fixture.native", "fixture.transactions", "fixture.diff",
+                 "fixture.setter", "unit.startup", "integration.startup",
                   "integration.ready_scrolling", "integration.viewport_runtime", "extended.startup", "integration.storage_batch", "integration.storage_reentry",
                    "integration.dashboard_redraw", "integration.dashboard_scroll_queue", "integration.dashboard_native_ui",
                    "integration.dashboard_cleanup",
                    "integration.native_publication", "integration.native_repair", "integration.native_input",
-                     "integration.legacy_scroll_budgets", "integration.legacy_scroll_surfaces", "integration.legacy_scroll_admission", "integration.legacy_scroll_ownership"]),
+                         "integration.legacy_scroll_budgets", "integration.legacy_scroll_surfaces", "integration.legacy_scroll_admission", "integration.legacy_scroll_ownership", "integration.scroll_budgets", "integration.scroll_surfaces", "integration.scroll_revocation", "integration.scroll_ownership", "integration.scroll_handoff"]),
             "collection_continuity": (["ca.collectors", "ca.commands", "integration.storage_batch", "integration.storage_reentry",
-                  "integration.dashboard_redraw", "integration.dashboard_scroll_queue", "integration.dashboard_native_ui", "integration.dashboard_cleanup"], ["fixture.collection", "fixture.refresh",
+                   "integration.dashboard_redraw", "integration.dashboard_scroll_queue", "integration.dashboard_native_ui", "integration.dashboard_cleanup", "integration.scroll_handoff"], ["fixture.collection", "fixture.refresh",
                  "fixture.fontstring", "fixture.cache", "unit.startup", "integration.startup", "extended.startup",
                  "integration.storage_batch", "integration.storage_reentry", "integration.dashboard_redraw",
-                  "integration.dashboard_scroll_queue", "integration.dashboard_native_ui", "integration.dashboard_cleanup"]),
+                   "integration.dashboard_scroll_queue", "integration.dashboard_native_ui", "integration.dashboard_cleanup", "integration.scroll_handoff"]),
         }
         for risk, (triggers, suites) in expected.items():
             self.assertEqual(catalog["extended_risks"][risk]["triggers"], triggers)
@@ -1477,6 +1483,11 @@ class CatalogTests(unittest.TestCase):
                 "replacements": ["integration.legacy_scroll_budgets", "integration.legacy_scroll_surfaces",
                                  "integration.legacy_scroll_admission", "integration.legacy_scroll_ownership"],
                 "evidence": "docs/references/test-categorisation.md#l01l04-legacy-scroll-replacement"},
+            "tests/scroll_performance.lua": {
+                "replacements": ["integration.scroll_budgets", "integration.scroll_surfaces",
+                                 "integration.scroll_revocation", "integration.scroll_ownership",
+                                 "integration.scroll_handoff"],
+                "evidence": "docs/references/test-categorisation.md#s01s05-scroll-performance-retirement"},
         })
         system = mock.Mock(); system.git.return_value = b""
         selected = self.runner.plan(root, "affected", ["tests/fixtures/startup_recovery.lua"], _system=system)
@@ -1616,6 +1627,11 @@ class CatalogTests(unittest.TestCase):
             "replacements": ["integration.legacy_scroll_budgets", "integration.legacy_scroll_surfaces",
                              "integration.legacy_scroll_admission", "integration.legacy_scroll_ownership"],
             "evidence": "docs/references/test-categorisation.md#l01l04-legacy-scroll-replacement"}, {
+            "path": "tests/scroll_performance.lua",
+            "replacements": ["integration.scroll_budgets", "integration.scroll_surfaces",
+                             "integration.scroll_revocation", "integration.scroll_ownership",
+                             "integration.scroll_handoff"],
+            "evidence": "docs/references/test-categorisation.md#s01s05-scroll-performance-retirement"}, {
             "path": "tests/startup_recovery.lua",
             "replacements": ["unit.startup", "integration.startup", "extended.startup"],
             "evidence": "docs/references/test-categorisation.md#tr06-startup-retirement-mapping"}])
@@ -1656,6 +1672,208 @@ class CatalogTests(unittest.TestCase):
                 mock.patch.object(self.runner, "new_directory", side_effect=AssertionError("output")), \
                 redirect_stdout(io.StringIO()):
             self.assertEqual(self.runner.execute(self.root, "implementer", _plan=selected), 2)
+
+    def retirement_cycle_fixture(self):
+        replacements = self.retirement_fixture()
+        # Genuine addon-code SCC below an acyclic support owner, not setUp's b self-loop.
+        self.components["a"]["dependencies"] = ["b"]
+        self.components["b"]["dependencies"] = ["a"]
+        self.components["support.entry"] = {
+            "paths": ["tests/fixtures/entry.lua"], "dependencies": ["a"], "kind": "support"}
+        self.put("tests/fixtures/entry.lua", "error('planning must not load support')\n")
+        for owner in replacements:
+            self.components[owner]["dependencies"] = ["validation.host", "support.entry"]
+        return replacements
+
+    def assert_retirement_blocked_all_profiles(self, reason):
+        with mock.patch.object(self.runner.System, "popen", side_effect=AssertionError("child")) as child, \
+                mock.patch.object(self.runner, "new_directory", side_effect=AssertionError("output")) as output, \
+                redirect_stdout(io.StringIO()):
+            for profile in self.runner.PROFILES:
+                with self.subTest(profile=profile):
+                    selected = self.plan(profile, ["tests/retired.lua"])
+                    self.assertEqual(selected["execution_status"], "BLOCKED", selected)
+                    self.assertEqual(selected["commands"], [])
+                    self.assertIn(reason, selected["reasons"][0])
+                    self.assertEqual(self.runner.execute(self.root, "implementer", _plan=selected), 2)
+            child.assert_not_called()
+            output.assert_not_called()
+        self.assertFalse((self.root / "artifacts").exists())
+
+    def reverse_retirement_graph_order(self):
+        for component in self.components.values():
+            component["dependencies"].reverse()
+        self.catalog["components"] = self.components = dict(reversed(list(self.components.items())))
+        self.names.reverse()
+
+    def test_retirement_accepts_complete_addon_code_scc_below_support_in_any_order(self):
+        replacements = self.retirement_cycle_fixture()
+        # Two shared/diamond paths must not mistake an already visited node for a cycle.
+        for name in ("left", "right"):
+            path = "tests/fixtures/" + name + ".lua"
+            self.components["support." + name] = {
+                "paths": [path], "dependencies": ["support.entry", "b"], "kind": "support"}
+            self.put(path, "error('never load')\n")
+        self.components[replacements[0]]["dependencies"].extend(["support.left", "support.right"])
+        for reverse in (False, True):
+            if reverse:
+                self.reverse_retirement_graph_order()
+            for profile in self.runner.PROFILES:
+                with self.subTest(reverse=reverse, profile=profile):
+                    selected = self.plan(profile, ["tests/retired.lua"])
+                    self.assertEqual(selected["execution_status"], "READY", selected)
+                    self.assertNotIn("tests/retired.lua", selected["lua_paths"])
+                    self.assertFalse(any(c["path"] == "tests/retired.lua" for c in selected["commands"]))
+                    if profile == "affected":
+                        self.assertEqual({c["component"] for c in selected["commands"] if c["kind"] == "host"},
+                                         set(replacements))
+                        for command in (c for c in selected["commands"] if c["kind"] == "host"):
+                            self.assertTrue(any("tests/retired.lua -> retirement:" in r
+                                                for r in command["reasons"]))
+
+    def test_retirement_code_scc_checks_every_path_not_just_kind(self):
+        self.retirement_cycle_fixture()
+        for path in ("tests/spoof.lua", "tests/fixtures/spoof.lua", "tests/unit/test_spoof.lua"):
+            self.put(path, "error('never load')\n")
+            self.components["b"]["paths"].append(path)
+            for reverse in (False, True):
+                with self.subTest(path=path, reverse=reverse):
+                    if reverse:
+                        self.reverse_retirement_graph_order()
+                    reason = "host test needs fixture ownership" if self.runner.host_layer(path) else "classification"
+                    # Assert the retirement gate itself checks classification, rather
+                    # than relying on the later, independent discovery classification.
+                    owners = {p for c in self.components.values() for p in c["paths"]}
+                    with self.assertRaisesRegex(self.runner.Blocked, reason):
+                        self.runner.validate_retirements(self.root, self.catalog, owners)
+                    self.assert_retirement_blocked_all_profiles(reason)
+            self.components["b"]["paths"].remove(path)
+            self.names.remove(path)
+
+    def test_retirement_rejects_overlapping_mixed_scc_not_only_back_edge_endpoints(self):
+        self.retirement_cycle_fixture()
+        # A<->B plus A->support->B is ONE SCC, even when DFS first sees A<->B.
+        self.components["a"]["dependencies"].append("support.overlap")
+        self.components["support.overlap"] = {
+            "paths": ["tests/fixtures/overlap.lua"], "dependencies": ["b"], "kind": "support"}
+        self.put("tests/fixtures/overlap.lua", "error('never load')\n")
+        for reverse in (False, True):
+            with self.subTest(reverse=reverse):
+                if reverse:
+                    self.reverse_retirement_graph_order()
+                self.assert_retirement_blocked_all_profiles("cyclic retirement")
+
+    def test_retirement_rejects_host_alias_legacy_and_support_cycles(self):
+        replacements = self.retirement_cycle_fixture()
+        original = copy.deepcopy(self.catalog)
+        cases = (
+            ((replacements[0], replacements[1]), (replacements[1], replacements[0])),
+            (("support.entry", "fixture.first"), ("fixture.first", "fixture.second"),
+             ("fixture.second", "fixture.first")),
+            (("support.entry", "support.other"), ("support.other", "support.entry")),
+        )
+        self.put("tests/fixtures/other.lua", "error('never load')\n")
+        for edges in cases:
+            self.catalog = copy.deepcopy(original)
+            self.components = self.catalog["components"]
+            self.components["support.other"] = {
+                "paths": ["tests/fixtures/other.lua"], "dependencies": [], "kind": "support"}
+            for source, target in edges:
+                if target not in self.components[source]["dependencies"]:
+                    self.components[source]["dependencies"].append(target)
+            for reverse in (False, True):
+                with self.subTest(edges=edges, reverse=reverse):
+                    if reverse:
+                        self.reverse_retirement_graph_order()
+                    self.assert_retirement_blocked_all_profiles("cyclic retirement")
+
+    def test_retirement_rejects_every_reachable_self_dependency(self):
+        replacements = self.retirement_cycle_fixture()
+        for owner in (replacements[0], "a", "b", "support.entry", "validation.host"):
+            self.components[owner]["dependencies"].append(owner)
+            for reverse in (False, True):
+                with self.subTest(owner=owner, reverse=reverse):
+                    if reverse:
+                        self.reverse_retirement_graph_order()
+                    self.assert_retirement_blocked_all_profiles("cyclic retirement")
+            self.components[owner]["dependencies"].remove(owner)
+
+    def test_retirement_historical_blockers_survive_code_scc_side_branches_without_reads(self):
+        replacements = self.retirement_cycle_fixture()
+        original = copy.deepcopy(self.catalog)
+        for path in self.runner.HISTORICAL_BLOCKERS:
+            self.put(path, "historical content must never be read\n")
+            for source in (replacements[0], "support.entry", "b"):
+                self.catalog = copy.deepcopy(original)
+                self.components = self.catalog["components"]
+                self.components["historical"] = {
+                    "paths": [path], "dependencies": [], "kind": "historical_snapshot"}
+                self.components[source]["dependencies"].append("historical")
+                for reverse in (False, True):
+                    with self.subTest(path=path, source=source, reverse=reverse):
+                        if reverse:
+                            self.reverse_retirement_graph_order()
+                        with mock.patch.object(self.runner, "input_stream",
+                                               wraps=self.runner.input_stream) as stream:
+                            self.assert_retirement_blocked_all_profiles("blocked/chained retirement")
+                            self.assertNotIn(mock.call(self.root / path), stream.call_args_list)
+            self.names.remove(path)
+
+    def test_retirement_chained_blockers_survive_direct_intermediate_and_code_scc_branches(self):
+        replacements = self.retirement_cycle_fixture()
+        original = copy.deepcopy(self.catalog)
+        for source in (replacements[0], "support.entry", "b"):
+            self.catalog = copy.deepcopy(original)
+            self.components = self.catalog["components"]
+            # First retirement must diagnose the reached chain before the later rule's
+            # ordinary retired-source/owner collision check; neither path is opened.
+            chained = "tests/chained.lua"
+            self.components["chained"] = {"paths": [chained], "dependencies": [], "kind": "fixture"}
+            self.catalog["retirements"][chained] = copy.deepcopy(
+                self.catalog["retirements"]["tests/retired.lua"])
+            self.components[source]["dependencies"].append("chained")
+            for reverse in (False, True):
+                with self.subTest(source=source, reverse=reverse):
+                    if reverse:
+                        self.reverse_retirement_graph_order()
+                    with mock.patch.object(self.runner, "input_stream",
+                                           wraps=self.runner.input_stream) as stream:
+                        self.assert_retirement_blocked_all_profiles("blocked/chained retirement")
+                        self.assertNotIn(mock.call(self.root / chained), stream.call_args_list)
+
+    def test_retirement_shared_diamond_cannot_skip_historical_side_branch(self):
+        replacements = self.retirement_cycle_fixture()
+        path = "tests/interface_metadata.py"
+        self.put(path, "historical content must never be read\n")
+        self.components["historical"] = {
+            "paths": [path], "dependencies": [], "kind": "historical_snapshot"}
+        for name in ("left", "right"):
+            support_path = "tests/fixtures/" + name + ".lua"
+            self.put(support_path, "error('never load')\n")
+            self.components["support." + name] = {
+                "paths": [support_path], "dependencies": ["support.entry"], "kind": "support"}
+        self.components["support.entry"]["dependencies"].append("historical")
+        self.components[replacements[0]]["dependencies"].extend(["support.left", "support.right"])
+        for reverse in (False, True):
+            with self.subTest(reverse=reverse):
+                if reverse:
+                    self.reverse_retirement_graph_order()
+                with mock.patch.object(self.runner, "input_stream", wraps=self.runner.input_stream) as stream:
+                    self.assert_retirement_blocked_all_profiles("blocked/chained retirement")
+                    self.assertNotIn(mock.call(self.root / path), stream.call_args_list)
+
+    def test_retirement_scc_traversal_is_iterative_beyond_recursion_limit(self):
+        self.retirement_cycle_fixture()
+        count = sys.getrecursionlimit() + 10
+        self.components["b"]["dependencies"].append("deep.0")
+        for index in range(count):
+            path = "CraftArmy/Deep" + str(index) + ".lua"
+            self.put(path, "error('never load')\n")
+            self.components["deep." + str(index)] = {
+                "paths": [path], "dependencies": ["deep." + str(index + 1)] if index + 1 < count else ["a"],
+                "kind": "code"}
+        selected = self.plan("unit", ["tests/retired.lua"])
+        self.assertEqual(selected["execution_status"], "READY", selected)
 
     def test_support_is_exact_nonrunnable_lua_with_dependent_selection_and_parse(self):
         path = "tests/fixtures/helper.lua"
@@ -1761,7 +1979,7 @@ class CatalogTests(unittest.TestCase):
             with self.subTest(path=path):
                 self.assert_plan_blocked_before_children()
         self.catalog["retirements"] = {"tests/retired.lua": rule}
-        self.components["historical"] = {"paths": ["tests/interface_metadata.py"], "dependencies": [], "kind": "python_test"}
+        self.components["historical"] = {"paths": ["tests/interface_metadata.py"], "dependencies": [], "kind": "historical_snapshot"}
         self.put("tests/interface_metadata.py", "raise AssertionError('never execute')\n")
         self.components[rule["replacements"][0]]["dependencies"].append("historical")
         self.assert_plan_blocked_before_children()
@@ -1810,6 +2028,11 @@ class CatalogTests(unittest.TestCase):
                 "replacements": ["integration.legacy_scroll_budgets", "integration.legacy_scroll_surfaces",
                                  "integration.legacy_scroll_admission", "integration.legacy_scroll_ownership"],
                 "evidence": "docs/references/test-categorisation.md#l01l04-legacy-scroll-replacement"},
+            "tests/scroll_performance.lua": {
+                "replacements": ["integration.scroll_budgets", "integration.scroll_surfaces",
+                                 "integration.scroll_revocation", "integration.scroll_ownership",
+                                 "integration.scroll_handoff"],
+                "evidence": "docs/references/test-categorisation.md#s01s05-scroll-performance-retirement"},
         })
 
     def extended_fixture(self):
@@ -1942,18 +2165,18 @@ class CatalogTests(unittest.TestCase):
     def test_schema4_live_catalog_membership_inventory_and_gate_scope_are_exact(self):
         root = SCRIPT.parent.parent
         system = mock.Mock(); system.git.return_value = b""
-        # Complete L01-L04 replacement retires one legacy command and its syntax input.
-        for profile, count in (("full", 141), ("integration", 39), ("unit", 7), ("extended", 46)):
+        # S01–S05 retain five normal hosts/support; the whole original owner is retired.
+        for profile, count in (("full", 150), ("integration", 43), ("unit", 7), ("extended", 50)):
             selected = self.runner.plan(root, profile, _system=system)
             self.assertEqual(len(selected["commands"]), count)
             self.assertEqual(selected["schema_version"], 4)
             self.assertEqual((selected["discovered"], selected["normal_discovered"],
-                                      selected["extended_only_discovered"], selected["historical_discovered"]), (54, 48, 3, 3))
+                                      selected["extended_only_discovered"], selected["historical_discovered"]), (58, 52, 3, 3))
             self.assertEqual([e["component"] for e in selected["extended_only_inventory"]],
                              ["extended.core_oversized", "extended.core_validation", "extended.startup"])
-            self.assertEqual(len(selected["normal_inventory"]), 48)
+            self.assertEqual(len(selected["normal_inventory"]), 52)
             # Static Lua inventory includes the new host in every profile.
-            self.assertEqual(len(selected["lua_paths"]), 89)
+            self.assertEqual(len(selected["lua_paths"]), 94)
             approval = selected["extended_approval"]
             self.assertEqual(approval["required"], profile == "extended")
             self.assertIn("UNKNOWN", approval["estimate"])
@@ -2069,7 +2292,7 @@ class CatalogTests(unittest.TestCase):
     def test_startup_interim_normal_qualification_selection_is_exact_and_not_full_gate(self):
         root = SCRIPT.parent.parent
         selected = self.runner.plan(root, "integration")
-        self.assertEqual(len(selected["commands"]), 39)
+        self.assertEqual(len(selected["commands"]), 43)
         hosts = [c for c in selected["commands"] if c["kind"] == "host"]
         self.assertEqual([c["requested_argv"] for c in hosts], [
             ["lua5.1", "tests/run_profile.lua", "tests/integration/test_cooking_enchant.lua"],
@@ -2087,6 +2310,11 @@ class CatalogTests(unittest.TestCase):
             ["lua5.1", "tests/run_profile.lua", "tests/integration/test_native_publication.lua"],
             ["lua5.1", "tests/run_profile.lua", "tests/integration/test_native_repair.lua"],
             ["lua5.1", "tests/run_profile.lua", "tests/integration/test_ready_scrolling.lua"],
+            ["lua5.1", "tests/run_profile.lua", "tests/integration/test_scroll_budgets.lua"],
+            ["lua5.1", "tests/run_profile.lua", "tests/integration/test_scroll_handoff.lua"],
+            ["lua5.1", "tests/run_profile.lua", "tests/integration/test_scroll_ownership.lua"],
+            ["lua5.1", "tests/run_profile.lua", "tests/integration/test_scroll_revocation.lua"],
+            ["lua5.1", "tests/run_profile.lua", "tests/integration/test_scroll_surfaces.lua"],
             ["lua5.1", "tests/run_profile.lua", "tests/integration/test_startup_recovery.lua"],
             ["lua5.1", "tests/run_profile.lua", "tests/integration/test_storage_batch.lua"],
             ["lua5.1", "tests/run_profile.lua", "tests/integration/test_storage_migration.lua"],
@@ -2822,14 +3050,14 @@ class CatalogTests(unittest.TestCase):
                 self.assertIn("parse:" + path, [c["id"] for c in selected["commands"]])
                 self.assertTrue({"luacheck", "stylua"} <= {c["id"] for c in selected["commands"]})
                 legacy = {c["path"] for c in selected["commands"] if c["kind"] == "legacy_integration"}
-                self.assertEqual(len(legacy), 15)
+                self.assertEqual(len(legacy), 14)
                 self.assertNotIn("tests/startup_recovery.lua", legacy)
         system.git.assert_not_called()
 
     def test_shared_widgets_direct_consumers_and_remaining_helper_edges(self):
         root = SCRIPT.parent.parent
         components = self.runner.load_catalog(root)["components"]
-        consumers = {"fixture.refresh", "fixture.collection", "fixture.fontstring", "fixture.scroll",
+        consumers = {"fixture.refresh", "fixture.collection", "fixture.fontstring",
                      "fixture.native", "fixture.diff", "fixture.transactions", "fixture.cache"}
         for owner in consumers:
             self.assertIn("support.viewport_widgets", components[owner]["dependencies"], owner)
@@ -2847,7 +3075,7 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(owners, consumers | {"integration.ready_scrolling", "integration.viewport_runtime",
                                                "integration.legacy_scroll_budgets", "integration.legacy_scroll_surfaces",
                                                "integration.legacy_scroll_admission",
-                                               "integration.legacy_scroll_ownership",
+                                                   "integration.legacy_scroll_ownership", "integration.scroll_budgets", "integration.scroll_surfaces", "integration.scroll_revocation", "integration.scroll_ownership", "integration.scroll_handoff",
                                               "fixture.setter", "integration.viewport_fixtures",
                                               "fixture.expansion", "fixture.completion", "fixture.gathering",
                                               "integration.storage_batch", "integration.storage_reentry",
@@ -2880,10 +3108,10 @@ class CatalogTests(unittest.TestCase):
     def test_viewport_runtime_supports_detach_owners_and_keep_real_risk_edges(self):
         root = SCRIPT.parent.parent
         components = self.runner.load_catalog(root)["components"]
-        runtime = {"fixture.refresh", "fixture.fontstring", "fixture.scroll", "fixture.diff",
+        runtime = {"fixture.refresh", "fixture.fontstring", "fixture.diff",
                    "fixture.native", "fixture.transactions", "fixture.cache", "integration.viewport_runtime",
-                   "fixture.expansion", "fixture.completion", "fixture.gathering", "fixture.collection"}
-        scroll = {"fixture.scroll", "fixture.diff", "fixture.native", "fixture.transactions",
+                   "fixture.expansion", "fixture.completion", "fixture.gathering", "fixture.collection", "integration.scroll_handoff"}
+        scroll = {"fixture.diff", "fixture.native", "fixture.transactions",
                   "fixture.cache", "integration.viewport_runtime"}
         native = {"fixture.native", "fixture.transactions", "fixture.cache", "integration.viewport_runtime"}
         production = {"ca.core", "ca.storage", "ca.data", "ca.knowledge", "ca.collectors",
@@ -2916,10 +3144,12 @@ class CatalogTests(unittest.TestCase):
                                        "extended.core_oversized", "extended.startup"}
             expected = expected | {"integration.native_input", "integration.native_publication",
                                    "integration.native_repair", "extended.startup"}
+            if support in ("viewport_runtime", "viewport_scroll"):
+                expected = expected | {"integration.scroll_budgets", "integration.scroll_surfaces", "integration.scroll_revocation", "integration.scroll_ownership"}
             self.assertEqual({c.get("component") for c in selected["commands"]
                               if c["kind"] in ("host", "legacy_integration")}, expected)
             self.assertTrue(selected["extended_approval"]["required"])
-        for owner, path in (("fixture.refresh", "refresh_continuity"), ("fixture.scroll", "scroll_performance"),
+        for owner, path in (("fixture.refresh", "refresh_continuity"),
                             ("fixture.native", "native_viewport"), ("fixture.diff", "render_diff"),
                             ("fixture.transactions", "render_transactions"), ("fixture.cache", "display_cache"),
                             ("fixture.fontstring", "fontstring_continuity")):
@@ -2953,6 +3183,432 @@ class CatalogTests(unittest.TestCase):
                       [c["requested_argv"] for c in full["commands"]])
         system.git.assert_not_called()
 
+    def test_s01_scroll_budgets_actual_composition_normal_discovery_and_risk_selection(self):
+        root = SCRIPT.parent.parent
+        catalog = self.runner.load_catalog(root)
+        components = catalog["components"]
+        owner = "integration.scroll_budgets"
+        path = "tests/integration/test_scroll_budgets.lua"
+        support = "support.scroll_performance"
+        self.assertEqual(components[owner], {
+            "paths": [path], "dependencies": ["validation.host", support], "kind": "fixture"})
+        self.assertEqual(components[support], {
+            "paths": ["tests/fixtures/scroll_performance.lua"], "kind": "support",
+            "dependencies": ["support.viewport_runtime", "support.viewport_scroll", "support.viewport_widgets"]})
+        # All four implemented scroll slices directly compose the common support.
+        self.assertEqual({key for key, value in components.items() if support in value["dependencies"]},
+                          {owner, "integration.scroll_surfaces", "integration.scroll_revocation", "integration.scroll_ownership"})
+        for side in ("triggers", "suites"):
+            self.assertIn(owner, catalog["extended_risks"]["display_ownership"][side])
+            self.assertNotIn(owner, catalog["extended_risks"]["saved_data"][side])
+            self.assertNotIn(owner, catalog["extended_risks"]["collection_continuity"][side])
+        system = mock.Mock(); system.git.return_value = b""
+
+        def selected(hint):
+            plan = self.runner.plan(root, "affected", [hint], _system=system)
+            self.assertEqual(plan["execution_status"], "READY", plan)
+            hosts = {c.get("component") for c in plan["commands"] if c["kind"] in ("host", "legacy_integration")}
+            extended = {c["component"] for c in plan["commands"] if c.get("layer") == "extended"}
+            return plan, hosts, extended
+
+        for hint in (path, "tests/fixtures/scroll_performance.lua"):
+            plan, hosts, extended = selected(hint)
+            self.assertEqual(hosts, {owner, "extended.startup"} |
+                             ({"integration.scroll_surfaces", "integration.scroll_revocation", "integration.scroll_ownership"} if hint.endswith("fixtures/scroll_performance.lua") else set()))
+            self.assertEqual(extended, {"extended.startup"})
+            self.assertEqual({risk["id"] for risk in plan["required_extended"]}, {"display_ownership"})
+            self.assertTrue(plan["extended_approval"]["required"])
+        for hint in ("tests/fixtures/viewport_scroll.lua", "tests/fixtures/viewport_runtime.lua",
+                     "tests/fixtures/viewport_widgets.lua", "tests/fixtures/viewport_accounts.lua",
+                     "CraftArmy/Dashboard.lua", "CraftArmy/Collectors.lua"):
+            plan, hosts, extended = selected(hint)
+            self.assertIn(owner, hosts, hint)
+            self.assertEqual(extended, {"extended.startup"} if hint.endswith("viewport_scroll.lua") else
+                             {"extended.startup", "extended.core_validation", "extended.core_oversized"})
+            self.assertTrue(plan["extended_approval"]["required"])
+        for hint in ("tests/fixtures/collection_continuity.lua", "CraftArmy/Commands.lua",
+                     "tests/integration/test_native_repair.lua"):
+            _, hosts, _ = selected(hint)
+            self.assertNotIn(owner, hosts, hint)
+        self.assertIn(owner, catalog["retirements"]["tests/scroll_performance.lua"]["replacements"])
+        self.assertNotIn("fixture.scroll", components)
+        system.git.reset_mock()
+        for profile in ("full", "integration"):
+            plan = self.runner.plan(root, profile, _system=system)
+            self.assertEqual(plan["execution_status"], "READY")
+            self.assertIn(path, [c["path"] for c in plan["commands"] if c["kind"] == "host"])
+            self.assertNotIn("tests/scroll_performance.lua", [c["path"] for c in plan["commands"]])
+            self.assertFalse(any(c.get("layer") == "extended" for c in plan["commands"]))
+            self.assertFalse(plan["extended_approval"]["required"])
+        system.git.assert_not_called()
+
+    def test_s02_scroll_surfaces_actual_edges_discovery_risks_and_isolation(self):
+        root = SCRIPT.parent.parent
+        catalog = self.runner.load_catalog(root)
+        components = catalog["components"]
+        owner = "integration.scroll_surfaces"
+        path = "tests/integration/test_scroll_surfaces.lua"
+        self.assertEqual(components[owner], {
+            "paths": [path], "dependencies": ["validation.host", "support.scroll_performance",
+                                             "support.viewport_surface"], "kind": "fixture"})
+        self.assertEqual({key for key, value in components.items()
+                          if "support.scroll_performance" in value["dependencies"]},
+                          {"integration.scroll_budgets", owner, "integration.scroll_revocation", "integration.scroll_ownership"})
+        for side in ("triggers", "suites"):
+            self.assertIn(owner, catalog["extended_risks"]["display_ownership"][side])
+            for risk in ("saved_data", "collection_continuity"):
+                self.assertNotIn(owner, catalog["extended_risks"][risk][side])
+        system = mock.Mock(); system.git.return_value = b""
+
+        def selected(hint):
+            plan = self.runner.plan(root, "affected", [hint], _system=system)
+            self.assertEqual(plan["execution_status"], "READY", plan)
+            hosts = {c.get("component") for c in plan["commands"]
+                     if c["kind"] in ("host", "legacy_integration")}
+            extended = {c["component"] for c in plan["commands"] if c.get("layer") == "extended"}
+            return plan, hosts, extended
+
+        plan, hosts, extended = selected(path)
+        self.assertEqual(hosts, {owner, "extended.startup"})
+        self.assertEqual(extended, {"extended.startup"})
+        self.assertEqual({risk["id"] for risk in plan["required_extended"]}, {"display_ownership"})
+        for hint in ("tests/fixtures/scroll_performance.lua", "tests/fixtures/viewport_scroll.lua"):
+            plan, hosts, extended = selected(hint)
+            self.assertIn(owner, hosts)
+            self.assertIn("integration.scroll_budgets", hosts)
+            self.assertEqual(extended, {"extended.startup"})
+            self.assertTrue(plan["extended_approval"]["required"])
+        for hint in ("tests/fixtures/viewport_surface.lua", "tests/fixtures/viewport_runtime.lua",
+                     "tests/fixtures/viewport_widgets.lua", "tests/fixtures/viewport_accounts.lua",
+                     "CraftArmy/Dashboard.lua", "CraftArmy/Collectors.lua"):
+            plan, hosts, extended = selected(hint)
+            self.assertIn(owner, hosts, hint)
+            self.assertEqual(extended, {"extended.startup"} if hint.endswith("viewport_surface.lua") else
+                             {"extended.startup", "extended.core_validation", "extended.core_oversized"})
+            self.assertTrue(plan["extended_approval"]["required"])
+        for hint in ("tests/fixtures/collection_continuity.lua", "CraftArmy/Commands.lua",
+                     "tests/integration/test_scroll_budgets.lua", "tests/integration/test_native_repair.lua"):
+            _, hosts, _ = selected(hint)
+            self.assertNotIn(owner, hosts, hint)
+        system.git.reset_mock()
+        for profile in ("full", "integration"):
+            plan = self.runner.plan(root, profile, _system=system)
+            self.assertEqual(plan["execution_status"], "READY")
+            command = next(c for c in plan["commands"] if c.get("component") == owner)
+            self.assertEqual(command["requested_argv"], ["lua5.1", "tests/run_profile.lua", path])
+            self.assertNotIn("tests/scroll_performance.lua", [c["path"] for c in plan["commands"]])
+            self.assertFalse(any(c.get("layer") == "extended" for c in plan["commands"]))
+            self.assertFalse(plan["extended_approval"]["required"])
+        system.git.assert_not_called()
+
+    def test_s03_scroll_revocation_exact_edges_discovery_fanout_and_risks(self):
+        root = SCRIPT.parent.parent
+        catalog = self.runner.load_catalog(root)
+        owner = "integration.scroll_revocation"
+        path = "tests/integration/test_scroll_revocation.lua"
+        self.assertEqual(catalog["components"][owner], {
+            "paths": [path], "dependencies": ["validation.host", "support.scroll_performance"],
+            "kind": "fixture"})
+        siblings = {"integration.scroll_budgets", "integration.scroll_surfaces", owner, "integration.scroll_ownership"}
+        self.assertEqual({key for key, value in catalog["components"].items()
+                          if "support.scroll_performance" in value["dependencies"]}, siblings)
+        for side in ("triggers", "suites"):
+            self.assertIn(owner, catalog["extended_risks"]["display_ownership"][side])
+            for risk in ("saved_data", "collection_continuity"):
+                self.assertNotIn(owner, catalog["extended_risks"][risk][side])
+        system = mock.Mock(); system.git.return_value = b""
+
+        def selected(hint):
+            plan = self.runner.plan(root, "affected", [hint], _system=system)
+            self.assertEqual(plan["execution_status"], "READY", plan)
+            hosts = {c.get("component") for c in plan["commands"]
+                     if c["kind"] in ("host", "legacy_integration")}
+            extended = {c["component"] for c in plan["commands"] if c.get("layer") == "extended"}
+            return plan, hosts, extended
+
+        for hint, expected in ((path, {owner, "extended.startup"}),
+                               ("tests/fixtures/scroll_performance.lua", siblings | {"extended.startup"})):
+            plan, hosts, extended = selected(hint)
+            self.assertEqual(hosts, expected)
+            self.assertEqual(extended, {"extended.startup"})
+            self.assertEqual({risk["id"] for risk in plan["required_extended"]}, {"display_ownership"})
+            self.assertTrue(plan["extended_approval"]["required"])
+        for hint in ("tests/fixtures/viewport_scroll.lua", "tests/fixtures/viewport_runtime.lua",
+                     "tests/fixtures/viewport_widgets.lua", "tests/fixtures/viewport_accounts.lua",
+                     "CraftArmy/Dashboard.lua", "CraftArmy/Collectors.lua"):
+            plan, hosts, extended = selected(hint)
+            self.assertTrue(siblings <= hosts, hint)
+            self.assertEqual(extended, {"extended.startup"} if hint.endswith("viewport_scroll.lua") else
+                             {"extended.startup", "extended.core_validation", "extended.core_oversized"})
+            self.assertTrue(plan["extended_approval"]["required"])
+        for hint in ("tests/fixtures/collection_continuity.lua", "tests/fixtures/viewport_surface.lua",
+                     "CraftArmy/Commands.lua", "tests/integration/test_scroll_budgets.lua",
+                     "tests/integration/test_scroll_surfaces.lua", "tests/integration/test_native_repair.lua"):
+            _, hosts, _ = selected(hint)
+            self.assertNotIn(owner, hosts, hint)
+        self.assertIn(owner, catalog["retirements"]["tests/scroll_performance.lua"]["replacements"])
+        system.git.reset_mock()
+        for profile in ("full", "integration"):
+            plan = self.runner.plan(root, profile, _system=system)
+            self.assertEqual(plan["execution_status"], "READY")
+            command = next(c for c in plan["commands"] if c.get("component") == owner)
+            self.assertEqual(command["requested_argv"], ["lua5.1", "tests/run_profile.lua", path])
+            self.assertNotIn("tests/scroll_performance.lua", [c["path"] for c in plan["commands"]])
+            self.assertFalse(any(c.get("layer") == "extended" for c in plan["commands"]))
+            self.assertFalse(plan["extended_approval"]["required"])
+        system.git.assert_not_called()
+
+    def test_s04_scroll_ownership_exact_edges_discovery_fanout_and_isolation(self):
+        root = SCRIPT.parent.parent
+        catalog = self.runner.load_catalog(root)
+        owner = "integration.scroll_ownership"
+        path = "tests/integration/test_scroll_ownership.lua"
+        self.assertEqual(catalog["components"][owner], {
+            "paths": [path], "dependencies": ["validation.host", "support.scroll_performance"],
+            "kind": "fixture"})
+        siblings = {"integration.scroll_budgets", "integration.scroll_surfaces",
+                    "integration.scroll_revocation", owner}
+        self.assertEqual({key for key, value in catalog["components"].items()
+                          if "support.scroll_performance" in value["dependencies"]}, siblings)
+        for side in ("triggers", "suites"):
+            self.assertIn(owner, catalog["extended_risks"]["display_ownership"][side])
+            for risk in ("saved_data", "collection_continuity"):
+                self.assertNotIn(owner, catalog["extended_risks"][risk][side])
+        system = mock.Mock(); system.git.return_value = b""
+
+        def selected(hint):
+            plan = self.runner.plan(root, "affected", [hint], _system=system)
+            self.assertEqual(plan["execution_status"], "READY", plan)
+            hosts = {c.get("component") for c in plan["commands"]
+                     if c["kind"] in ("host", "legacy_integration")}
+            extended = {c["component"] for c in plan["commands"] if c.get("layer") == "extended"}
+            return plan, hosts, extended
+
+        for hint, expected in ((path, {owner, "extended.startup"}),
+                               ("tests/fixtures/scroll_performance.lua", siblings | {"extended.startup"})):
+            plan, hosts, extended = selected(hint)
+            self.assertEqual(hosts, expected)
+            self.assertEqual(extended, {"extended.startup"})
+            self.assertEqual({risk["id"] for risk in plan["required_extended"]}, {"display_ownership"})
+            self.assertTrue(plan["extended_approval"]["required"])
+        for hint in ("tests/fixtures/viewport_scroll.lua", "tests/fixtures/viewport_runtime.lua",
+                     "tests/fixtures/viewport_widgets.lua", "tests/fixtures/viewport_accounts.lua",
+                     "CraftArmy/Dashboard.lua", "CraftArmy/Collectors.lua"):
+            plan, hosts, extended = selected(hint)
+            self.assertTrue(siblings <= hosts, hint)
+            self.assertEqual(extended, {"extended.startup"} if hint.endswith("viewport_scroll.lua") else
+                             {"extended.startup", "extended.core_validation", "extended.core_oversized"})
+            self.assertTrue(plan["extended_approval"]["required"])
+        for hint in ("tests/fixtures/collection_continuity.lua", "tests/fixtures/viewport_surface.lua",
+                     "CraftArmy/Commands.lua", "tests/integration/test_scroll_budgets.lua",
+                     "tests/integration/test_scroll_surfaces.lua", "tests/integration/test_scroll_revocation.lua",
+                     "tests/integration/test_native_repair.lua"):
+            _, hosts, _ = selected(hint)
+            self.assertNotIn(owner, hosts, hint)
+        self.assertIn(owner, catalog["retirements"]["tests/scroll_performance.lua"]["replacements"])
+        self.assertNotIn("fixture.scroll", catalog["components"])
+        system.git.reset_mock()
+        for profile in ("full", "integration"):
+            plan = self.runner.plan(root, profile, _system=system)
+            self.assertEqual(plan["execution_status"], "READY")
+            command = next(c for c in plan["commands"] if c.get("component") == owner)
+            self.assertEqual(command["requested_argv"], ["lua5.1", "tests/run_profile.lua", path])
+            self.assertEqual(command["layer"], "integration")
+            self.assertNotIn("tests/scroll_performance.lua", [c["path"] for c in plan["commands"]])
+            self.assertFalse(any(c.get("layer") == "extended" for c in plan["commands"]))
+            self.assertFalse(plan["extended_approval"]["required"])
+        system.git.assert_not_called()
+
+    def test_s05_scroll_handoff_real_collector_edges_exact_selection_and_isolation(self):
+        root = SCRIPT.parent.parent
+        catalog = self.runner.load_catalog(root)
+        components = catalog["components"]
+        owner = "integration.scroll_handoff"
+        path = "tests/integration/test_scroll_handoff.lua"
+        self.assertEqual(components[owner], {
+            "paths": [path], "dependencies": ["validation.host", "support.collection_continuity",
+                                             "support.viewport_widgets", "support.viewport_runtime"],
+            "kind": "fixture"})
+        self.assertEqual({key for key, value in components.items()
+                          if "support.collection_continuity" in value["dependencies"]},
+                         {"fixture.collection", "fixture.fontstring", "fixture.diff",
+                          "fixture.native", "fixture.transactions", "fixture.cache",
+                          "integration.viewport_runtime", owner})
+        for side in ("triggers", "suites"):
+            for risk in ("display_ownership", "collection_continuity"):
+                self.assertIn(owner, catalog["extended_risks"][risk][side])
+            self.assertNotIn(owner, catalog["extended_risks"]["saved_data"][side])
+        siblings = {"integration.scroll_budgets", "integration.scroll_surfaces",
+                    "integration.scroll_revocation", "integration.scroll_ownership"}
+        system = mock.Mock(); system.git.return_value = b""
+
+        def selected(hint):
+            plan = self.runner.plan(root, "affected", [hint], _system=system)
+            self.assertEqual(plan["execution_status"], "READY", plan)
+            hosts = {c.get("component") for c in plan["commands"]
+                     if c["kind"] in ("host", "legacy_integration")}
+            extended = {c["component"] for c in plan["commands"] if c.get("layer") == "extended"}
+            return plan, hosts, extended
+
+        plan, hosts, extended = selected(path)
+        self.assertEqual(hosts, {owner, "extended.startup"})
+        self.assertEqual(extended, {"extended.startup"})
+        self.assertEqual({r["id"] for r in plan["required_extended"]},
+                         {"display_ownership", "collection_continuity"})
+        self.assertTrue(plan["extended_approval"]["required"])
+        collector = {"fixture.collection", "fixture.fontstring", "fixture.diff",
+                     "fixture.native", "fixture.transactions", "fixture.cache",
+                     "integration.viewport_runtime", owner, "extended.startup"}
+        for hint in ("tests/fixtures/collection_continuity.lua", "tests/fixtures/profession_expansion.lua"):
+            plan, hosts, extended = selected(hint)
+            self.assertEqual(hosts, collector | ({"fixture.expansion"} if "profession_expansion" in hint else set()))
+            self.assertEqual(extended, {"extended.startup"})
+            self.assertEqual({r["id"] for r in plan["required_extended"]},
+                             {"display_ownership", "collection_continuity"})
+            self.assertTrue(plan["extended_approval"]["required"])
+        for hint in ("tests/fixtures/scroll_performance.lua", "tests/fixtures/viewport_scroll.lua"):
+            plan, hosts, extended = selected(hint)
+            self.assertEqual(hosts & (siblings | {owner}), siblings)
+            self.assertEqual(extended, {"extended.startup"})
+            self.assertTrue(plan["extended_approval"]["required"])
+        all_extended = {"extended.startup", "extended.core_validation", "extended.core_oversized"}
+        for hint in ("tests/fixtures/viewport_runtime.lua", "tests/fixtures/viewport_widgets.lua",
+                     "CraftArmy/Dashboard.lua", "CraftArmy/Collectors.lua", "CraftArmy/Commands.lua"):
+            plan, hosts, extended = selected(hint)
+            self.assertEqual(hosts & (siblings | {owner}),
+                             {owner} if hint == "CraftArmy/Commands.lua" else siblings | {owner})
+            self.assertEqual(extended, all_extended)
+            risks = {"display_ownership", "collection_continuity", "saved_data"}
+            if hint == "CraftArmy/Collectors.lua":
+                risks.add("profession_evidence")
+            self.assertEqual({r["id"] for r in plan["required_extended"]}, risks)
+            self.assertTrue(plan["extended_approval"]["required"])
+        for hint in ("tests/fixtures/viewport_accounts.lua", "tests/fixtures/viewport_surface.lua",
+                     "tests/fixtures/viewport_native.lua", "tests/integration/test_native_repair.lua",
+                     "tests/collection_continuity.lua",
+                     "tests/integration/test_scroll_budgets.lua"):
+            _, hosts, _ = selected(hint)
+            self.assertNotIn(owner, hosts, hint)
+        self.assertIn(owner, catalog["retirements"]["tests/scroll_performance.lua"]["replacements"])
+        self.assertNotIn("fixture.scroll", components)
+        system.git.reset_mock()
+        for profile in ("full", "integration"):
+            plan = self.runner.plan(root, profile, _system=system)
+            self.assertEqual(plan["execution_status"], "READY")
+            command = next(c for c in plan["commands"] if c.get("component") == owner)
+            self.assertEqual(command["requested_argv"], ["lua5.1", "tests/run_profile.lua", path])
+            self.assertEqual(command["layer"], "integration")
+            self.assertNotIn("tests/scroll_performance.lua", [c["path"] for c in plan["commands"]])
+            self.assertFalse(any(c.get("layer") == "extended" for c in plan["commands"]))
+            self.assertFalse(plan["extended_approval"]["required"])
+        system.git.assert_not_called()
+
+    def test_retired_scroll_performance_hint_and_deleted_union_select_all_five_and_both_risks(self):
+        root = SCRIPT.parent.parent
+        retired = "tests/scroll_performance.lua"
+        evidence = "docs/references/test-categorisation.md#s01s05-scroll-performance-retirement"
+        replacements = {"integration.scroll_" + part: "tests/integration/test_scroll_" + part + ".lua"
+                        for part in ("budgets", "surfaces", "revocation", "ownership", "handoff")}
+        catalog = self.runner.load_catalog(root)
+        retirement = catalog["retirements"][retired]
+        self.assertEqual(retirement, {"replacements": list(replacements), "evidence": evidence})
+        self.assertFalse((root / retired).exists())
+        self.assertNotIn("fixture.scroll", catalog["components"])
+        for component in catalog["components"].values():
+            self.assertNotIn(retired, component["paths"])
+            self.assertNotIn("fixture.scroll", component["dependencies"])
+        for risk in catalog["extended_risks"].values():
+            self.assertNotIn("fixture.scroll", risk["triggers"])
+            self.assertNotIn("fixture.scroll", risk["suites"])
+        for side in ("triggers", "suites"):
+            for owner in replacements:
+                self.assertEqual(catalog["extended_risks"]["display_ownership"][side].count(owner), 1)
+                self.assertEqual(catalog["extended_risks"]["collection_continuity"][side].count(owner),
+                                 int(owner == "integration.scroll_handoff"))
+                self.assertNotIn(owner, catalog["extended_risks"]["saved_data"][side])
+        changed = (retired + "\0").encode()
+        direct = replacements["integration.scroll_handoff"]
+        scenarios = (
+            ("hint", (b"", b"", b""), (retired,), [retired]),
+            ("staged-deletion", (changed, b"", b""), (), [retired]),
+            ("unstaged-deletion", (b"", changed, b""), (), [retired]),
+            ("both-deletions", (changed, changed, b""), (), [retired]),
+            ("overlapping-hints", (changed, changed, b""), (retired, retired), [retired]),
+            ("deleted-and-direct", (changed, b"", (direct + "\0").encode()), (), sorted([retired, direct])),
+        )
+        original = self.runner.input_stream
+        def safe(path):
+            self.assertNotEqual(path.relative_to(root).as_posix(), retired,
+                                "retired source must never be opened")
+            return original(path)
+        with mock.patch.object(self.runner, "input_stream", side_effect=safe):
+            for name, inventory, hints, changes in scenarios:
+                with self.subTest(inventory=name):
+                    system = mock.Mock(); system.git.side_effect = inventory
+                    selected = self.runner.plan(root, "affected", hints, _system=system)
+                    self.assertEqual(selected["execution_status"], "READY", selected)
+                    self.assertEqual(selected["changes"], changes)
+                    self.assertEqual(len(system.git.call_args_list), 3)
+                    self.assertIn({"path": retired, **retirement}, selected["retirements"])
+                    hosts = {c["component"]: c for c in selected["commands"] if c["kind"] == "host"}
+                    self.assertEqual(set(hosts), set(replacements) | {"extended.startup"})
+                    self.assertFalse(any(c["kind"] == "legacy_integration" for c in selected["commands"]))
+                    for owner, path in replacements.items():
+                        self.assertEqual(hosts[owner]["layer"], "integration")
+                        self.assertEqual(hosts[owner]["requested_argv"], ["lua5.1", "tests/run_profile.lua", path])
+                        self.assertTrue(any(retired + " -> retirement:" + evidence in reason
+                                            and "dependent:" + owner in reason for reason in hosts[owner]["reasons"]))
+                    self.assertEqual({r["id"] for r in selected["required_extended"]},
+                                     {"display_ownership", "collection_continuity"})
+                    for risk in selected["required_extended"]:
+                        self.assertEqual(risk["extended_only_suites"], ["extended.startup"])
+                        self.assertTrue(any("mandatory-extended:extended.startup" in reason
+                                            and risk["id"] in reason for reason in hosts["extended.startup"]["reasons"]))
+                    self.assertTrue(selected["extended_approval"]["required"])
+                    self.assertIn("UNKNOWN", selected["extended_approval"]["estimate"])
+                    self.assertNotIn(retired, selected["lua_paths"])
+                    self.assertFalse(any(c["path"] == retired for c in selected["commands"]))
+            system = mock.Mock(); system.git.return_value = b""
+            for profile in ("full", "integration", "unit"):
+                selected = self.runner.plan(root, profile, [retired], _system=system)
+                self.assertEqual(selected["execution_status"], "READY", selected)
+                hosts = {c.get("component") for c in selected["commands"] if c["kind"] == "host"}
+                self.assertEqual(hosts & set(replacements), set() if profile == "unit" else set(replacements))
+                self.assertFalse(any(c.get("layer") == "extended" or c["path"] == retired
+                                     for c in selected["commands"]))
+                self.assertFalse(selected["extended_approval"]["required"])
+                if profile == "full":
+                    self.assertTrue({"parse:" + p for p in replacements.values()}
+                                    <= {c["id"] for c in selected["commands"]})
+                    self.assertIn("parse:tests/fixtures/scroll_performance.lua",
+                                  {c["id"] for c in selected["commands"]})
+            system.git.assert_not_called()
+
+    def test_scroll_retirement_refuses_each_missing_replacement_and_empty_mapping(self):
+        root = SCRIPT.parent.parent
+        retired = "tests/scroll_performance.lua"
+        catalog = self.runner.load_catalog(root)
+        replacements = catalog["retirements"][retired]["replacements"]
+        system = mock.Mock(); system.git.return_value = b""
+        original = self.runner.input_stream
+        for owner in replacements:
+            missing = catalog["components"][owner]["paths"][0]
+            def unavailable(path):
+                if path.relative_to(root).as_posix() == missing:
+                    raise self.runner.Blocked("synthetic missing replacement: " + missing)
+                return original(path)
+            with self.subTest(owner=owner), mock.patch.object(self.runner, "input_stream", side_effect=unavailable):
+                for profile in ("affected", "full"):
+                    plan = self.runner.plan(root, profile, [retired], _system=system)
+                    self.assertEqual(plan["execution_status"], "BLOCKED")
+                    self.assertIn("synthetic missing replacement: " + missing, plan["reasons"][0])
+                    self.assertEqual(plan["commands"], [])
+        catalog["retirements"][retired]["replacements"] = []
+        plan = self.runner.plan(root, "affected", [retired], _catalog=catalog, _system=system)
+        self.assertEqual(plan["execution_status"], "BLOCKED")
+        self.assertIn("invalid retirement replacements", plan["reasons"][0])
+        self.assertEqual(plan["commands"], [])
+
     def test_g02_real_producers_source_closure_and_affected_owner_isolation(self):
         root = SCRIPT.parent.parent
         catalog = self.runner.load_catalog(root)
@@ -2966,16 +3622,17 @@ class CatalogTests(unittest.TestCase):
         self.assertIn("ca.selftests", components["ca.commands"]["dependencies"])
         self.assertEqual(components["fixture.dashboard"]["dependencies"],
                          ["ca.selftests", "ca.commands", "ca.packaging"])
-        collector = {"fixture.collection", "fixture.fontstring", "fixture.scroll", "fixture.diff",
-                     "fixture.native", "fixture.transactions", "fixture.cache", "integration.viewport_runtime"}
+        collector = {"fixture.collection", "fixture.fontstring", "fixture.diff",
+                     "fixture.native", "fixture.transactions", "fixture.cache", "integration.viewport_runtime",
+                     "integration.scroll_handoff"}
         system = mock.Mock(); system.git.return_value = b""
         expected = {
-            "tests/fixtures/profession_expansion.lua": collector | {"fixture.expansion"},
-            "tests/fixtures/collection_continuity.lua": collector,
+            "tests/fixtures/profession_expansion.lua": collector | {"fixture.expansion", "extended.startup"},
+            "tests/fixtures/collection_continuity.lua": collector | {"extended.startup"},
             "tests/profession_expansion.lua": {"fixture.expansion"},
             "tests/collection_continuity.lua": {"fixture.collection"},
             "tests/fixtures/viewport_accounts.lua": {
-                "fixture.scroll", "fixture.diff", "fixture.native", "fixture.transactions", "fixture.cache",
+                   "fixture.diff", "fixture.native", "fixture.transactions", "fixture.cache", "integration.scroll_budgets", "integration.scroll_surfaces", "integration.scroll_revocation", "integration.scroll_ownership",
                  "fixture.setter", "integration.ready_scrolling", "integration.legacy_scroll_budgets",
                   "integration.legacy_scroll_surfaces", "integration.legacy_scroll_admission", "integration.legacy_scroll_ownership",
                  "integration.viewport_fixtures", "integration.viewport_runtime", "integration.storage_batch", "integration.storage_migration",
@@ -2990,7 +3647,7 @@ class CatalogTests(unittest.TestCase):
                 self.assertEqual(selected["execution_status"], "READY", selected)
                 self.assertEqual({c.get("component") for c in selected["commands"]
                                   if c["kind"] in ("host", "legacy_integration")}, owners)
-                self.assertEqual(selected["extended_approval"]["required"], path == "tests/fixtures/viewport_accounts.lua")
+                self.assertEqual(selected["extended_approval"]["required"], path.startswith("tests/fixtures/"))
         for owner in collector:
             self.assertFalse({"fixture.expansion", "fixture.collection"} &
                              set(components[owner]["dependencies"]), owner)
@@ -3784,6 +4441,42 @@ end}
             self.assertEqual(replacement["requested_argv"], ["lua5.1", "tests/run_profile.lua", path])
             self.run_host({path: source}, [path], code)
             self.assertFalse((self.root / "tests/old.lua").exists())
+
+    def test_scroll_retirement_each_controlled_replacement_empty_or_failure_is_not_pass(self):
+        runner = load_runner()
+        live = runner.load_catalog(SCRIPT.parent.parent)
+        retired = "tests/scroll_performance.lua"
+        replacements = live["retirements"][retired]["replacements"]
+        components = {
+            "validation.host": {"paths": ["tests/run_profile.lua"], "dependencies": [], "kind": "host"},
+            "vendor": {"paths": ["tests/vendor/luaunit/luaunit.lua"], "dependencies": [], "kind": "vendor"},
+        }
+        files = {}
+        for owner in replacements:
+            path = live["components"][owner]["paths"][0]
+            components[owner] = {"paths": [path], "dependencies": ["validation.host"], "kind": "fixture"}
+            files[path] = "return {testGood=function() end}"
+            (self.root / path).write_text(files[path])
+        (self.root / "docs").mkdir()
+        (self.root / "docs/map.md").write_text('<a id="coverage"></a>\n')
+        catalog = {"schema_version": 2, "components": components, "extended_risks": {}, "retirements": {
+            retired: {"replacements": replacements, "evidence": "docs/map.md#coverage"}}}
+        paths = sorted(files)
+        system = mock.Mock(); system.git.return_value = b""
+        # Synthetic bodies at the real five mapped names; never run project runtime hosts.
+        for owner in replacements:
+            path = components[owner]["paths"][0]
+            for source, code in (("return {}", 2),
+                                 ("local lu=...; return {testBad=function() lu.assertEquals(1,2) end}", 1)):
+                with self.subTest(owner=owner, code=code):
+                    (self.root / path).write_text(source)
+                    selected = runner.plan(self.root, "affected", [retired], _catalog=catalog, _system=system)
+                    self.assertEqual(selected["execution_status"], "READY", selected)
+                    self.assertEqual({c["component"] for c in selected["commands"] if c["kind"] == "host"},
+                                     set(replacements))
+                    self.run_host({**files, path: source}, paths, code)
+                    (self.root / path).write_text(files[path])
+                    self.assertFalse((self.root / retired).exists())
 
     def test_extended_dispatcher_exact_files_order_scope_isolation_and_cleanup(self):
         extended = """local lu=...; isolated=4; local cleaned=false

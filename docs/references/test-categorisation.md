@@ -461,10 +461,10 @@ used helper exports and preserve every affected consumer before retirement.
 ### Owner reconciliation and intentionally retained coverage
 
 Catalog: `tests/validation_catalog.json`; discovery: `tools/run_validation.py`.
-Plan-only discovery is READY: **48 normal owners = 7 unit + 22 integration + 15 legacy Lua
+Plan-only discovery is READY: **52 normal owners = 7 unit + 27 integration + 14 legacy Lua
 + 2 Python regression + 2 structural checkers**, plus **3 extended-only** and **3 historical**
-owners. The dispatcher is infrastructure, not a seventeenth legacy suite.
-Current plans: full141 / integration39 / unit7 / extended46;89 Lua syntax inputs.
+owners. The dispatcher is infrastructure, not a legacy suite.
+Current plans: full150 / integration43 / unit7 / extended50;94 Lua syntax inputs.
 Plan-only inspection does not execute commands; latest real qualification is recorded
 under [L01–L04](#l01l04-legacy-scroll-replacement).
 
@@ -478,6 +478,7 @@ under [L01–L04](#l01l04-legacy-scroll-replacement).
 | `integration.storage_reentry` / `tests/integration/test_storage_reentry.lua` | B34 COMPLETE: source/coverage and actual deletion-source reviews PASS; six originals, three exclusive helpers and empty PIECE8/9 scaffolding removed (552 lines). Full123/123 and approved affected107/107 qualify37/37 with8 probes; see [B34](#b34-storage-reentry-replacement). |
 | `integration.dashboard_scroll_queue`, `integration.dashboard_native_ui`, `integration.dashboard_cleanup` | B36 COMPLETE: independently reviewed U14/U13/lifecycle replacements; only two registrations (1,569 lines) removed. Full133/133 and approved/notified affected111/111 qualify16/10/4 methods and43 probes, with stable inputs. See [B36](#b36-dashboard-interaction-replacement). |
 | `integration.legacy_scroll_{budgets,surfaces,admission,ownership}` / `tests/integration/test_legacy_scroll_*.lua` | L01–L04 COMPLETE: separate source/coverage/exception and whole 1,244-line owner-deletion reviews PASS; full141/141 and freshly approved affected101/101 qualify all185 methods/80 behavioral probes. Inspector negatives are separate; all domains remain normal. See [L mapping](#l01l04-legacy-scroll-replacement). |
+| `integration.scroll_{budgets,surfaces,revocation,ownership,handoff}` / `tests/integration/test_scroll_*.lua` | COMPLETE and qualified: source/coverage, complete-family/source-consumer, final actual-deletion and approved tooling reviews PASS; full150/150 and freshly approved affected115/115, stable inputs. All23 original templates remain normal in69 methods with unchanged faults. See [S retirement mapping](#s01s05-scroll-performance-retirement). |
 | `integration.native_publication`, `integration.native_repair`, `integration.native_input` / `tests/integration/test_native_{publication,repair,input}.lua` | N08/N09/N10 COMPLETE: normal replacements with composed `viewport_repair` support pass source/coverage and actual-deletion source review. Exactly19 original templates/exclusive helpers (961 lines) and the unused Core alias removed. Full123/123 and approved affected107/107 qualify20/29/18 methods and19 probes. See [native mapping](#n08n09n10-native-replacements). |
 | `unit.frame_batch`, `integration.storage_batch` / `tests/unit/test_frame_batch.lua`, `tests/integration/test_storage_batch.lua` | B33 COMPLETE, independently source/coverage/deletion-reviewed and qualified;5/5 and12/12 with24 fault/restoration probes PASS in normal full112/112 and freshly approved affected96/96 (all three extended hosts). All growth sizes remain normal; see [B33](#b33-batching-migration). |
 | `unit.core_oversized`, `integration.core_oversized`, `extended.core_oversized` / `tests/{unit,integration,extended}/test_core_oversized.lua` | Retain TR10 normal exact thresholds and original mapped sparse/alias extended workloads (7/4/4 methods). |
@@ -485,10 +486,10 @@ under [L01–L04](#l01l04-legacy-scroll-replacement).
 | `integration.cooking` / `tests/integration/test_cooking_enchant.lua` | Retain13 full-pipeline methods and both-schema/N/A/history/UI safety. Cooking/Fishing legacy retirement is complete. |
 | `integration.viewport_fixtures` / `tests/integration/test_viewport_fixtures.lua` | Retain8 fixture topology/freshness/widget/surface/restoration methods plus5 G01 legacy-viewport methods,4 shared-widget ordering/fault methods and2 G02 full path-oracle methods. Current19/19 PASS in full/affected; independent review and qualification complete. |
 | `integration.viewport_runtime` / `tests/integration/test_viewport_runtime.lua` | Eight normal methods protect runtime/harness/refresh/rich/native and G02 profession/collector contracts, live packs/installers, ownership, clocks/surfaces and fault restoration. Current8/8 PASS in focused/full/affected; independent closure review and qualification complete. This does not migrate remaining host cases. |
-| `integration.ready_scrolling` / `tests/integration/test_ready_scrolling.lua` | Retain14 methods replacing nine TR07 blocks. **O02/P2:** optimize repeated `Ready.Scroll/Native/Legacy` setup in methods46–508 without losing11 behavior methods or sensitivity/cleanup contracts; latest full75.84s. Depends on fresh shared-fixture contracts, not legacy retirement. |
-| `integration.startup`, `extended.startup` / `tests/{integration,extended}/test_startup_recovery.lua` | Migration complete, optimization unfinished. **O01/P2:** normal wrapper delegates to `tests/fixtures/startup_dashboard.lua:955–2509`:22 literal methods plus cancellation24, clocks13, failed rebuild3, reentry96 and drift/reader/raw36 =194 methods. Optimize fixture/loading/assertion work; retain every distinct normal safety domain. Extended retains rich/post-AUTO/budget/observer families (233 methods) and its narrow Q2 exception; no new hook permission. Latest normal95.80s, approved extended271.35s. |
+| `integration.ready_scrolling` / `tests/integration/test_ready_scrolling.lua` | Retain14 methods replacing nine TR07 blocks. **O02/P2:** optimize repeated `Ready.Scroll/Native/Legacy` setup in methods46–508 without losing11 behavior methods or sensitivity/cleanup contracts; latest full80.78s. Depends on fresh shared-fixture contracts, not legacy retirement. |
+| `integration.startup`, `extended.startup` / `tests/{integration,extended}/test_startup_recovery.lua` | Migration complete, optimization unfinished. **O01/P2:** normal wrapper delegates to `tests/fixtures/startup_dashboard.lua:955–2509`:22 literal methods plus cancellation24, clocks13, failed rebuild3, reentry96 and drift/reader/raw36 =194 methods. Optimize fixture/loading/assertion work; retain every distinct normal safety domain. Extended retains rich/post-AUTO/budget/observer families (233 methods) and its narrow Q2 exception; no new hook permission. Latest normal107.33s, approved extended257.67s. |
 | `extended.core_validation` / `tests/extended/test_core_validation.lua` | Retain the original repeated-alias50,000/50,001 workload; no migration backlog here. |
-| `tests/test_validation_runner.py` | Retain141 normal tests covering selection/retirement, no-follow/privacy, drift, process/signal/output ownership, approval and host failure semantics, including G01/G02 detachment, B29/B32–B36, N08–N10 and all-four L01–L04 dependency/risk/retired-hint obligations. Not candidates for safety-negative removal or an E-only move. |
+| `tests/test_validation_runner.py` | Retain normal tests covering selection/retirement, no-follow/privacy, drift, process/signal/output ownership, approval and host failure semantics, including G01/G02 detachment, B29/B32–B36, N08–N10, L01–L04 and all-five S01–S05 dependency/risk/retired-hint and missing/empty-replacement obligations. Not candidates for safety-negative removal or an E-only move. |
 | `tests/test_current_structure.py`; `tools/check_current_structure.py`; `tools/check_diagnostics.py` | Retain33 normal structural regressions and both current static checkers/C01–C13. Current bounded checks replace historical context freezes, not runtime/client proof. |
 | `tools/check_dashboard.py`, `tools/check_guide_probe.py`, `tests/interface_metadata.py` | Intentionally historical/execution-prohibited, not uncategorised or awaiting migration/rebaselining. |
 
@@ -760,7 +761,7 @@ U01 15/U02 17/U03 33/U04 6/U05 25; E01 11/E02 7/E03 8/E04 8/E05 11; K08 25/K09 1
 =308 direct. S01 31 + R01 7 + U06 10 =48 adapted. B39's one grouping template yields357
 named templates overall; its nine collected scenario templates are accounted separately.
 Named acquisition is not another test registration: B27→B29 seed, B20→B30 sample Details,
-B28→B31 headings and the external K09 eight-pack consumer in `tests/scroll_performance.lua:10–24`
+B28→B31 headings and the external K09 eight-pack consumer in `tests/fixtures/scroll_performance.lua`
 must become explicit fixture contracts under G02.
 
 G03 also covers the non-registration production closure: `Commands.lua:19–264` selftest
@@ -1057,11 +1058,11 @@ allocation also consumes the legacy helper root and must detach before that root
 | F01/P2 | `fontstring_continuity`;21–129;4 | Native nil/no-text versus intentional blank; pending icon-only/hidden gear, both own professions and mixed46 historical controls. N + E\* positions/labels. |
 | F02/P2 | `fontstring_continuity`;130–174;2 | GetText throws/invalid types revoke; valid nil reentry cannot touch newer owner/status/hover/scroll. N. |
 | F03/P2 | `fontstring_continuity`;211–313;3 | Actual closed/requested/successful Scan with blank labels, both frame orders, bounded handoff/no UI acquisition. N. |
-| S01/P1 | `scroll_performance`;103–260;8 | Independent rich48/96 expansion/copy/check workload guards,1000no-ops, detached row evidence, archive/N/A/cancel release, one-row units and12destination metadata reads. U where genuinely pure evidence policy; N work bounds + E\* mileage. |
-| S02/P1 | `scroll_performance`;261–367;5 | Same-clock full surface/hover parity, estimate truth, nested permission refusal, refresh audits and unchanged-token corruption. N. |
-| S03/P1 | `scroll_performance`;368–458;5 | Distinct native-versus-clock queue/throw semantics, source/context/options/token/evidence drift and safe revocation. N. |
-| S04/P1 | `scroll_performance`;459–537;4 | Newer owner/reentry, throwing wrapper, lifecycle/combat/timer permission refusal, native nil-label/frozen-cyan continuity. N. |
-| S05/P1 | `scroll_performance`;538–575;1 | Real collector whole-cell handoff after optimized paint. N; requires Q fixture contract, not Q-family retirement. |
+| S01/P1 | COMPLETE; source/coverage/deletion reviewed and full/approved-affected qualified;8 originals removed | All domains stay normal in `integration.scroll_budgets`; [complete membership and public observer limits](#s01-scroll-performance-budgets). No unit/extended split. |
+| S02/P1 | COMPLETE; source/coverage/deletion reviewed and full/approved-affected qualified;5 originals removed | Normal `integration.scroll_surfaces`; [complete membership and observer limits](#s02-scroll-performance-surfaces): same-clock full surface/hover parity, authored estimate truth, nested permission refusal, refresh audits and unchanged-token corruption. |
+| S03/P1 | COMPLETE; source/coverage/deletion reviewed and full/approved-affected qualified;5 originals removed | Normal `integration.scroll_revocation`; [complete membership and observer limits](#s03-scroll-performance-revocation): native-versus-clock queues, all13 drifts, four throws and four token/evidence modes. |
+| S04/P1 | COMPLETE; source/coverage/deletion reviewed and full/approved-affected qualified;4 originals removed | Normal `integration.scroll_ownership`; [complete membership and observer limits](#s04-scroll-performance-ownership): full4×5 successor matrix, both pre-entry throws, eight refusal modes, native nil-label/frozen-cyan continuity. |
+| S05/P1 | COMPLETE; source/coverage/family/deletion reviewed and full/approved-affected qualified; whole owner retired | Normal `integration.scroll_handoff`; [complete membership and observer limits](#s05-scroll-performance-handoff): genuine collector whole-cell handoff after optimized paint. Requires Q fixture contract, not Q-family retirement. |
 | N01/P1 | `native_viewport`;182–293;4 | Movement avoids Dashboard Render, physical overlap, whole-row geometry/pool, cold/warm48/96 bounds. U geometry if supported; N physical behavior + E\* growth. |
 | N02/P1 | `native_viewport`;294–475;7 | Hover/action scope, burst/latest input, timer epoch, pending freeze/movement, resumed old callback/lifecycle physical restoration, invalid/backward clocks. N. |
 | N03/P1 | `native_viewport`;476–599;6 |13-profession14-cell8-tree3-gear oracle, schema/options legacy decline, six capability identities, ACK/readback, data refusal versus API retirement and unchanged-token corruption. N + E\* rich surfaces. |
@@ -1074,11 +1075,356 @@ allocation also consumes the legacy helper root and must detach before that root
 | N10/P1 | COMPLETE; source/coverage/deletion reviews and full/approved-affected qualification PASS;5 originals removed | [N10 mapping](#n08n09n10-native-replacements): LASTnative/LASTrepair old-offset input, operation-entry ownership, TRUEidle zero work and incompatible/new publication refusal; all16 behavior domains normal. |
 | N11/P1 | `native_viewport`;1464–1585;9 | Unknown neutral surface; recovered-refresh/requested/successful/failed/closed actual collector paths, backward-clock physical cyan clearing, native nil labels. N. |
 
-Viewport/continuity reconciliation: **157 remaining templates = refresh48 + collection31
-+ FontString9 + scroll23 + native46**. Ordinary and extracted string-host cases both count;
+Viewport/continuity reconciliation: **134 remaining templates = refresh48 + collection31
++ FontString9 + native46**. All23 scroll templates have normal replacements below.
+Ordinary and extracted string-host cases both count;
 helper definitions, instrumentation and source-string boundary searches do not. Legacy/native
 loops and all48/96/path/before-after/throw variants travel with their listed template.
-The sixteen legacy-scroll templates are now replaced and accounted for separately below.
+The sixteen legacy-scroll, eight S01, five S02, five S03 and four S04 templates are now replaced and accounted
+for separately below. All S source/coverage, family/source-consumer and actual-deletion
+source reviews PASS. User-authorized whole-owner retirement is qualified by full150/150
+and freshly approved/notified affected115/115, both with stable inputs.
+
+<a id="s01s05-scroll-performance-retirement"></a>
+### S01–S05 scroll-performance retirement
+
+All **23 original templates =8+5+5+4+1** retain their settled normal domains, thresholds,
+clocks, Cartesian members, physical/data safety and behavioral fault/restoration checks.
+All five source/coverage reviews PASS; complete-family/source-consumer review PASS
+(source-only, ses_d65581b4cffepj9QxhbvtX47SA). Earlier four scoped actual-deletion reviews
+PASS. The user separately approved whole-owner retirement after these reviews.
+
+| Original registration starts at0ab9e430 | Normal replacement owner / maintained detailed map |
+| --- | --- |
+| 38,95,105,116,131,211,250,306 (8) | `integration.scroll_budgets` — [S01 budgets](#s01-scroll-performance-budgets) |
+| 401,441,474,508,540 (5) | `integration.scroll_surfaces` — [S02 surfaces](#s02-scroll-performance-surfaces) |
+| 601,621,643,699,730 (5) | `integration.scroll_revocation` — [S03 revocation](#s03-scroll-performance-revocation) |
+| 781,832,865,904 (4) | `integration.scroll_ownership` — [S04 ownership](#s04-scroll-performance-ownership) |
+| 947 (1) | `integration.scroll_handoff` — [S05 handoff](#s05-scroll-performance-handoff) |
+
+Deleted the remaining74-line `tests/scroll_performance.lua`: owner-local setup/imports1–10,
+sole S05 registration11–59 (baseline947–995), and reporting/footer60–74. No zero-case owner
+remains. Relative to the orchestration baseline this retires the entire1,010-line host.
+Removed only `fixture.scroll` from current components and its display_ownership suite
+membership; it had no risk trigger or other risk membership. The catalog maps its exact
+retired path to all five normal owners above and this combined evidence anchor.
+Actual whole-owner deletion review PASS (source-only). The user-approved retirement
+validator exception also passes independent source/correctness review: complete
+multi-component SCCs must consist entirely of correctly classified addon Lua code owners;
+self-dependencies, all other cycles, retirement chains and historical blockers remain
+rejected. This admits the genuine Commands/SelfTests cycle without removing real S05 edges.
+Primary normal full **150/150 PASS** in2,603.431904s (43m23s), and freshly
+approved/notified affected **115/115 PASS** in1,228.961129s (20m29s), both inputs stable.
+All69 methods (20/12/14/17/6), behavioral fault/restoration checks, runner158/158,
+structure regressions33/33,94 syntax inputs and lint/style/current structure/whitespace
+PASS in both gates. Only mapped startup extended executes in affected:233/233 in257.674708s.
+Core extended hosts are parsed, not executed or newly qualified. The five normal S hosts
+total220.939860s in full and198.039s in affected. Source reviews are independent; Git scope
+and gate execution are primary-attributed, not independent runtime re-execution.
+
+Lua/Python/JSON consumer search finds no live source import of the retired owner; remaining
+references are catalog retirement metadata and runner selection/refusal assertions.
+`support.scroll_performance` remains the S01–S04 composition dependency; S05 keeps its
+actual collection/widgets/runtime imports. Shared viewport_runtime/scroll/widgets/accounts,
+collection_continuity and profession supports remain for render/native/cache/transaction/
+runtime/collection consumers. All five replacements, their faults and production are unchanged.
+All five remain in display_ownership triggers/suites; only S05 also joins collection_continuity,
+and none gains saved_data membership. Retired hint/deleted inventories select exactly all
+five plus mandatory extended startup via both display/collection risks. Common-scroll edits
+still select S01–S04, not S05; collector support/Commands still select S05, not its siblings.
+Wider runtime/widgets/Dashboard/Collectors ancestry retains all three existing extended hosts.
+Runner regressions cover these edges, unrelated-owner isolation, missing replacements,
+empty mapping refusal and empty/failing controlled replacement hosts. No retired source is
+opened, parsed or executed. Full includes all five normal replacements but no extended
+execution; affected retains mandatory extended approval. Latest results are in
+`artifacts/validation/latest-full/` and `artifacts/validation/latest-affected/`.
+The batch approval is consumed; plan-only selection never approves another execution.
+
+<a id="s01-scroll-performance-budgets"></a>
+### S01 scroll-performance budgets
+
+Independent source/coverage review **PASS** (source-only). PRIMARY authorized removal of
+exactly the eight reviewed bodies below: original lines38–334 (297 lines), plus the now-unused
+owner-local identity/specs bindings. **Actual-deletion source review PASS; combined gates
+remain deferred.** The same independent verifier reviewed the actual deletion source without
+reviewer commands. Primary confirmed the actual diff against0ab9e430: only these eight
+bodies and unused destructuring were removed; the remaining15 cases/suffix are unchanged.
+Executions remain primary/implementer-attributed. S01 preserved all15 S02–S05 registrations;
+the subsequent scoped S02 removal below left all10 S03–S05 registrations and their used
+helpers/imports. The later authorized whole-owner retirement is recorded in the combined
+[S01–S05 map](#s01s05-scroll-performance-retirement).
+Coordinates below identify registration starts before this scoped removal, not live line
+numbers or standalone deletion ranges.
+All domains remain normal integration; S02–S05 are not implemented by this slice.
+
+| Original start / registration | Replacement method / retained oracle |
+| --- | --- |
+| 38 — rich48/96 five actual wheel paints reject old expansion and duplicate checks | `testRich48And96FivePaintsExactSizeInvariant`: both full sizes, five real wheel callbacks and frame paints, each paint and aggregate bounds, destination15, every counter identical across sizes, same12 physical widgets with destination row bindings; root/fresh/rows/completed/tokens unchanged. |
+| 95 — actual wheel rejects heavy generation copies independently | `testIndependentFivePaintHeavyCopyGuard`: separate five-paint heavy-copy assertion, with unchanged data and physical reuse checks. |
+| 105 — actual wheel rejects duplicate check workload independently | `testIndependentFivePaintDuplicateCheckGuard`: independent five-paint Check≤24000 and Check≤2×widget+1280 assertions. |
+| 116 — unchanged1000 offsets no paints or expansion | `testExactly1000UnchangedOffsets`: exactly1000 public unchanged-offset calls; zero Render/Active/Read/heavy/Clock and unchanged data/identity. |
+| 131 — scalar row evidence bounded detached and built only for included rows | `testCompletedAndCharacterFilteredCompactEvidence`: completed job owns published48 rows; evidence map keys are actual row references, exact explicit fixture character/profession/family/generation/eligibility and public token identity, only8 allowed keys, ≤13 allowed scalar provenance fields and≤32 leaves (token identity excepted). Entry/provenance tables are detached from every saved/row graph table. Character filter includes only `scroll-rich-1`/2913, evidence count equals the single included row (<48). |
+| 211 — evidence archive and N/A explicit eligibility with cancelled failed release | `testActiveArchiveNAAndCancelInterveningApplyRelease`: genuine mixed46 recipe and Archive;45 active vs1 archived row, separate active/archive eligibility and2906/2913-only concentration capability. Cancel and genuine intervening Apply/failed Step both release rows/evidence. |
+| 250 — metadata uses existing one-row units without extra expansion or preparation phase | `testEveryBuildStepUsesExistingSingleRowUnit`: only freshness/rows/sort/verify-freshness, each genuine Step≤1 Row/Token and Token delta≤Row delta, exactly48 each, zero Read/Active, maxOperations≤128. |
+| 306 — ready qualification touches only twelve destination metadata entries without priming | `testCold96MetadataOnlyDestination4Through15`: cold96 map trap records all lookups, only destination rows4–15 allowed and exactly36 lookups for ScrollTo(3); full ready bounds, unchanged data/tokens and physical reuse/bindings. No ready warmup primes the trap. |
+
+`support.scroll_performance.Bind({check,eq})` composes fresh Runtime/Scroll/Widgets
+bindings per constructor. Rich fixtures lazily acquire genuine K09 eight-profession
+packs and Storage.Apply at48/96; plain fixtures keep the mixed46 recipe without rich seed.
+The support contains composition and scoped `AtPaint` only, not scenarios or old-case replay.
+AtPaint delegates with complete nil-hole return arity and self/arguments, injects once only
+inside public Render after the selected real delegate returns, and restores raw bindings.
+
+Observation reuses `viewport_scroll.observe/uiProof/wheel/assertReadyStats`. It wraps
+public boundaries and widget metatable methods: **not** exact private setter counts,
+Retail/native evidence, latency, or an extension of the L/N private-observer exception.
+For every ready paint: Render=paints, Active/Read/heavy/build/identity=0, Copy≤3×paints,
+Clock=paints, Estimate≤12×paints, Check≤2×widget+256×paints. Physical/data checks occur
+outside measured windows. Setup and body/delegation now share one protected observer
+envelope; installed bindings restore in reverse order, preserving inherited raw absence.
+
+Ordinary assertion RED/restored GREEN trials invoke real forbidden Active, Read,
+generation Copy, NewBuildJob, UnitGUID and extra Now work; a separate24001-Check
+workload fails the independent five-paint ceiling. Additional trials reject bad evidence
+shape, aliased provenance, retained cancelled evidence, paint-time offscreen metadata
+access and omitted inherited-binding cleanup. Each requires its intended assertion marker
+and explicit reached boundary. Same-fixture observer trials cover partial setup (after
+table.sort installation), body and delegated errors, inherited Render and selected SetText
+cleanup, plus clean reuse. AtPaint checks forwarding/arity and setup/body/delegate cleanup.
+If the body catches a Render throw, subsequent outside-Render public delegates remain
+disarmed; the original throw stays visible and the same fixture settles/reuses cleanly.
+
+The catalog declares actual Runtime/Scroll/Widgets support imports and validation.host.
+The owner joins display_ownership triggers **and** suites, not saved_data or
+collection_continuity merely for fixture Apply usage. Direct host/common-support edits
+select this normal host plus mandatory `extended.startup`; viewport/production ancestry
+retains its genuine wider fanout, while collection-support/Commands/unrelated-owner edits
+do not invent an S01 dependency. Runner regressions retain the mapped retired path, exact discovery
+and existing consumer-selection expectations, full-without-extended and mandatory affected
+extended selection. Focused passes are not a full/extended qualification; current results
+and review/next-action status live in TASKS.
+
+<a id="s02-scroll-performance-surfaces"></a>
+### S02 scroll-performance surfaces
+
+Independent source/coverage review **PASS** (source-only, verifier
+ses_d672ab4cfffeNKibQ9uMe5BxrY). PRIMARY authorized removal of exactly the five reviewed
+bodies below and proven-unused owner-local helpers/bindings. **Actual-deletion source review
+PASS** (independent reviewer ran no commands); combined full/approved-affected gates PASS. `tests/integration/test_scroll_surfaces.lua` /
+`integration.scroll_surfaces` returns12 normal LuaUnit methods and is unchanged.
+Removed bodies: pre-removal103–279 (177 lines), baseline401–577; local equal37–55
+and surface56–102 (66 lines total), baseline335–400. Only unused observation/wheel
+destructuring was also removed. After S02 removal, all10 S03–S05 bodies and the atPaint-through-footer suffix
+remained byte-identical by implementer in-memory checksum comparison. No shared helper,
+replacement, support, catalog or whole-owner retirement accompanied this removal.
+Coordinates below are settled pre-S01-removal registration starts, with pre-S02-removal
+starts in parentheses, not live line numbers or further deletion authority.
+
+| Original start / registration | Replacement methods / retained oracle |
+| --- | --- |
+| 401 (103) — rich visuals and normal/Shift Tool hovers match direct Render | `testRichCompleteSurfaceAndToolHoversAllSixClocks`: genuine eight-profession K09/Storage.Apply rich48 and12 actual widgets, all `{200,0,99,100,1000000,false}` clocks; full fast/direct projection plus detached complete style maps for all13 original cell parts and every tree bar/label. Retains shown/text/size/value/texture/atlas/font/styles, physical bindings and normal+Shift hover lines/link. A genuine class metadata Apply and authored C_ClassColor input also assert exact `{0.2,0.4,0.9}` output. Fast paint has full ready bounds; direct Render has exactly12 Active,1 Clock,≤12 estimates. Root/fresh/rows/completed/tokens are unchanged during comparison. |
+| 441 (143) — zero/full/unknown/no-rate/backward and explicit N/A | `testAllFiveObservedModesAndEveryNAProfession`: original mixed46 plain fixture, every mode, full fast/direct parity and unchanged data/tokens; all five IDs2908/2911/2912/2916/2917 must actually be reached and show em dash/no cyan. `testAuthoredEstimatedObservedUnknownAndClassColorTruth` adds independent expected quantities/cyan/class color for all six clocks and all five modes, plus a genuine Archive/new unknown generation with no preceding success. An unknown attempt over an existing successful500 observation correctly retains that observation/estimate; a never-observed generation is `?`/no cyan. |
+| 474 (176) — transparent self-only Render and nested public Render | `testTransparentWrapperAndNestedPublicRenderPermission`: a transparent self-only wrapper retains ready bounds; nested public Render at actual Skill.SetText reaches2 Render/12 Active, does not inherit ready permission and is not retained. Full graph/token proof remains. |
+| 508 (210) — warm cache still audits then coalesces | `testWarmRefreshAuditsAndThreeCoalescedRefreshes`: warm3→0, exactly12 real Active audits on Refresh, retained job; exactly three repeated Refresh calls preserve job, steps, read count and current dot; pending ordinary frame adds zero audits, then genuine driver settles. Root/fresh/old rows remain unchanged. |
+| 540 (242) — unchanged-token compact-record/referenced-catalogue corruption | `testUnchangedTokenRecordAndReferencedCatalogueCorruption`: separately poison selected skillLevel and a genuinely referenced tree catalogue capacity; public token stays identical, genuine full audit reads>0 and≤12, every shown physical row is demoted (dot and cyan), poisoned graph/token remain unchanged. Restore the input and rebuild/reuse the same namespace/environment/UI. |
+
+The S02-only adapter supplements `viewport_surface.Surface/Equivalent` locally; the shared
+API and `scroll_performance` composition support are unchanged. Public
+`viewport_scroll.observe/uiProof/wheel/assertReadyStats` observations remain wrapped host
+boundaries, not private setter counts, Retail/native evidence or an expanded L/N observer
+exception. Every ready paint asserts Render=paints, Active/Read/heavy/build/identity=0,
+Copy≤3×paints, Clock=paints, Estimate≤12×paints and Check≤2×widget+256×paints.
+Physical surfaces, bindings and graph checks stay outside measured windows.
+
+Ordinary assertion workers exercise GREEN/intentional named RED/restored GREEN for:
+complete-style physical divergence; extra normal and Shift hover output after genuine
+delegation; a wrong quantity returned by the shared real estimate delegate (both paths
+still agree, independent truth rejects it); skipped nested unowned audit; omitted refresh
+audit; and false acceptance of each corrupted source via stale valid public Active results.
+Each requires its intended marker and a reached boundary outside production protection.
+These eight behavioral faults reuse the same fixture after restoration. A ninth cleanup
+probe proves that an omitted inherited SetText raw-binding cleanup fails even when its
+resolved method is identical. Separate setup/body/delegated-failure restoration trials
+cover Render, inherited SetText, table.sort, widget metatable SetText, Active and Now,
+then repeat ordinary parity on the same namespace/environment/UI.
+
+The actual catalog owner imports validation.host, support.scroll_performance and
+support.viewport_surface. It joins display_ownership triggers **and** suites, not saved_data
+or collection_continuity. Runner regressions update exact discovery/manifests, current
+common-support consumers and viewport fanout. Direct S02/common/viewport_surface edits
+require mandatory extended startup; genuine broader production/viewport ancestry keeps
+all three mapped extended hosts. Collection-support/Commands/other-host edits do not
+invent a dependency. Full/integration plans discover S02 without executing extended;
+these are plan regressions, not batch execution. Latest focused results and next action
+live in TASKS; combined full/approved-affected qualification is complete under the family map.
+
+<a id="s03-scroll-performance-revocation"></a>
+### S03 scroll-performance revocation
+
+Implemented in `tests/integration/test_scroll_revocation.lua` /
+`integration.scroll_revocation`; independent source/coverage review **PASS** (source-only,
+verifier ses_d671c82e1ffeG7xRyXxi322H3n). PRIMARY authorized exactly the five reviewed
+registrations and proven-unused local bindings. **Actual-deletion source review PASS;
+combined full/approved-affected gates PASS.** Removed pre-removal56–235 (180 body lines), baseline601–780.
+Only unused rich/uiProof/assertReadyStats destructuring was simplified to the still-used
+observe binding (pre-removal31–32). At the S03 deletion handoff, atPaint and the entire
+S04/S05-through-footer suffix were byte-identical to baseline by implementer in-memory
+comparison, with five registrations at55/106/139/178/221. The subsequent S04 scoped removal
+is below; owner/catalog and shared supports remain. Replacements are unchanged.
+No production change or whole-owner retirement.
+Coordinates below are baseline registration starts at0ab9e430, with pre-S03-removal
+starts in parentheses, not further deletion authority.
+
+| Original start / registration | Replacement methods / retained oracle |
+| --- | --- |
+| 601 (56) — SAME_OWNER native queue then throw | `testSameOwnerNativeSetTextAndProtectedClockDistinctQueues`, native member: the genuine rowRange.SetText delegates, queues12 then17 and throws inside actual Render. ScrollTo protects it; old values retain/demote at offset1, next ordinary frame has exactly0 Render and stays1. Full saved/fresh/rows/completed/token proof remains. |
+| 621 (76) — SAME_OWNER protected clock queue then throw | Same method's distinct clock member: genuine Now delegates then queues12→17 and throws. Destination row2 completes, not retained and no cyan; next ordinary frame paints offset17 with all ready bounds. Data/token proof remains. |
+| 643 (98) — source/options/context/rows drift | `testAllThirteenPaintTimeDriftsIncludingGenuineApply`: all `{detach,replace-source,root-directory,options,options-ref,GUID,fresh,serial,collector-revision,storage-revision,rows,completed,context}` after genuine Check inside Render. Storage revision uses real `Storage.Apply` through the existing write helper and requires changed public token. All visible dot/cyan demote and no reusable ready evidence survives; replaced rows are never restored. Test-owned inputs restore after assertions, then the same UI/namespace/environment rebuilds normally. |
+| 699 (154) — four throwing boundaries | `testAllFourThrowBoundariesThenSafeRefresh`: actual `{Check,Token,Clock,Widget}` delegates followed by a throw inside Render, with reached boundary and protected ScrollTo. Clock completes observed row2/no cyan/not retained; others retain/demote. Refresh cannot borrow failed evidence, genuine build settles, saved root is unchanged and the same UI subsequently paints with ready bounds. |
+| 730 (185) — four token/evidence modes | `testAllFourTokenAndDestinationEvidenceModes`: genuine rich48/K09/Apply/twelve-widget build and job evidence, substitutions precisely at armed Token reads1/2 retain/demote followed by safe Refresh. Both mismatched generation and missing destination-row evidence use exactly12 genuine Active calls, not ready permission. Root/fresh/rows/completed/tokens are unchanged. Genuine subsequent jobs are tracked only through public NewBuildJob. |
+
+Fourteen normal LuaUnit methods include nine behavioral intended-marker RED/restored GREEN
+probes and a separate cleanup sensitivity assertion. Queue probes use genuine wrong latest
+queue or erroneous queued work after native failure; the cyan and accepted-drift probes
+perturb physical estimate output after real Render; obsolete rollback restores the wrong
+old rows after real Render. Token probes replay the genuine token over an actually reached
+substitution. Evidence probes temporarily present valid evidence only during real Render,
+demonstrating rejection of false fast acceptance with an ordinary12-Active assertion.
+Markers: `S03 failed-paint queue cleared`, `S03 protected-clock latest queue survives`,
+`S03 failed clock no cyan`, `S03 drift demotion options-ref`,
+`S03 obsolete rows never restored`, `S03 changed token retained` (both reads), and
+`S03 evidence genuine ordinary twelve Active` (both evidence modes).
+Each probe requires reach outside production protection and clean same-fixture reuse;
+callback exceptions exercising production failure handling are separate, not fault kills.
+
+Scoped wrappers preserve exact resolved methods **and raw binding presence**. A separate
+ordinary cleanup oracle detects an omitted inherited SetText shadow. AtPaint trials cover
+success, setup, partial setup after setter installation, body and delegated failure, with
+clean reuse of the same namespace/environment/UI and inherited Render/SetText. Snapshots
+also cover Storage Check/Token/Active/Read, Now, queues, scroll, table.sort and all widget
+metatable methods; no private observers, upvalue access or source rewriting.
+Ready observations use existing public `viewport_scroll.observe/uiProof/assertReadyStats`:
+Render=paints; Active/Read/heavy/build/identity=0; Copy≤3×paints; Clock=paints;
+Estimate≤12×paints; Check≤2×widget+256×paints. Physical/data assertions stay outside
+the measured windows. These are synthetic wrapped public boundaries, not private setter
+counts, client/native evidence or an expanded L/N observer exception.
+
+Catalog dependencies are exactly validation.host and support.scroll_performance; common
+support retains its actual Runtime/Scroll/Widgets edges. S03 joins display_ownership
+triggers and suites, not saved_data/collection_continuity. Runner regressions update exact
+discovery/manifests/current consumers and viewport fanout. Direct/common support edits
+require extended startup; broader production ancestry keeps all three existing extended
+hosts. Collection support/Commands/viewport_surface/other-host edits remain isolated.
+Full/integration discovery excludes extended execution; affected plans retain mandatory
+extended approval. These are selection regressions, not execution of those batches.
+Latest qualification and next action live in TASKS; full/approved-affected qualification is complete.
+
+<a id="s04-scroll-performance-ownership"></a>
+### S04 scroll-performance ownership
+
+Implemented in `tests/integration/test_scroll_ownership.lua` /
+`integration.scroll_ownership`; **independent source/coverage review PASS** (source-only,
+ses_d6711d1c2ffedUxa93bgJT7RYg). PRIMARY authorized exactly the four reviewed registrations
+and proven-unused owner-local setup/helper/bindings. **Actual-deletion source review PASS
+(reported by primary in the S05 dispatch);
+combined full/approved-affected gates PASS.** Removed pre-removal55–220 (166 body lines), baseline781–946;
+the unused atPaint/comment block32–54 (23 lines); Scroll import5; and unused portions of
+setup/bindings10–31 (C/S/pending/fixture/write/fallen/indicators/frozenCalls,
+Widgets/widgets, packs/scrollBindings/observe). V and unchanged/withHook remain with
+Runtime/NS/harness/BindRefresh, all used by S05. Net210 lines removed; owner now74 lines.
+Exactly one case remains at11 (pre-removal221, baseline947): its complete case-through-footer
+suffix is byte-identical to0ab9e430 by implementer in-memory raw comparison.
+Shared supports, replacements, production and old-owner catalog were unchanged by S04.
+Later whole-owner retirement has separate authorization; see the combined map above.
+Coordinates below identify the removed complete
+registrations using their pre-removal starts.
+
+| Baseline start at0ab9e430 / pre-removal start | Replacement methods / retained normal oracle |
+| --- | --- |
+| 781 /55 — newer owner reentry | `testFourBoundariesByFiveSuccessors`: all20 `{Check,Token,Clock,Widget}` × `{refresh,paint,queue,hide,source}` members, injected once after the genuine delegate inside real Render. Exact successor buildJob/rows/completed/presentation identities survive old cleanup. Direct offset9 and queued17 survive; direct/queue are not retained; hide remains hidden/demoted; both replacement builds genuinely settle. Source replacement uses Storage.New and real Refresh. |
+| 832 /106 — throwing public wrapper | `testBothPreEntryWrapperThrowModes`: without/with reentrant Refresh, exact intentional wrapper error remains visible. Old owner alone retains/demotes; newer job/rows/completed/presentation survive and settle. Next unowned real Render performs positive Active work, denying leaked ready permission. |
+| 865 /139 — permission refusal | `testAllEightRefusalModesExactActiveAndDemotion`: all `{stop,retain,drop,hide,pending,combat,timer,selection}`. Stop/timer/selection require exactly12 Active; all others exactly0, with demotion (combat after Refresh). Timer uses30; selection is the actual Name-cell LeftButton callback. |
+| 904 /178 — nil icon label and pending freeze | `testObservedIconOnlyNilAndFrozenPendingWholeCell`: genuine observed tool item123/link/icon metadata via Apply at201, native-compatible Tool.GetText()==nil, ready3→0, current dot/cyan continuity through Refresh and every still-pending real driver step. Frozen-call assertions forbid dot Hide/IsShown/ClearAllPoints/SetPoint/SetText/false SetShown, estimate Hide/ClearAllPoints/SetPoint/SetSize/false SetShown and label SetText; label remains stable at time300. Positive still-pending-step control, final pending indicators, unchanged saved/fresh/old rows. |
+
+Seventeen normal LuaUnit methods include twelve behavioral intended-marker
+RED/restored GREEN probes: successor job/rows/completed/presentation clobber after genuine
+Render, wrong actual queue12/direct8, erroneously reshown hidden frame, both unowned
+Render routes through a genuine permitted ScrollTo, and prohibited pending dot geometry/
+estimate geometry/label setter work after genuine Refresh. They use the same ordinary
+workers and require reached action/paint or wrapper/refresh boundaries outside production
+pcalls. No stats edits or synthetic expected values. Markers are `S04 successor job`,
+`S04 successor rows`, `S04 successor completed`, `S04 successor presentation`,
+`S04 successor queue17`, `S04 successor direct9`, `S04 successor stays hidden`,
+`S04 unowned Render Active` (both throw modes), `no dot demotion/reset/query`,
+`no estimate demotion/reset`, and `no approximate label reset`.
+The production-failure wrapper throws are separate from these assertion-sensitivity kills.
+
+Every probe restores exact raw bindings and reuses the same namespace/environment/UI
+for restored GREEN. Dedicated inherited Render/SetText cleanup trials cover success, setup,
+partial setup, body and delegated failure, plus an ordinary `S04 raw cleanup SetText`
+assertion detecting omitted inherited-method cleanup. Snapshots also cover Refresh/Render/
+ScrollTo/QueueScroll, Storage Check/Token/Active/Read, Now, table.sort and widget metatable
+methods. Test-owned selection/source inputs restore without rolling back obsolete rows.
+
+The only import is the existing small composition support (`NewPlain`/`AtPaint`), which
+remains unchanged. Counters are public `viewport_scroll.observe` wrappers; refusal exact
+counts and unowned positive work are not private operation-cost or native/client evidence.
+No L/N observer exception, debug/upvalue observation or source rewriting is used.
+All domains remain normal; no threshold, boundary, clock or Cartesian member moves to extended.
+Catalog edges are exactly validation.host + support.scroll_performance, with S04 in both
+display_ownership triggers/suites, not saved_data or collection_continuity. Runner regressions
+update exact inventories/current consumers/viewport fanout, direct/common support selections,
+broader Dashboard/Collectors ancestry, Commands/collector/surface/unrelated-owner isolation,
+and full-without-extended versus affected mandatory-extended selection. These are mocked
+selection regressions, not execution of those batches. Current focused results/next action
+live in TASKS; combined full/approved-affected qualification is complete.
+
+<a id="s05-scroll-performance-handoff"></a>
+### S05 scroll-performance handoff
+
+Implemented in `tests/integration/test_scroll_handoff.lua` /
+`integration.scroll_handoff`; independent S05 and complete-family/source-consumer review
+PASS (source-only, ses_d65581b4cffepj9QxhbvtX47SA).
+The sole original registration, previously at `tests/scroll_performance.lua`11,
+baseline0ab9e430 lines947–995, is removed with the remaining owner/setup/footer under separate
+user authorization; see the [combined retirement map](#s01s05-scroll-performance-retirement).
+Actual whole-owner deletion review PASS (source-only); shared supports are retained.
+
+| Complete original membership | Replacement / retained normal oracle |
+| --- | --- |
+| 947 — optimized paint then actual collector whole-cell handoff | `testRealCollectorWholeCellHandoffAndEveryOrdinaryFrame`: directly composes Collection.New with Widgets.Legacy, real setup/renew, actual Runtime.BindRefresh and the genuine46-row collector/Commands session. Ready3→0 has exactly0 Active. Public Storage.Active calls are attributed separately inside every real StartBuild invocation versus outside preparation (collector work); every handoff audit≤12 and at least one positive, with positive collector-own work. quantity150 is scanned at210, handed off at220: actual PRIVATE-GUID/profession2913 visible binding has current dot/cyan and `~160/1000`. At300, every ordinary frame before the separate genuine build-driver step preserves the physical widget/row, full concentration-cell presentation and current indicator. Frozen-call guards prohibit dot/estimate resets and label setters. More than one pending frame is exercised. Genuine publication completes/not retained, rediscovery finds the currently assigned scoped widget, and dot/cyan/`~240/1000` are required. The entire saved graph is unchanged from handoff through publication. |
+
+Six LuaUnit methods remain normal. Four behavioral ordinary-worker GREEN/intended-marker
+RED/restored GREEN probes require reached real renewal/StartBuild and fault boundaries:
+genuine StartBuild misrouted through hidden-frame refusal (missing audit), stale old label
+with cyan over the new observation, missing cyan, and stale final physical label after
+genuine publication. Markers: `S05 positive handoff audit`, `S05 new observation label`,
+`S05 current cyan`, `S05 final publication label`. Physical perturbations and public
+delegates are used, not edited statistics, source rewriting, private observers or upvalues.
+The intentional delegate errors used for cleanup are separate from behavioral kills.
+
+Every fault restores exact raw binding presence and reuses the same namespace/environment/
+collector/UI for restored GREEN, including ordinary renewal/publication to reset state.
+Dedicated inherited StartBuild trials cover success, setup, partial setup, body and delegated
+failure, with real table.sort/widget-metatable delegate wrappers; renewal also exercises a
+genuine StartLoads delegate-then-throw. Cleanup checks cover UI methods, Storage APIs,
+collector Scan/StartLoads/Now, table.sort, widget metatable and physical cell method bindings.
+An omitted inherited StartBuild cleanup is detected at `S05 raw cleanup StartBuild`.
+The local renewal envelope repairs raw absence after the existing helper's resolved-method
+restoration without modifying that shared helper.
+
+The host imports exactly collection_continuity, viewport_widgets and viewport_runtime;
+catalog dependencies are those supports plus validation.host. It joins both triggers and
+suites of display_ownership and collection_continuity, not saved_data. Runner tests update
+exact normal/parse/manifest and current support-consumer expectations; they cover direct host
+selection, common-scroll isolation, actual collection/profession/runtime/widget fanout,
+Dashboard/Collectors/Commands ancestry, unrelated owners and viewport account/surface/native
+isolation. Direct/collector support changes require only extended startup; shared production
+ancestry retains all three mandatory extended hosts. Full/integration discovery includes the
+new host without the retired original or extended execution. These are mocked graph-selection
+regressions, not executed batches. Public-boundary counts and synthetic physical widgets
+are not native/client latency or exact private-work evidence. Current focused results and
+next action live in TASKS; actual-deletion review and combined gates remain outstanding.
 
 <a id="l01l04-legacy-scroll-replacement"></a>
 ### L01–L04 legacy scroll replacement
@@ -1273,7 +1619,7 @@ R3 registrations2398/2406/2416 and their string-host dependencies.
 ### Cache, rendering and profession chunks
 
 All sources are `tests/<owner>.lua`; ranges have the same registration-start meaning.
-Cache/render/setter work is P1 because those four hosts consumed400.38s in the latest full.
+Cache/render/setter work is P1 because those four hosts consumed413.77s in the latest full.
 Their registration templates are not units merely because they use injected widgets.
 Completed G01/G02 exports are dependencies as actually consumed; individual
 semantic chunks need only their used fixture exports, not completion of both global families.
@@ -1316,7 +1662,7 @@ estimates. All late actual-producer runners after the first embedded runner are 
 | P13/P2 | `gathering_activation`;1388–1498;2 | Actual gathering→secondary widget reuse/native hover and mixed46 active-field read-only sort/filter workload. N + E\* full Tool-letter/secondary/account sequence. |
 
 Reconciliation: **144 templates = cache43 + diff29 + transactions19 + setter10 + expansion16
-+ completion15 + gathering12**. Together with viewport/continuity this is **301 remaining
++ completion15 + gathering12**. Together with viewport/continuity this is **278 remaining
 standalone-host templates**, excluding dashboard's delegated registry and the intentionally
 retained development-addon registries below. Commented historical profession expectations are
 not registrations or oracles; migrate the current active predicates and later refinements.
@@ -1356,21 +1702,21 @@ GuideProbe's actual EOF is4766: A1/R2/B1/C1/C1-R1 after2079 are not omitted.
 
 Retained development reconciliation: **171 templates = Diagnostics23 + GuideProbe148**.
 GuideProbe148 = base87 + A1 5 + R2 3 + B1/B1-R1 21 + C1 30 + C1-R1 2.
-The15 legacy owners are therefore thirteen migration owners (dashboard + twelve other
+The14 legacy owners are therefore twelve migration owners (dashboard + eleven other
 hosts) and two deliberately retained development launchers; there is no unclassified legacy
 owner. Shared helper bodies outside registration ranges remain dependencies, not unowned
 tests or automatic deletion candidates.
 
 ### Recommended sequence and completion boundary
 
-The roadmap contains **93 remaining legacy migration groups** (33 embedded + viewport/continuity28 +
-cache/render/profession32), plus B29/B32/B33/B34/B35/B36/L01–L04/N08/N09/N10's implemented replacements,
+The roadmap contains **88 remaining legacy migration groups** (33 embedded + viewport/continuity23 +
+cache/render/profession32), plus B29/B32/B33/B34/B35/B36/L01–L04/S01–S05/N08/N09/N10's implemented replacements,
 with bounded child work for dense embedded registrations,
 **four shared/production closure chunks G01–G04** (G01/G02 complete), and **two migrated-host
-optimization chunks O01/O02**, plus measured optimization of the newly migrated L hosts.
+optimization chunks O01/O02**, plus measured optimization of the migrated L/S hosts.
 X01–X04/J01–J12 are16 retained development groups, not another mandatory
-migration queue. Remaining legacy membership is **658 named templates =357 embedded
-+301 host**, plus the separately accounted nine U07 collected scenario templates. This is
+migration queue. Remaining legacy membership is **635 named templates =357 embedded
++278 host**, plus the separately accounted nine U07 collected scenario templates. This is
 source accounting, never an executed-case or assertion quota.
 
 1. **Current fixture gate:** G01/G02 are implemented, independently source-reviewed and
@@ -1380,9 +1726,9 @@ source accounting, never an executed-case or assertion quota.
    is B27's eight-pack fixture→B29 seed; then detach B30's Details and B31's heading acquisition
    and the remaining B37–B39 consumers of embedded redraw support. Adopt explicit TR07 exports before inventing another rich fixture.
    A producer migration does not authorize deleting its still-consumed helper prefix.
-2. **Independent P1 choices:** B29/B32/B33/B34/B35/B36/L01–L04/N08–N10 are complete and qualified, with
+2. **Independent P1 choices:** B29/B32/B33/B34/B35/B36/L01–L04/S01–S05/N08–N10 are complete and qualified, with
    replacements, source/deletion reviews and applicable approved gates PASS.
-   Continue remaining bounded embedded slices, S/N movement and C/D/T/A cache/render/setter slices.
+   Continue remaining bounded embedded slices, N movement and C/D/T/A cache/render/setter slices.
    Use whole-host timings only to rank families, not claim a speedup for any individual row.
 3. **Finish semantic P1/P2 groups:** remaining B families, H/Q/F continuity and P profession
    slices, preserving the embedded refinements and actual collector/Commands boundaries.
@@ -1390,7 +1736,7 @@ source accounting, never an executed-case or assertion quota.
 4. **Close infrastructure and packaging:** B12/B14/B15/B17 plus G03 production test-only
    separation, then G04 owner/helper retirement with real replacement/risk routing. A
    dashboard retirement needs all B groups and all fixture consumers, not just a fast new host.
-5. **Measured acceptance:** O01/O02, migrated L-host optimization and remaining normal costs must fit the≤5min gate;
+5. **Measured acceptance:** O01/O02, migrated L/S-host optimization and remaining normal costs must fit the≤5min gate;
    top-three-only work cannot meet it. Qualify affected/unit/full and required freshly approved
    extended coverage. Static inventory completion is not implementation/redesign acceptance,
    resolution of the native crash, native API certification or approval for a new batch.
@@ -1399,7 +1745,7 @@ No discovered owner or live registration group remains without a disposition. Wh
 to settle is each selected chunk's detailed authored fixture/oracle/target-layer contract,
 not another open-ended discovery pass. Static membership checks reconciled every listed
 registration once, including comment-aware embedded parsing and all late string-host runners.
-Latest actual L01–L04 runtime qualification is recorded above. Routine reporting-only changes
+Latest actual S01–S05 runtime qualification is recorded above. Routine reporting-only changes
 retain bounded structure/link, repository lint/style and whitespace checks; they do not
 require rerunning runtime suites or imply another extended-batch approval.
 

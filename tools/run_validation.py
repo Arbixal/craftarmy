@@ -299,24 +299,47 @@ def validate_retirements(root, catalog, owners):
                 check_entry(p, component)
                 with input_stream(checked_path(root, p)):
                     pass  # Existence/no-follow only; never execute or import a replacement here.
-            # A retirement cannot hide a blocker or a cyclic dependency behind a host alias.
-            done, active, stack = set(), set(), [(replacement, False)]
+            # Inspect all reachable paths before classifying complete strongly connected
+            # groups. A DFS back edge alone cannot identify every member of a cycle.
+            seen, finished, reverse = set(), [], {}
+            stack = [(replacement, False)]
             while stack:
                 name, leaving = stack.pop()
                 if leaving:
-                    active.remove(name)
-                    done.add(name)
+                    finished.append(name)
                     continue
-                if name in active:
-                    raise Blocked("cyclic retirement replacement dependency")
-                if name in done:
+                if name in seen:
                     continue
+                seen.add(name)
                 dependency = components[name]
                 if any(p in HISTORICAL_BLOCKERS or p in retirements for p in dependency["paths"]):
                     raise Blocked("blocked/chained retirement replacement")
-                active.add(name)
+                if name in dependency["dependencies"]:
+                    raise Blocked("cyclic retirement replacement dependency")
+                reverse.setdefault(name, [])
+                for target in dependency["dependencies"]:
+                    reverse.setdefault(target, []).append(name)
                 stack.append((name, True))
                 stack.extend((d, False) for d in dependency["dependencies"])
+            assigned = set()
+            for name in reversed(finished):
+                if name in assigned:
+                    continue
+                group, pending = [], [name]
+                while pending:
+                    member = pending.pop()
+                    if member in assigned:
+                        continue
+                    assigned.add(member)
+                    group.append(member)
+                    pending.extend(reverse[member])
+                if len(group) < 2:
+                    continue
+                if any(components[member]["kind"] != "code" for member in group):
+                    raise Blocked("cyclic retirement replacement dependency")
+                for member in group:
+                    for p in components[member]["paths"]:
+                        check_entry(p, components[member])
         if not any(host_layer(p) in ("unit", "integration")
                    for r in replacements for p in components[r]["paths"]):
             raise Blocked("retirement requires at least one normal host replacement")

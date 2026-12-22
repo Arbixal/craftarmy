@@ -88,7 +88,11 @@ function Scroll.Bind(options)
         local restores = {}
         local function wrap(t, key, label, inspect)
             local old = t[key]
+            local own = rawget(t, key)
             check(type(old) == "function", key)
+            restores[#restores + 1] = function()
+                t[key] = own
+            end
             t[key] = function(...)
                 stats[label] = stats[label] + 1
                 if inspect then
@@ -96,47 +100,44 @@ function Scroll.Bind(options)
                 end
                 return old(...)
             end
-            restores[#restores + 1] = function()
-                t[key] = old
-            end
-        end
-        for _, key in ipairs({ "Active", "Read", "Check" }) do
-            wrap(S, key, key)
-        end
-        wrap(C, "Copy", "Copy", function(v)
-            if v ~= ui.options then
-                stats.heavy = stats.heavy + 1
-            elseif type(v) == "table" then
-                for _, x in pairs(v) do
-                    if type(x) == "table" then
-                        stats.heavy = stats.heavy + 1
-                        break
-                    end
-                end
-            else
-                stats.heavy = stats.heavy + 1
-            end
-        end)
-        wrap(V, "ConcentrationEstimate", "Estimate")
-        wrap(c, "Now", "Clock")
-        wrap(ui, "Render", "Render")
-        for _, key in ipairs({ "NewBuildJob", "Row", "Build" }) do
-            wrap(V, key, "build")
-        end
-        wrap(S, "NewIterator", "build")
-        wrap(table, "sort", "build")
-        wrap(e, "UnitGUID", "identity")
-        local m = getmetatable(e.UIParent).__index
-        local names = {}
-        for key, v in pairs(m) do
-            if type(v) == "function" then
-                names[#names + 1] = key
-            end
-        end
-        for _, key in ipairs(names) do
-            wrap(m, key, "widget")
         end
         local ok, why = xpcall(function()
+            for _, key in ipairs({ "Active", "Read", "Check" }) do
+                wrap(S, key, key)
+            end
+            wrap(C, "Copy", "Copy", function(v)
+                if v ~= ui.options then
+                    stats.heavy = stats.heavy + 1
+                elseif type(v) == "table" then
+                    for _, x in pairs(v) do
+                        if type(x) == "table" then
+                            stats.heavy = stats.heavy + 1
+                            break
+                        end
+                    end
+                else
+                    stats.heavy = stats.heavy + 1
+                end
+            end)
+            wrap(V, "ConcentrationEstimate", "Estimate")
+            wrap(c, "Now", "Clock")
+            wrap(ui, "Render", "Render")
+            for _, key in ipairs({ "NewBuildJob", "Row", "Build" }) do
+                wrap(V, key, "build")
+            end
+            wrap(S, "NewIterator", "build")
+            wrap(table, "sort", "build")
+            wrap(e, "UnitGUID", "identity")
+            local m = getmetatable(e.UIParent).__index
+            local names = {}
+            for key, v in pairs(m) do
+                if type(v) == "function" then
+                    names[#names + 1] = key
+                end
+            end
+            for _, key in ipairs(names) do
+                wrap(m, key, "widget")
+            end
             body(stats)
         end, debug.traceback)
         for n = #restores, 1, -1 do

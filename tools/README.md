@@ -209,7 +209,7 @@ absent and have no current owner. Each entry has exactly:
 
 - `replacements`: unique nonempty existing runnable host-suite owner IDs (not plain support,
   static, legacy, dispatcher or dangling owners). Every host path must exist and explicitly
-  depend on validation.host. Reachable dependency cycles, chains and historical blockers fail.
+  depend on validation.host. Reachable dependency cycles are permitted only in multi-component strongly connected groups consisting entirely of correctly classified addon Lua `code` owners; self-dependencies, all other dependency cycles, retirement chains and historical blockers remain rejected.
   Mixed normal/extended replacements require AT LEAST ONE normal unit/integration host;
   an extended-only replacement of an entire normal legacy suite is rejected. All extended
   replacements require risk membership. Metadata is capability, not new retirement authority.
