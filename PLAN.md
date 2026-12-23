@@ -39,8 +39,14 @@ an explicitly selected assignment belongs in TASKS; do not revive completed task
   collector supports and shared-schema1 rich seeds replace acquisition, while genuine
   Commands behavior and the dashboard selftest runner remain for G03. This does not
   authorize extended execution or semantic case/host retirement.
-  B27 eight-pack→B29 seed is the key embedded fixture
-    seam. B32's focused normal ownership replacement is implemented, source/deletion-reviewed
+  B27 replacements and scoped K09 registration removal passed independent source/coverage,
+  retained-producer/consumer and actual-deletion reviews. Normal full159/159 and freshly
+  approved affected130/130 PASS with stable inputs, including all three mapped extended hosts.
+  B27 is complete and qualified; all14 templates/50 expanded cases remain normal.
+  Retained embedded S01 seed uses a local unregistered rich producer, not a deleted K09 case.
+  G02 detached host consumers only; the embedded producer remains necessary.
+  B30 Details/B31 headings remain future fixture seams.
+    B32's focused normal ownership replacement is implemented, source/deletion-reviewed
     and qualified by full108/108 plus freshly approved affected92/92, including all three
      mapped extended hosts. Current disposition is in TASKS; B33's public batching units and
    genuine startup/growth integration replacement are implemented and independently
@@ -85,7 +91,7 @@ an explicitly selected assignment belongs in TASKS; do not revive completed task
   need only their actual fixture dependencies, not completion of an entire family.
 - **P2 — complete remaining behavior and speed work:** H/Q/F continuity, P01–P13 profession
    slices, O01/O02 slow migrated startup/ready-scroll hosts, measured optimization of the
-    migrated L01–L04/S01–S05 hosts (536.064s/220.940s in latest full), and G04 owner/helper retirement
+    migrated L01–L04/S01–S05 hosts (420.852s/154.497s in latest full), and G04 owner/helper retirement
    and measured final acceptance. Preserve all distinct normal failure/ownership predicates,
   exact thresholds and reviewed risk-mapped exhaustive coverage.
 - **P3 — optional development-host organization:** X/J inventory groups account for all
@@ -106,7 +112,7 @@ an explicitly selected assignment belongs in TASKS; do not revive completed task
   full104/104, both inputs stable. Explicit runtime/scroll/native supports replace all
   cross-G01 owner-source acquisition while retaining cases, live bindings and diagnostics.
   The initial cache helper join compile failure was corrected and reviewed, not relabelled
-  as PASS. G02 now replaces embedded K09 and profession/collector fixture acquisition,
+  as PASS. G02 replaces host-side K09 and profession/collector fixture acquisition,
   removing incidental SelfTests/Commands loads; normal full106/106 and approved affected101/101 PASS.
   Genuine Commands coverage and dashboard SelfTests.Run remain. No host retirement,
   production separation, measured speedup or native crash fix follows.

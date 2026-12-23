@@ -18970,1411 +18970,6 @@ do
 end
 -- K08 END
 
--- K09 BEGIN
-do
-    local V, D = NS.ViewModel, NS.Data
-    -- Q03 full build70783 projections: all193 paths, native tab/child order, entry
-    -- IDs, ranks/caps, current costs and complete auxiliary currency rows. These are
-    -- observations, NOT production defaults. Branch labels, definitionIDs, configs,
-    -- GUIDs and all explicitly varied states below are SYNTHETIC fixture plumbing.
-    -- Row: tab path children unlock spend purchased/max currentCost; unlockmax=1.
-    local specs = {
-        {
-            2909,
-            333,
-            9,
-            4056,
-            443,
-            27,
-            { 83, 120, 120, 120 },
-            { 270, 140, 120, 120 },
-            4055,
-            {
-                "Elevating Equipment",
-                "Transitories, Tonics, and Tools",
-                "Disenchanting Delegate",
-                "Spellbound Shatterer",
-            },
-            [[
-1155 107769 107768,107764,107760 133105 133092 31/31 4056
-1155 107768 107767,107766,107765 133104 133084 21/21 4056
-1155 107764 107763,107762,107761 133100 133060 19/21 4056
-1155 107760 107759,107758,107757 133096 133036 16/21 4056
-1155 107767 - 133103 133078 1/21 4056
-1155 107766 - 133102 133072 1/21 4056
-1155 107765 - 133101 133066 1/21 4056
-1155 107763 - 133099 133054 1/21 4056
-1155 107762 - 133098 133048 1/21 4056
-1155 107761 - 133097 133042 0/21 4078
-1155 107759 - 133095 133030 1/21 4056
-1155 107758 - 133094 133024 1/21 4056
-1155 107757 - 133093 133018 0/21 4074
-1154 107689 107688,107687,107684 133012 133006 31/31 4056
-1154 107688 - 133011 132998 1/21 4056
-1154 107687 107686,107685 133010 132992 21/21 4056
-1154 107684 - 133007 132974 31/31 4056
-1154 107686 - 133009 132986 21/21 4056
-1154 107685 - 133008 132980 21/21 4056
-1153 107649 107648,107647,107646 132966 132962 31/31 4056
-1153 107648 - 132965 132954 31/31 4056
-1153 107647 - 132964 132946 31/31 4056
-1153 107646 - 132963 132938 31/31 4056
-1152 107617 107616,107615,107614 132930 132926 31/31 4056
-1152 107616 - 132929 132918 31/31 4056
-1152 107615 - 132928 132910 31/31 4056
-1152 107614 - 132927 132902 31/31 4056
-]],
-            [[
-1155 4083:0/3/3,4082:0/3/3,4081:0/0/0,4080:0/0/0,4079:0/0/0,4078:0/2/2,4077:0/0/0,]]
-                .. [[4076:0/0/0,4075:0/0/0,4074:0/2/2,4073:0/0/0,4072:0/0/0,4071:0/0/0
-1154 4070:0/3/3,4069:0/0/0,4068:0/2/2,4067:0/0/0,4066:0/0/0,4065:0/0/0
-1153 4064:0/3/3,4063:0/0/0,4062:0/0/0,4061:0/0/0
-1152 4060:0/3/3,4059:0/0/0,4058:0/0/0,4057:0/0/0
-]],
-        },
-        {
-            2906,
-            171,
-            3,
-            4030,
-            401,
-            22,
-            { 170, 141, 90, 0 },
-            { 170, 170, 90, 90 },
-            4031,
-            { "Potion Prowess", "Fluent in Flasks", "Alchemical Mastery", "Transmutation Authority" },
-            [[
-1140 107107 107106,107103 131980 131973 31/31 4030
-1140 107106 107105,107104 131979 131965 31/31 4030
-1140 107103 107102,107101 131976 131945 31/31 4030
-1140 107105 - 131978 131957 21/21 4030
-1140 107104 - 131977 131951 21/21 4030
-1140 107102 - 131975 131937 21/21 4030
-1140 107101 - 131974 131931 21/21 4030
-1142 107214 107213,107210 132109 132102 31/31 4030
-1142 107213 107212,107211 132108 132094 31/31 4030
-1142 107210 107209,107208 132105 132074 22/31 4030
-1142 107212 - 132107 132086 21/21 4030
-1142 107211 - 132106 132080 21/21 4030
-1142 107209 - 132104 132066 0/21 4042
-1142 107208 - 132103 132060 21/21 4030
-1144 107284 107283,107282,107281 132187 132183 31/31 4030
-1144 107283 - 132186 132175 21/21 4030
-1144 107282 - 132185 132169 21/21 4030
-1144 107281 - 132184 132163 21/21 4030
-1143 107257 107256,107255,107254 132156 132152 1/31 4030
-1143 107256 - 132155 132144 0/21 4050
-1143 107255 - 132154 132138 0/21 4050
-1143 107254 - 132153 132132 0/21 4050
-]],
-            [[
-1140 4038:0/2/2,4037:0/2/2,4036:0/0/0,4035:0/0/0,4034:0/2/2,4033:0/0/0,4032:0/0/0
-1142 4046:0/2/2,4045:0/2/2,4044:0/0/0,4043:0/0/0,4042:0/1/1,4041:0/0/0,4040:0/0/0
-1144 4054:0/3/3,4053:0/0/0,4052:0/0/0,4051:0/0/0
-1143 4050:0/0/0,4049:0/0/0,4048:0/0/0,4047:0/0/0
-]],
-        },
-        {
-            2907,
-            164,
-            1,
-            3750,
-            293,
-            30,
-            { 80, 33, 0, 180 },
-            { 105, 120, 345, 205 },
-            3751,
-            { "Craftsmithing", "The Old Ways", "Armorsmithing", "Weaponsmithing" },
-            [[
-1068 104258 104257,104256,104255 128862 128858 31/31 3750
-1068 104257 - 128861 128850 26/26 3750
-1068 104256 - 128860 128843 26/26 3750
-1068 104255 - 128859 128836 1/26 3750
-1069 104292 104291,104290,104289,104288 128901 128896 34/41 3750
-1069 104291 - 128900 128886 1/21 3750
-1069 104290 - 128899 128880 1/21 3750
-1069 104289 - 128898 128874 1/21 3750
-1069 104288 - 128897 128868 1/21 3750
-1075 104576 104575,104571,104567 129221 129208 1/31 3750
-1075 104575 104574,104573,104572 129220 129200 0/31 3803
-1075 104571 104570,104569,104568 129216 129171 0/31 3803
-1075 104567 104566,104565,104564 129212 129142 1/31 3750
-1075 104574 - 129219 129192 0/26 3802
-1075 104573 - 129218 129185 0/26 3802
-1075 104572 - 129217 129178 0/26 3802
-1075 104570 - 129215 129163 0/26 3798
-1075 104569 - 129214 129156 0/26 3798
-1075 104568 - 129213 129149 0/26 3798
-1075 104566 - 129211 129134 0/26 3794
-1075 104565 - 129210 129127 1/26 3750
-1075 104564 - 129209 129120 0/26 3794
-1076 104633 104632,104629,104626 129286 129278 31/31 3750
-1076 104632 104631,104630 129285 129270 26/26 3750
-1076 104629 104628,104627 129282 129249 26/26 3750
-1076 104626 - 129279 129228 1/26 3750
-1076 104631 - 129284 129263 26/26 3750
-1076 104630 - 129283 129256 26/26 3750
-1076 104628 - 129281 129242 26/26 3750
-1076 104627 - 129280 129235 26/26 3750
-]],
-            [[
-1068 3759:0/3/3,3758:0/0/0,3757:0/0/0,3756:0/0/0
-1069 3764:0/4/4,3763:0/0/0,3762:0/0/0,3761:0/0/0,3760:0/0/0
-1075 3803:0/1/1,3802:0/0/0,3801:0/0/0,3800:0/0/0,3799:0/0/0,3798:0/0/0,3797:0/0/0,]]
-                .. [[3796:0/0/0,3795:0/0/0,3794:0/1/1,3793:0/0/0,3792:0/0/0,3791:0/0/0
-1076 3811:0/3/3,3810:0/2/2,3809:0/0/0,3808:0/0/0,3807:1/2/3,3806:0/0/0,3805:0/0/0,3804:0/0/0
-]],
-        },
-        {
-            2914,
-            755,
-            12,
-            3989,
-            223,
-            35,
-            { 73, 0, 150, 0 },
-            { 120, 310, 150, 194 },
-            3990,
-            { "Thoughtful Throughput", "Glamorous Gems", "Alluring Accessories", "Proficient Processor" },
-            [[
-1138 107015 107014,107013,107012 131877 131873 31/31 3989
-1138 107014 - 131876 131865 31/31 3989
-1138 107013 - 131875 131857 14/31 3989
-1138 107012 - 131874 131849 1/31 3989
-1136 106901 106900,106896,106891,106887 131749 131731 1/31 3989
-1136 106900 106899,106898,106897 131748 131723 0/26 4008
-1136 106896 106895,106894,106893 131744 131701 0/26 4008
-1136 106891 106890,106889,106888 131739 131669 0/26 4008
-1136 106887 106886,106885,106884 131735 131647 0/26 4008
-1136 106899 - 131747 131716 0/16 4007
-1136 106898 - 131746 131711 0/16 4007
-1136 106897 - 131745 131706 0/16 4007
-1136 106895 - 131743 131694 0/16 4003
-1136 106894 - 131742 131689 0/16 4003
-1136 106893 - 131741 131684 0/16 4003
-1136 106890 - 131738 131662 0/16 3998
-1136 106889 - 131737 131657 0/16 3998
-1136 106888 - 131736 131652 0/16 3998
-1136 106886 - 131734 131640 0/16 3994
-1136 106885 - 131733 131635 0/16 3994
-1136 106884 - 131732 131630 0/16 3994
-1139 107059 107058,107057,107056 131925 131921 31/31 3989
-1139 107058 - 131924 131913 41/41 3989
-1139 107057 - 131923 131903 41/41 3989
-1139 107056 - 131922 131893 41/41 3989
-1137 106983 106982,106977,106976 131841 131831 1/31 3989
-1137 106982 106981,106980,106979,106978 131840 131823 0/31 4018
-1137 106977 - 131835 131783 0/41 4018
-1137 106976 106975,106974 131834 131773 0/31 4018
-1137 106981 - 131839 131815 0/2 4017
-1137 106980 - 131838 131807 0/2 4017
-1137 106979 - 131837 131799 0/2 4017
-1137 106978 - 131836 131791 0/2 4017
-1137 106975 - 131833 131765 0/31 4011
-1137 106974 - 131832 131757 0/31 4011
-]],
-            [[
-1138 4022:0/3/3,4021:0/0/0,4020:0/0/0,4019:0/0/0
-1136 4008:1/0/1,4007:0/0/0,4006:0/0/0,4005:0/0/0,4004:0/0/0,4003:0/0/0,4002:0/0/0,]]
-                .. [[4001:0/0/0,4000:0/0/0,3998:0/0/0,3997:0/0/0,3996:0/0/0,3995:0/0/0,3994:0/0/0,]]
-                .. [[3993:0/0/0,3992:0/0/0,3991:0/0/0
-1139 4029:0/3/3,4028:0/0/0,4027:0/0/0,4026:0/0/0
-1137 4018:0/0/0,4017:0/0/0,4016:0/0/0,4015:0/0/0,4014:0/0/0,4013:0/0/0,4012:0/0/0,4011:0/0/0,4010:0/0/0,4009:0/0/0
-]],
-        },
-        {
-            2910,
-            202,
-            8,
-            3903,
-            203,
-            21,
-            { 103, 0, 70, 30 },
-            { 225, 165, 90, 90 },
-            3901,
-            { "Market Mobility", "Combat Analytics", "Recycling", "Bits and Bots" },
-            [[
-1131 106719 106718,106714 131540 131531 26/26 3903
-1131 106718 106717,106716,106715 131539 131524 11/11 3903
-1131 106714 106713,106712,106711 131535 131496 1/11 3903
-1131 106717 - 131538 131520 31/31 3903
-1131 106716 - 131537 131512 31/31 3903
-1131 106715 - 131536 131504 1/31 3903
-1131 106713 - 131534 131492 0/31 3975
-1131 106712 - 131533 131484 0/31 3975
-1131 106711 - 131532 131476 9/31 3903
-1176 109141 109140,109139,109138,110352 135203 135199 1/26 3903
-1176 109140 - 135202 135192 0/36 4177
-1176 109139 - 135201 135183 0/36 4177
-1176 109138 - 135200 135174 1/36 3903
-1176 110352 - 136914 136913 0/36 4177
-1132 106755 106754,106753,106752 131580 131576 31/31 3903
-1132 106754 - 131579 131564 1/21 3903
-1132 106753 - 131578 131556 21/21 3903
-1132 106752 - 131577 131548 21/21 3903
-1133 106789 106788,106787 131617 131614 1/31 3903
-1133 106788 - 131616 131604 31/31 3903
-1133 106787 - 131615 131592 0/31 3987
-]],
-            [[
-1131 3980:0/2/2,3979:0/3/3,3978:0/0/0,3977:0/0/0,3976:0/0/0,3975:0/1/1,3974:0/0/0,3973:0/0/0,3972:0/0/0
-1176 4177:0/1/1,4176:0/0/0,4175:0/0/0,4174:0/0/0,4236:0/0/0
-1132 3984:0/3/3,3983:1/0/1,3982:0/0/0,3981:0/0/0
-1133 3987:0/1/1,3986:0/0/0,3985:0/0/0
-]],
-        },
-        {
-            2915,
-            165,
-            2,
-            4085,
-            323,
-            32,
-            { 73, 250, 0, 0 },
-            { 120, 250, 250, 150 },
-            4084,
-            { "Learned Leatherworker", "Lasting Leather", "Safeguarding Scales", "Flawless Fortes" },
-            [[
-1158 107921 107920,107919,107918 133278 133274 31/31 4085
-1158 107920 - 133277 133266 31/31 4085
-1158 107919 - 133276 133258 1/31 4085
-1158 107918 - 133275 133250 14/31 4085
-1157 107889 107888,107883 133242 133231 31/31 4085
-1157 107888 107887,107886,107885,107884 133241 133223 31/31 4085
-1157 107883 107882,107881,107880,107879 133236 133191 31/31 4085
-1157 107887 - 133240 133215 21/21 4085
-1157 107886 - 133239 133209 21/21 4085
-1157 107885 - 133238 133203 21/21 4085
-1157 107884 - 133237 133197 21/21 4085
-1157 107882 - 133235 133183 21/21 4085
-1157 107881 - 133234 133177 21/21 4085
-1157 107880 - 133233 133171 21/21 4085
-1157 107879 - 133232 133165 21/21 4085
-1159 107993 107992,107987 133361 133350 1/31 4085
-1159 107992 107991,107990,107989,107988 133360 133342 0/31 4117
-1159 107987 107986,107985,107984,107983 133355 133310 0/31 4117
-1159 107991 - 133359 133334 0/21 4116
-1159 107990 - 133358 133328 0/21 4116
-1159 107989 - 133357 133322 0/21 4116
-1159 107988 - 133356 133316 0/21 4116
-1159 107986 - 133354 133302 0/21 4111
-1159 107985 - 133353 133296 0/21 4111
-1159 107984 - 133352 133290 0/21 4111
-1159 107983 - 133351 133284 0/21 4111
-1156 107817 107816,107815 133159 133153 1/31 4085
-1156 107816 - 133158 133145 0/31 4091
-1156 107815 107814,107813,107812 133157 133137 0/31 4091
-1156 107814 - 133156 133129 0/21 4089
-1156 107813 - 133155 133123 0/21 4089
-1156 107812 - 133154 133117 0/21 4089
-]],
-            [[
-1158 4106:0/3/3,4105:0/0/0,4104:0/0/0,4103:0/0/0
-1157 4102:0/2/2,4101:0/4/4,4100:1/0/1,4099:1/0/1,4098:1/0/1,4097:1/0/1,4096:0/4/4,]]
-                .. [[4095:1/0/1,4094:1/0/1,4093:1/0/1,4092:1/0/1
-1159 4117:0/0/0,4116:0/0/0,4115:0/0/0,4114:0/0/0,4113:0/0/0,4112:0/0/0,4111:0/0/0,]]
-                .. [[4110:0/0/0,4109:0/0/0,4108:0/0/0,4107:0/0/0
-1156 4091:0/0/0,4090:0/0/0,4089:0/0/0,4088:0/0/0,4087:0/0/0,4086:0/0/0
-]],
-        },
-        {
-            2918,
-            197,
-            7,
-            3736,
-            296,
-            26,
-            { 0, 130, 80, 86 },
-            { 300, 130, 80, 150 },
-            3735,
-            { "Sin'dorei Finery", "Nimble Needlework", "Fabric Specialist", "Fiber Arts" },
-            [[
-1067 104216 104215,104211,104207 128816 128803 1/31 3736
-1067 104215 104214,104213,104212 128815 128795 0/31 3749
-1067 104211 104210,104209,104208 128811 128769 0/31 3749
-1067 104207 104206,104205,104204 128807 128743 0/31 3749
-1067 104214 - 128814 128787 0/21 3748
-1067 104213 - 128813 128781 0/21 3748
-1067 104212 - 128812 128775 0/21 3748
-1067 104210 - 128810 128761 0/21 3744
-1067 104209 - 128809 128755 0/21 3744
-1067 104208 - 128808 128749 0/21 3744
-1067 104206 - 128806 128735 0/21 3740
-1067 104205 - 128805 128729 0/21 3740
-1067 104204 - 128804 128723 0/21 3740
-1070 104328 104327,104325 128942 128937 31/31 3736
-1070 104327 104326 128941 128929 31/31 3736
-1070 104325 104324 128939 128915 31/31 3736
-1070 104326 - 128940 128921 21/21 3736
-1070 104324 - 128938 128907 21/21 3736
-1071 104350 104349,104348 128967 128964 31/31 3736
-1071 104349 - 128966 128956 26/26 3736
-1071 104348 - 128965 128949 26/26 3736
-1072 104390 104389,104388,104387,104386 129012 129007 31/31 3736
-1072 104389 - 129011 128999 31/31 3736
-1072 104388 - 129010 128991 1/31 3736
-1072 104387 - 129009 128983 1/31 3736
-1072 104386 - 129008 128975 27/31 3736
-]],
-            [[
-1067 3749:0/0/0,3748:0/0/0,3747:0/0/0,3746:0/0/0,3745:0/0/0,3744:0/0/0,3743:0/0/0,]]
-                .. [[3742:0/0/0,3741:0/0/0,3740:0/0/0,3739:0/0/0,3738:0/0/0,3737:0/0/0
-1070 3769:0/2/2,3768:0/1/1,3767:0/0/0,3766:0/1/1,3765:0/0/0
-1071 3772:0/2/2,3771:0/0/0,3770:0/0/0
-1072 3777:0/4/4,3776:0/0/0,3775:0/0/0,3774:0/0/0,3773:0/0/0
-]],
-        },
-    }
-    local function ident(s)
-        return { skillLineID = s[1], parentID = s[2], profession = s[3], expansionID = 11 }
-    end
-    local function fixture(s, db)
-        local env, state = fixtureAPI()
-        state.guid = "K09-synthetic-" .. s[1]
-        state.config = 800000 + s[1]
-        state.unspent = 0
-        state.info.professionID = s[1]
-        state.info.parentProfessionID = s[2]
-        state.info.profession = s[3]
-        state.info.professionName = "Écriture 静かな手 " .. s[1]
-        env.UnitGUID = function()
-            return state.guid
-        end
-        env.GetProfessionInfo = function()
-            return "Synthetic", 0, 100, 100, 0, 0, s[2]
-        end
-        env.C_TradeSkillUI.GetBaseProfessionInfo = function()
-            return { professionID = s[2] }
-        end
-        env.C_TradeSkillUI.GetProfessionSlots = function(id)
-            eq(id, s[3])
-            return state.slots
-        end
-        env.C_TradeSkillUI.GetConcentrationCurrencyID = function(id)
-            eq(id, s[1])
-            return 50001
-        end
-        env.C_CurrencyInfo.GetCurrencyInfo = function()
-            return { quantity = 0, maxQuantity = 1000 }
-        end
-        local f = {
-            tabs = {},
-            nodes = {},
-            entries = {},
-            children = {},
-            costs = {},
-            currencies = {},
-            unlock = {},
-            spend = {},
-            currency = {},
-        }
-        local tabs = {}
-        for ti, id, ch, un, sp, rp, max, cost in s[11]:gmatch("(%d+) (%d+) (%S+) (%d+) (%d+) (%d+)/(%d+) (%d+)") do
-            ti, id, un, sp, rp, max, cost =
-                tonumber(ti), tonumber(id), tonumber(un), tonumber(sp), tonumber(rp), tonumber(max), tonumber(cost)
-            if not tabs[ti] then
-                local tab = { id = ti, root = id, name = s[10][#f.tabs + 1] }
-                tabs[ti] = tab
-                f.tabs[#f.tabs + 1] = tab
-            end
-            local children = {}
-            for x in ch:gmatch("%d+") do
-                children[#children + 1] = tonumber(x)
-            end
-            f.children[id] = children
-            f.unlock[id] = un
-            f.spend[id] = sp
-            f.currency[id] = s[4]
-            f.entries[un] = { type = 9, maxRanks = 1, definitionID = un + 900000, entryCost = {} }
-            f.entries[sp] = { type = 7, maxRanks = max - 1, definitionID = sp + 900000, entryCost = {} }
-            f.costs[id] = { { ID = cost, amount = 1 } }
-            local active = { entryID = rp > 1 and sp or un, rank = rp > 1 and rp - 1 or rp }
-            -- Q03 reports partial next ranks explicitly: 19->20,16->17,22->23,
-            -- 34->35,14->15,9->10,27->28; this fixture encoding is not API policy.
-            local nextEntry = rp < max and { entryID = rp == 0 and un or sp, rank = rp <= 1 and 1 or rp + 1 } or nil
-            f.nodes[id] = {
-                ID = id,
-                type = 1,
-                flags = 0,
-                isAvailable = true,
-                ranksPurchased = rp,
-                currentRank = rp,
-                activeRank = rp,
-                ranksIncreased = 0,
-                maxRanks = max,
-                totalMaxRanks = max,
-                activeEntry = active,
-                nextEntry = nextEntry,
-                entryIDs = { un, sp },
-                entryIDsWithCommittedRanks = rp == 0 and {} or { active.entryID },
-                entryIDToRanksIncreased = { [un] = 0, [sp] = 0 },
-            }
-        end
-        for ti, text in s[12]:gmatch("(%d+) ([^\n]+)") do
-            local rows = {
-                { traitCurrencyID = s[4], quantity = 0, spent = s[5] },
-                { traitCurrencyID = s[9], quantity = 0, spent = 4, maxQuantity = 4 },
-            }
-            for id, q, sp, max in text:gmatch("(%d+):(%d+)/(%d+)/(%d+)") do
-                rows[#rows + 1] = {
-                    traitCurrencyID = tonumber(id),
-                    quantity = tonumber(q),
-                    spent = tonumber(sp),
-                    maxQuantity = tonumber(max),
-                }
-            end
-            f.currencies[tonumber(ti)] = rows
-        end
-        local p, t = env.C_ProfSpecs, env.C_Traits
-        p.GetConfigIDForSkillLine = function(id)
-            eq(id, s[1])
-            return state.config
-        end
-        p.GetCurrencyInfoForSkillLine = function(id)
-            eq(id, s[1])
-            return { numAvailable = state.unspent }
-        end
-        p.GetSpecTabIDsForSkillLine = function(id)
-            eq(id, s[1])
-            local out = {}
-            for i, tab in ipairs(f.tabs) do
-                out[i] = tab.id
-            end
-            return out
-        end
-        p.GetTabInfo = function(id)
-            return { name = tabs[id].name }
-        end
-        p.GetRootPathForTab = function(id)
-            return tabs[id] and tabs[id].root
-        end
-        p.GetChildrenForPath = function(id)
-            return f.children[id]
-        end
-        p.GetUnlockEntryForPath = function(id)
-            return f.unlock[id]
-        end
-        p.GetSpendEntryForPath = function(id)
-            return f.spend[id]
-        end
-        p.GetSpendCurrencyForPath = function(id)
-            return f.currency[id]
-        end
-        t.GetNodeInfo = function(config, id)
-            eq(config, state.config)
-            return f.nodes[id]
-        end
-        t.GetEntryInfo = function(config, id)
-            eq(config, state.config)
-            return f.entries[id]
-        end
-        t.GetDefinitionInfo = function(id)
-            return { overrideName = "静かな手 Écriture " .. id }
-        end
-        t.GetNodeCost = function(config, id)
-            eq(config, state.config)
-            return f.costs[id]
-        end
-        t.GetTreeCurrencyInfo = function(config, id, exclude)
-            eq(config, state.config)
-            eq(exclude, true)
-            return f.currencies[id]
-        end
-        local function forbidden()
-            error("K09 forbidden gameplay")
-        end
-        for _, key in ipairs({ "PurchaseRank", "RefundRank", "CommitConfig", "SetSelection", "GetTreeNodes" }) do
-            t[key] = forbidden
-        end
-        return env, state, f, NS.Collectors.New(env, db or C.Open(nil))
-    end
-    local function active(c, s, id)
-        return c.db.characters[s.guid].professions[id].active
-    end
-    local function visits(v)
-        local n = 1
-        if type(v) == "table" then
-            for _, x in pairs(v) do
-                n = n + visits(x)
-            end
-        end
-        return n
-    end
-    local function hover(env, widget, shift)
-        env.IsShiftKeyDown = function()
-            return shift
-        end
-        widget.scripts.OnEnter(widget)
-        return table.concat(env.GameTooltip.lines, "\n")
-    end
-    for _, s in ipairs(specs) do
-        case("K09 full native evaluation " .. s[1], function()
-            local _, _, f, c = fixture(s)
-            local raw = k2Raw(c)
-            local out = K.Evaluate(raw)
-            eq(raw.nativeComplete, true)
-            eq(out.complete, true)
-            eq(out.sharedSpent, s[5])
-            eq(#out.trees, 4)
-            eq(C.ValidPayload("knowledgeRaw", raw, "observed"), true)
-            local count, ranks, points = 0, 0, 0
-            for i, t in ipairs(out.trees) do
-                eq(t.id, f.tabs[i].id)
-                eq(t.purchased, s[7][i])
-                eq(t.capacity, s[8][i])
-                eq(t.accountingEvidence.currencyID, s[4])
-                eq(t.accountingEvidence.quantity, 0)
-                eq(C.ValidPayload("tree:" .. t.id, t, "observed"), true)
-                for _, p in ipairs(t.paths) do
-                    count = count + 1
-                    ranks = ranks + p.node.ranksPurchased
-                    points = points + p.purchased
-                    eq(p.capacity, p.spend.maxRanks)
-                    eq(p.purchased, math.max(0, p.node.ranksPurchased - 1))
-                    assert(deepEqual(p.children, f.children[p.id]))
-                    eq(p.costs[1].ID, f.costs[p.id][1].ID)
-                end
-            end
-            eq(count, s[6])
-            eq(points, s[5])
-            assert(ranks > points)
-            if s[1] == 2914 then
-                for _, id in ipairs({ 106981, 106980, 106979, 106978 }) do
-                    eq(raw.tabs[4].paths[id].node.maxRanks, 2)
-                    eq(raw.tabs[4].paths[id].spend.maxRanks, 1)
-                end
-            end
-            if s[1] == 2910 then
-                assert(deepEqual(f.children[109141], { 109140, 109139, 109138, 110352 }))
-                for _, id in ipairs(f.children[109141]) do
-                    eq(f.entries[f.spend[id]].maxRanks, 35)
-                end
-            end
-        end)
-        case("K09 real Scan Apply Open archive offline dashboard hover " .. s[1], function(checkpoint)
-            local env, state, f, c = fixture(s)
-            mockWidgets(env)
-            eq(c:Scan(), true)
-            local g = active(c, state, s[1])
-            eq(g.identity.name, state.info.professionName)
-            eq(g.fields.knowledgeRaw.attempt.status, "observed")
-            eq(g.fields.unspent.last.value, 0)
-            eq(C.Open(c.db), c.db)
-            local ui = NS.Dashboard.New(env, c)
-            ui:Toggle()
-            eq(#ui.rows, 1)
-            local verify = unchangedGraph(c.db)
-            for i, t in ipairs(ui.rows[1].trees) do
-                local value = g.fields["tree:" .. t.id].last.value
-                eq(t.id, f.tabs[i].id)
-                eq(t.purchased, s[7][i])
-                eq(t.capacity, s[8][i])
-                eq(t.state.fresh, true)
-                eq(g.fields["tree:" .. t.id].last.observedAt, 100)
-                local text = hover(env, ui.widgets[1].bars[i], false)
-                local depth = { [value.root] = 0 }
-                for j, p in ipairs(value.paths) do
-                    eq(
-                        env.GameTooltip.lines[j],
-                        string.rep("  ", depth[p.id]) .. p.name .. ": " .. p.purchased .. "/" .. p.capacity
-                    )
-                    for _, id in ipairs(p.children) do
-                        depth[id] = depth[p.id] + 1
-                    end
-                end
-                assert(text:find("静かな手 Écriture", 1, true))
-                local diagnostic = hover(env, ui.widgets[1].bars[i], true)
-                assert(diagnostic:find("NOT verified future/all-rank costs", 1, true))
-                assert(diagnostic:find("Observed tree at 100", 1, true))
-            end
-            eq(
-                NS.Details.Model(c, { -- Preserve the complete scope passed to the actual Details model.
-                    guid = state.guid,
-                    id = s[1],
-                    generation = g.generation,
-                    archived = false,
-                }).supported,
-                false
-            )
-            verify()
-            pause(checkpoint, "K09 complete native-derived scan/render")
-            c.db = assert(C.Copy(c.db))
-            eq(C.Open(c.db), c.db)
-            c.fresh = {}
-            state.shown = false
-            local function forbidden()
-                error("K09 render must not collect")
-            end
-            c.Context = forbidden
-            for _, space in ipairs({ env.C_ProfSpecs, env.C_Traits }) do
-                for k in pairs(space) do
-                    space[k] = forbidden
-                end
-            end
-            ui:Refresh()
-            eq(ui.rows[1].trees[1].state.fresh, false)
-            eq(ui.rows[1].trees[1].purchased, s[7][1])
-            hover(env, ui.widgets[1].bars[1], false)
-            local key = "tree:" .. f.tabs[1].id
-            local stale = assert(
-                C.Apply(
-                    c.db,
-                    { guid = state.guid, name = character.name, realm = character.realm },
-                    g.identity,
-                    { [key] = C.Observation("unknown", nil, 105, "K09 synthetic stale projection") },
-                    105,
-                    "K09 fixture"
-                )
-            )
-            assert(deepEqual(stale.fields[key].last, g.fields[key].last))
-            ui:Refresh()
-            eq(ui.rows[1].trees[1].state.stale, true)
-            assert(hover(env, ui.widgets[1].bars[1], false):find("Stale data", 1, true))
-            eq(C.Archive(c.db, state.guid, s[1], 110, "K09 synthetic archive"), true)
-            eq(C.Open(c.db), c.db)
-            ui.options.archived = true
-            ui:Refresh()
-            eq(ui.rows[1].archived, true)
-            eq(ui.rows[1].trees[1].purchased, s[7][1])
-            assert(hover(env, ui.widgets[1].bars[1], false):find("Archived", 1, true))
-        end)
-        case("K09 coherent synthetic config order labels ranks caps positive independent balances " .. s[1], function()
-            local _, state, f, c = fixture(s)
-            state.config = state.config + 777
-            state.info.sourceCounter = 37
-            state.unspent = 11
-            local id = f.tabs[1].root
-            local node = f.nodes[id]
-            local sp = f.spend[id]
-            -- Synthetic coherent variant: add capacity, remove one paid point where possible;
-            -- unlocked zero remains zero. Neither capacities nor rank values are defaults.
-            local removed = node.ranksPurchased > 1 and 1 or 0
-            node.ranksPurchased = node.ranksPurchased - removed
-            node.currentRank = node.ranksPurchased
-            node.activeRank = node.currentRank
-            node.maxRanks = node.maxRanks + 2
-            node.totalMaxRanks = node.maxRanks
-            f.entries[sp].maxRanks = f.entries[sp].maxRanks + 2
-            node.activeEntry = {
-                entryID = node.ranksPurchased > 1 and sp or f.unlock[id],
-                rank = math.max(0, node.ranksPurchased - 1),
-            }
-            if node.ranksPurchased == 1 then
-                node.activeEntry.rank = 1
-            end
-            node.entryIDsWithCommittedRanks = { node.activeEntry.entryID }
-            node.nextEntry = { entryID = sp, rank = node.ranksPurchased + 1 }
-            for _, tab in ipairs(f.tabs) do
-                tab.name = "静かな手 synthetic dynamic " .. tab.id
-                for _, row in ipairs(f.currencies[tab.id]) do
-                    if row.traitCurrencyID == s[4] then
-                        row.spent = s[5] - removed
-                        row.quantity = 7
-                    else
-                        row.quantity = 3
-                        row.maxQuantity = math.max(row.maxQuantity or 0, 3)
-                    end
-                end
-                local first = table.remove(f.currencies[tab.id], 1)
-                f.currencies[tab.id][#f.currencies[tab.id] + 1] = first
-            end
-            f.tabs[1], f.tabs[4] = f.tabs[4], f.tabs[1]
-            local raw = k2Raw(c)
-            local out = K.Evaluate(raw)
-            eq(raw.configID, state.config)
-            eq(raw.sourceCounter, 37)
-            eq(out.complete, true)
-            eq(out.sharedSpent, s[5] - removed)
-            eq(out.trees[4].capacity, s[8][1] + 2)
-            eq(out.trees[4].purchased, s[7][1] - removed)
-            eq(out.trees[1].id, f.tabs[1].id)
-            eq(out.trees[1].accountingEvidence.quantity, 7)
-            eq(c:Scan(), true)
-            local g = active(c, state, s[1])
-            eq(g.fields.unspent.last.value, 11)
-            eq(g.fields.knowledgeRaw.last.value.configID, state.config)
-            eq(C.Open(c.db), c.db)
-            local rows = V.Build(c.db, c.fresh, {}, 100)
-            eq(rows[1].unspent, 11)
-            eq(rows[1].trees[1].id, f.tabs[1].id)
-            eq(rows[1].trees[4].capacity, s[8][1] + 2)
-            assert(rows[1].trees[1].name:find("synthetic dynamic", 1, true))
-        end)
-    end
-    case("K09 combined eight complete native-derived snapshots unchanged50000 budget", function(checkpoint, annotate)
-        local env, _, _, c = k2Fixture()
-        eq(c:Scan(), true)
-        local db = c.db
-        for _, s in ipairs(specs) do
-            local _, state, _, collector = fixture(s, db)
-            eq(collector:Scan(), true, "combined Scan " .. s[1])
-            local g = active(collector, state, s[1])
-            eq(g.fields.knowledgeRaw.attempt.status, "observed")
-            for i, t in ipairs(g.fields.knowledgeIndex.last.value) do
-                eq(g.fields["tree:" .. t.id].last.value.purchased, s[7][i])
-            end
-            pause(checkpoint, "K09 combined full snapshot")
-        end
-        assert(visits(db) <= 50000, "all eight full raw+numeric graphs must fit, actual=" .. visits(db))
-        if annotate then
-            annotate("complete eight raw+numeric snapshots: " .. visits(db) .. "/50000 values")
-        end
-        local copy = assert(C.Copy(db))
-        eq(C.Open(copy), copy)
-        local rows = V.Build(copy, {}, {}, 120)
-        eq(#rows, 8)
-        local ui = NS.Dashboard.New(env, NS.Collectors.New(env, copy))
-        mockWidgets(env)
-        ui:Toggle()
-        eq(#ui.rows, 8)
-        for _, row in ipairs(rows) do
-            eq(#row.trees, 4)
-            eq(row.trees[1].state.fresh, false)
-        end
-    end)
-    local function rewriteCurrency(raw, from, to)
-        for _, tab in ipairs(raw.tabs) do
-            for _, p in pairs(tab.paths) do
-                if p.spendCurrencyID == from then
-                    p.spendCurrencyID = to
-                end
-                for _, cost in ipairs(p.costs) do
-                    if cost.ID == from then
-                        cost.ID = to
-                    end
-                end
-            end
-            for _, row in ipairs(tab.currencies) do
-                if row.traitCurrencyID == from then
-                    row.traitCurrencyID = to
-                end
-            end
-        end
-    end
-    local function rejected(raw, why)
-        local verify = unchangedGraph(raw)
-        k2Fail(raw, why)
-        verify()
-    end
-    local function retained(c, state, s, old)
-        local g = active(c, state, s[1])
-        local fields = g.fields
-        assert(deepEqual(fields.knowledgeIndex.last, old.fields.knowledgeIndex.last))
-        eq(fields.knowledgeIndex.attempt.status, "unknown")
-        eq(fields.knowledgeIndex.last.observedAt, 100)
-        for _, t in ipairs(old.fields.knowledgeIndex.last.value) do
-            local key = "tree:" .. t.id
-            assert(deepEqual(fields[key].last, old.fields[key].last), key)
-            eq(fields[key].last.observedAt, 100)
-            eq(fields[key].attempt.status, "unknown")
-        end
-        local rows = V.Build(c.db, c.fresh, {}, state.at)
-        eq(#rows, 1)
-        for i, t in ipairs(rows[1].trees) do
-            eq(t.state.fresh, false)
-            eq(t.state.stale, true)
-            eq(t.purchased, s[7][i])
-            eq(t.capacity, s[8][i])
-        end
-        return g
-    end
-    case("K09 all eight resolver tuples malformed field matrices registry immutable", function(checkpoint)
-        local verify = unchangedGraph(D)
-        local all = {}
-        for _, s in ipairs(specs) do
-            all[#all + 1] = s
-        end
-        all[#all + 1] = { 2913, 773, 13, 3902 }
-        for _, s in ipairs(all) do
-            local id = ident(s)
-            eq(C.NativeKnowledgeCurrency(id), s[4])
-            local row = D.expansions[s[1]]
-            eq(row.parentID, s[2])
-            eq(row.profession, s[3])
-            eq(row.expansionID, 11)
-            id.name = "Unrelated localized 静かな手"
-            eq(C.NativeKnowledgeCurrency(id), s[4])
-            for _, key in ipairs({ "skillLineID", "parentID", "profession", "expansionID" }) do
-                for _, bad in ipairs({
-                    {},
-                    { v = false },
-                    { v = "11" },
-                    { v = 0 },
-                    { v = -1 },
-                    { v = 0.5 },
-                    { v = 99999 },
-                    {
-                        v = math.huge,
-                    },
-                    {
-                        v = 0 / 0,
-                    },
-                }) do
-                    local wrong = ident(s)
-                    wrong[key] = bad.v
-                    eq(C.NativeKnowledgeCurrency(wrong), nil, key)
-                end
-            end
-            for _, lock in ipairs({ false, "locked" }) do
-                local wrong = setmetatable(ident(s), {
-                    __metatable = lock,
-                    __index = function()
-                        error("identity metamethod")
-                    end,
-                })
-                eq(C.NativeKnowledgeCurrency(wrong), nil)
-            end
-            pause(checkpoint, "K09 exact resolver tuple")
-        end
-        for _, bad in ipairs({
-            false,
-            1,
-            "2913",
-            {},
-            { skillLineID = 2913, parentID = 773, profession = 13, expansionID = 10 },
-            { skillLineID = 2912, parentID = 186, profession = 11, expansionID = 11 },
-            { skillLineID = 2822, parentID = 773, profession = 13, expansionID = 10 },
-        }) do
-            eq(C.NativeKnowledgeCurrency(bad), nil)
-        end
-        eq(C.NativeKnowledgeCurrency(nil), nil)
-        verify()
-    end)
-    case("K09 formerly arbitrary coherent Inscription70002 is rejected not defaulted", function()
-        local _, _, _, c = k2Fixture()
-        local raw = k2Raw(c)
-        rewriteCurrency(raw, 3902, 70002)
-        for _, tab in ipairs(raw.tabs) do
-            for _, p in pairs(tab.paths) do
-                assert(K.NativePathPoints(p, tab), "coherent paths alone still valid")
-            end
-        end
-        rejected(raw, "coherent arbitrary Inscription currency")
-        eq(C.ValidPayload("knowledgeRaw", raw, "observed"), false)
-        local db = C.Open(nil)
-        local verify = unchangedGraph(db)
-        eq(
-            C.Apply(
-                db,
-                character,
-                identity,
-                { knowledgeRaw = C.Observation("observed", raw, 100, "K09 synthetic") },
-                100,
-                "fixture"
-            ),
-            nil
-        )
-        verify()
-    end)
-    for _, s in ipairs(specs) do
-        case(
-            "K09 evaluator wrong missing conflicting duplicate currencies and auxiliaries " .. s[1],
-            function(checkpoint)
-                local _, _, _, c = fixture(s)
-                local base = k2Raw(c)
-                local raw = assert(C.Copy(base))
-                rewriteCurrency(raw, s[4], 3902)
-                for _, tab in ipairs(raw.tabs) do
-                    for _, p in pairs(tab.paths) do
-                        assert(K.NativePathPoints(p, tab))
-                    end
-                end
-                rejected(raw, "internally coherent wrong profession currency")
-                eq(C.ValidPayload("knowledgeRaw", raw, "observed"), false)
-                raw.nativeComplete = false
-                raw.tabs[1].paths[raw.tabs[1].root].metadataComplete = false
-                eq(C.ValidPayload("knowledgeRaw", raw, "observed"), false, "partial wrong currency still rejects")
-                for _, mode in ipairs({
-                    "missing",
-                    "conflictingSpent",
-                    "conflictingQuantity",
-                    "duplicate",
-                    "missingPathSpend",
-                }) do
-                    raw = assert(C.Copy(base))
-                    local t = raw.tabs[4]
-                    if mode == "missing" then
-                        table.remove(t.currencies, 1)
-                    elseif mode == "conflictingSpent" then
-                        t.currencies[1].spent = t.currencies[1].spent + 1
-                    elseif mode == "conflictingQuantity" then
-                        t.currencies[1].quantity = 2
-                    elseif mode == "duplicate" then
-                        t.currencies[#t.currencies + 1] = C.Copy(t.currencies[1])
-                    else
-                        local p = t.paths[t.root]
-                        p.spendCurrencyID = nil
-                        p.metadataComplete = false
-                        raw.nativeComplete = false
-                        t.coverageComplete = false
-                        eq(C.ValidPayload("knowledgeRaw", raw, "observed"), true, "typed missing spend remains partial")
-                    end
-                    rejected(raw, mode)
-                    pause(checkpoint, "K09 currency rejection")
-                end
-                raw = assert(C.Copy(base))
-                for _, t in ipairs(raw.tabs) do
-                    for _, row in ipairs(t.currencies) do
-                        if row.traitCurrencyID ~= s[4] then
-                            row.quantity = 19
-                            row.spent = 999
-                            row.maxQuantity = 1000
-                        end
-                    end
-                end
-                local out = K.Evaluate(raw)
-                eq(out.complete, true)
-                eq(out.sharedSpent, s[5])
-                eq(out.trees[1].accountingEvidence.quantity, 0, "positive auxiliaries excluded")
-            end
-        )
-        case("K09 full previous-scan failure preservation first-unknown recovery matrix " .. s[1], function(checkpoint)
-            local modes = {
-                "wrongCurrency",
-                "missingNode",
-                "missingEntry",
-                "missingCurrency",
-                "nonunit",
-                "unlockType",
-                "spendType",
-                "increased",
-                "entryRank",
-                "lateChild",
-                "cycle",
-                "duplicateChild",
-                "sharedPath",
-                "unreachable",
-                "tabs9",
-                "paths65",
-                "children17",
-                "currencies65",
-                "costs17",
-                "incompleteTabs",
-                "staged",
-                "unknownStaging",
-                "missingShared",
-                "conflictingShared",
-                "duplicateShared",
-            }
-            for _, mode in ipairs(modes) do
-                local env, state, f, c = fixture(s)
-                eq(c:Scan(), true)
-                local old = assert(C.Copy(active(c, state, s[1])))
-                local oldGraph = unchangedGraph(active(c, state, s[1]))
-                local id = f.tabs[1].root
-                local n = f.nodes[id]
-                local originalKnowledge = c.Knowledge
-                if mode == "wrongCurrency" then
-                    for innerPath7 in pairs(f.currency) do
-                        f.currency[innerPath7] = 3902
-                    end
-                    for _, costs in pairs(f.costs) do
-                        for _, cost in ipairs(costs) do
-                            if cost.ID == s[4] then
-                                cost.ID = 3902
-                            end
-                        end
-                    end
-                    for _, rows in pairs(f.currencies) do
-                        for _, row in ipairs(rows) do
-                            if row.traitCurrencyID == s[4] then
-                                row.traitCurrencyID = 3902
-                            end
-                        end
-                    end
-                elseif mode == "missingNode" then
-                    f.nodes[id] = nil
-                elseif mode == "missingEntry" then
-                    f.entries[f.spend[id]] = nil
-                elseif mode == "missingCurrency" then
-                    f.currency[id] = nil
-                elseif mode == "nonunit" then
-                    f.costs[id][1].amount = 2
-                elseif mode == "unlockType" then
-                    f.entries[f.unlock[id]].type = 7
-                elseif mode == "spendType" then
-                    f.entries[f.spend[id]].type = 9
-                elseif mode == "increased" then
-                    n.ranksIncreased = 1
-                elseif mode == "entryRank" then
-                    n.activeEntry.rank = n.activeEntry.rank + 1
-                elseif mode == "lateChild" then
-                    local last
-                    local function walk(innerPath8)
-                        for _, child in ipairs(f.children[innerPath8]) do
-                            last = child
-                            walk(child)
-                        end
-                    end
-                    for _, tab in ipairs(f.tabs) do
-                        walk(tab.root)
-                    end
-                    f.nodes[s[1] == 2910 and 110352 or last] = nil
-                elseif mode == "cycle" then
-                    f.children[id] = { id }
-                elseif mode == "duplicateChild" then
-                    f.children[id] = { f.children[id][1], f.children[id][1] }
-                elseif mode == "sharedPath" then
-                    f.children[f.tabs[2].root] = { id }
-                elseif mode == "unreachable" then
-                    c.Knowledge = function(self, ctx)
-                        local raw = originalKnowledge(self, ctx)
-                        local p = C.Copy(raw.tabs[1].paths[id])
-                        p.node.ID = 990001
-                        raw.tabs[1].paths[990001] = p
-                        return raw
-                    end
-                elseif mode == "tabs9" then
-                    env.C_ProfSpecs.GetSpecTabIDsForSkillLine = function()
-                        local out = {}
-                        for i = 1, 9 do
-                            out[i] = 990000 + i
-                        end
-                        return out
-                    end
-                elseif mode == "paths65" then
-                    local template = C.Copy(n)
-                    f.children[id] = { 990001 }
-                    for i = 1, 65 do
-                        local pid = 990000 + i
-                        f.nodes[pid] = C.Copy(template)
-                        f.nodes[pid].ID = pid
-                        f.unlock[pid] = f.unlock[id]
-                        f.spend[pid] = f.spend[id]
-                        f.currency[pid] = s[4]
-                        f.costs[pid] = C.Copy(f.costs[id])
-                        f.children[pid] = i < 65 and { pid + 1 } or {}
-                    end
-                elseif mode == "children17" then
-                    f.children[id] = {}
-                    for i = 1, 17 do
-                        f.children[id][i] = 990000 + i
-                    end
-                elseif mode == "currencies65" then
-                    local rows = f.currencies[f.tabs[4].id]
-                    for i = #rows + 1, 65 do
-                        rows[i] = { traitCurrencyID = 990000 + i, quantity = 0, spent = 0 }
-                    end
-                elseif mode == "costs17" then
-                    for i = 2, 17 do
-                        f.costs[id][i] = { ID = 990000 + i, amount = 1 }
-                    end
-                elseif mode == "incompleteTabs" then
-                    env.C_ProfSpecs.GetSpecTabIDsForSkillLine = function()
-                        return { [1] = f.tabs[1].id, [3] = f.tabs[3].id }
-                    end
-                elseif mode == "staged" then
-                    state.staged = true
-                elseif mode == "unknownStaging" then
-                    state.staged = nil
-                end
-                if mode == "missingShared" then
-                    table.remove(f.currencies[f.tabs[4].id], 1)
-                elseif mode == "conflictingShared" then
-                    f.currencies[f.tabs[4].id][1].quantity = 3
-                elseif mode == "duplicateShared" then
-                    local rows = f.currencies[f.tabs[4].id]
-                    rows[#rows + 1] = C.Copy(rows[1])
-                end
-                state.at = 120
-                state.info.skillLevel = 61
-                eq(c:Scan(), true, mode)
-                local g = retained(c, state, s, old)
-                oldGraph()
-                eq(g.fields.skill.last.value.skillLevel, 61)
-                eq(g.fields.skill.last.observedAt, 120)
-                if mode == "wrongCurrency" then
-                    eq(g.fields.knowledgeRaw.attempt.status, "unknown")
-                    eq(g.fields.knowledgeRaw.attempt.value, nil)
-                    assert(deepEqual(g.fields.knowledgeRaw.last, old.fields.knowledgeRaw.last))
-                    assert(#g.fields.knowledgeRaw.attempt.reason <= 256)
-                    assert(g.fields.knowledgeRaw.attempt.reason:find("wrong profession spend currency", 1, true))
-                end
-                -- Same failed APIs on a fresh DB: unknown numeric values, never zero/caps.
-                local empty = NS.Collectors.New(env, C.Open(nil))
-                empty.Knowledge = c.Knowledge
-                eq(empty:Scan(), true, mode .. " first failure")
-                local first = active(empty, state, s[1])
-                for key, field in pairs(first.fields) do
-                    if key:match("^tree:") then
-                        eq(field.last, nil, mode)
-                        eq(field.attempt.status, "unknown")
-                    end
-                end
-                for _, row in ipairs(V.Build(empty.db, empty.fresh, {}, 120)) do
-                    for _, t in ipairs(row.trees) do
-                        eq(t.purchased, nil)
-                        eq(t.capacity, nil)
-                        eq(t.aggregateText, "?/?")
-                    end
-                end
-                -- Restore genuine full fixture APIs, retaining the same DB and character.
-                local _, recoverState, _, recover = fixture(s, c.db)
-                recoverState.at = 130
-                eq(recover:Scan(), true)
-                eq(active(recover, recoverState, s[1]).fields.knowledgeRaw.attempt.status, "observed")
-                for _, t in ipairs(V.Build(recover.db, recover.fresh, {}, 130)[1].trees) do
-                    eq(t.state.fresh, true)
-                end
-                pause(checkpoint, "K09 full failure and recovery " .. mode)
-            end
-        end)
-        case(
-            "K09 previous successful scan source config context serial revision drift discards " .. s[1],
-            function(checkpoint)
-                for _, mode in ipairs({ "source", "config", "context", "serial", "revision" }) do
-                    local env, state, _, c = fixture(s)
-                    eq(c:Scan(), true)
-                    local old = active(c, state, s[1])
-                    local verify = unchangedGraph(c.db)
-                    local cost = env.C_Traits.GetNodeCost
-                    local once = false
-                    env.C_Traits.GetNodeCost = function(...)
-                        local result = cost(...)
-                        if not once then
-                            once = true
-                            if mode == "source" then
-                                state.info.sourceCounter = state.info.sourceCounter + 1
-                            elseif mode == "config" then
-                                state.config = state.config + 1
-                            elseif mode == "context" then
-                                state.shown = false
-                            elseif mode == "serial" then
-                                c.serial = c.serial + 1
-                            else
-                                c:Invalidate("K09 synthetic drift")
-                            end
-                        end
-                        return result
-                    end
-                    state.at = 120
-                    eq(c:Scan(), false, mode)
-                    verify()
-                    eq(active(c, state, s[1]), old)
-                    eq(old.scannedAt, 100)
-                    eq(next(c.fresh), nil)
-                    local rows = V.Build(c.db, c.fresh, {}, 120)
-                    for _, t in ipairs(rows[1].trees) do
-                        eq(t.state.fresh, false)
-                    end
-                    local _, nextState, _, nextCollector = fixture(s, c.db)
-                    nextState.at = 130
-                    eq(nextCollector:Scan(), true)
-                    pause(checkpoint, "K09 drift discarded without writes")
-                end
-            end
-        )
-    end
-    case(
-        "K09 Apply and active archive Open reject cross raw owner tree currencies even without raw",
-        function(checkpoint)
-            for i, s in ipairs(specs) do
-                local other = specs[i % #specs + 1]
-                local _, state, _, c = fixture(s)
-                eq(c:Scan(), true)
-                local _, _, _, foreign = fixture(other)
-                local raw = k2Raw(foreign)
-                local evaluated = K.Evaluate(raw)
-                local own = active(c, state, s[1])
-                local at = 120
-                local who = { guid = state.guid, name = character.name, realm = character.realm }
-                for _, kind in ipairs({ "raw", "foreignTree", "swappedTree" }) do
-                    local obs
-                    if kind == "raw" then
-                        obs = { knowledgeRaw = C.Observation("observed", raw, at, "K09 foreign raw") }
-                    else
-                        local value = kind == "foreignTree" and C.Copy(evaluated.trees[1])
-                            or C.Copy(own.fields["tree:" .. own.fields.knowledgeIndex.last.value[1].id].last.value)
-                        if kind == "swappedTree" then
-                            rewriteCurrency({ tabs = { value } }, s[4], other[4])
-                            value.accountingEvidence.currencyID = other[4]
-                        end
-                        eq(C.ValidPayload("tree:" .. value.id, value, "observed"), true, "standalone has no owner")
-                        obs = { ["tree:" .. value.id] = C.Observation("observed", value, at, "K09 foreign currency") }
-                    end
-                    local verify = unchangedGraph({ c.db, obs })
-                    eq(C.Apply(c.db, who, ident(s), obs, at, "fixture"), nil, kind)
-                    verify()
-                    eq(active(c, state, s[1]), own)
-                    eq(own.scannedAt, 100)
-                    if kind ~= "raw" then
-                        local empty = C.Open(nil)
-                        local unchanged = unchangedGraph(empty)
-                        eq(C.Apply(empty, who, ident(s), obs, at, "fixture"), nil, "tree-only candidate attribution")
-                        unchanged()
-                    end
-                    for _, archived in ipairs({ false, true }) do
-                        local copy = C.Copy(c.db)
-                        local p = copy.characters[state.guid].professions[s[1]]
-                        local g = p.active
-                        if kind ~= "raw" then
-                            g.fields.knowledgeRaw = nil
-                        end
-                        for key, o in pairs(obs) do
-                            g.fields[key] = C.Merge(nil, o, "fixture", g.generation)
-                        end
-                        if archived then
-                            g.archivedAt = 130
-                            g.archiveReason = "K09 fixture"
-                            p.active = nil
-                            p.archives[1] = g
-                        end
-                        local unchanged = unchangedGraph(copy)
-                        eq(C.Open(copy), nil, kind .. tostring(archived))
-                        unchanged()
-                    end
-                    pause(checkpoint, "K09 attribution rejected")
-                end
-                local copy = C.Copy(c.db)
-                local g = copy.characters[state.guid].professions[s[1]].active
-                g.fields.knowledgeRaw = nil
-                eq(C.Open(copy), copy, "valid own tree-only schema1")
-            end
-        end
-    )
-    case("K09 independent successful tree times balances and newer typed partial raw no migration", function()
-        local s = specs[1]
-        local _, state, _, c = fixture(s)
-        eq(c:Scan(), true)
-        local g = active(c, state, s[1])
-        local old = C.Copy(g)
-        local raw = C.Copy(g.fields.knowledgeRaw.last.value)
-        raw.nativeComplete = false
-        raw.tabs[1].coverageComplete = false
-        raw.tabs[1].paths[raw.tabs[1].root].metadataComplete = false
-        raw.tabs[1].paths[raw.tabs[1].root].spendCurrencyID = nil
-        local value = C.Copy(g.fields["tree:" .. raw.tabs[1].id].last.value)
-        value.accountingEvidence.quantity = 8
-        for _, row in ipairs(value.currencies) do
-            if row.traitCurrencyID == s[4] then
-                row.quantity = 8
-            end
-        end
-        local who = { guid = state.guid, name = character.name, realm = character.realm }
-        local newer = assert(C.Apply(c.db, who, ident(s), {
-            knowledgeRaw = C.Observation("observed", raw, 140, "K09 partial"),
-            ["tree:" .. value.id] = C.Observation("observed", value, 130, "K09 independent tree"),
-        }, 140, "fixture"))
-        eq(C.Open(c.db), c.db)
-        eq(newer.fields.knowledgeRaw.last.observedAt, 140)
-        eq(newer.fields["tree:" .. value.id].last.observedAt, 130)
-        for i = 2, 4 do
-            local key = "tree:" .. raw.tabs[i].id
-            assert(deepEqual(newer.fields[key].last, old.fields[key].last))
-            eq(newer.fields[key].last.observedAt, 100)
-        end
-        local legacy = dbWith({ knowledgeRaw = scan(), ["tree:11"] = treeValue(11, 0, 10) })
-        eq(C.Open(legacy), legacy)
-    end)
-    case(
-        "K09 combined payload and assembled DB budgets retain snapshots without generic abort on bad raw",
-        function(checkpoint)
-            local s = specs[5]
-            local _, state, _, c = fixture(s)
-            eq(c:Scan(), true)
-            local old = C.Copy(active(c, state, s[1]))
-            local original = c.Knowledge
-            c.Knowledge = function(self, ctx)
-                local raw = original(self, ctx)
-                raw.syntheticPadding = {}
-                for i = 1, 50000 do
-                    raw.syntheticPadding[i] = false
-                end
-                return raw
-            end
-            state.at = 120
-            state.info.skillLevel = 77
-            eq(c:Scan(), true)
-            local g = retained(c, state, s, old)
-            eq(g.fields.skill.last.value.skillLevel, 77)
-            eq(g.fields.knowledgeRaw.attempt.status, "unknown")
-            assert(deepEqual(g.fields.knowledgeRaw.last, old.fields.knowledgeRaw.last))
-            local first = NS.Collectors.New(c.env, C.Open(nil))
-            first.Knowledge = c.Knowledge
-            eq(first:Scan(), true)
-            for key, field in pairs(active(first, state, s[1]).fields) do
-                if key:match("^tree:") then
-                    eq(field.last, nil)
-                    eq(field.attempt.status, "unknown")
-                end
-            end
-            c.Knowledge = original
-            state.at = 130
-            eq(c:Scan(), true)
-            pause(checkpoint, "K09 combined raw result budget rejection recovered")
-            local _, nextState, f, nextCollector = fixture(s)
-            eq(nextCollector:Scan(), true)
-            local db = nextCollector.db
-            db.padding = {}
-            local used = visits(db)
-            for i = 1, 50000 - used do
-                db.padding[i] = false
-            end
-            eq(visits(db), 50000)
-            eq(C.Open(db), db)
-            local before = active(nextCollector, nextState, s[1])
-            local verify = unchangedGraph(db)
-            for _, rows in pairs(f.currencies) do
-                rows[1].maxQuantity = 1000
-            end
-            nextState.at = 140
-            eq(nextCollector:Scan(), false)
-            verify()
-            eq(active(nextCollector, nextState, s[1]), before)
-            eq(before.scannedAt, 100)
-            eq(next(nextCollector.fresh), nil)
-            assert(nextCollector.reason:find("bounded saved data limits", 1, true))
-        end
-    )
-    case("K09 unsupported collector identity has unsupported no-value raw and committable generic fields", function()
-        local s = specs[1]
-        local _, state, _, c = fixture(s)
-        local context = c.Context
-        c.Context = function(self)
-            local ctx, why = context(self)
-            if ctx then
-                ctx.identity = C.Copy(ctx.identity)
-                ctx.identity.skillLineID = 99999
-            end
-            return ctx, why
-        end
-        eq(c:Scan(), true)
-        local g = active(c, state, 99999)
-        eq(g.fields.knowledgeRaw.attempt.status, "unsupported")
-        eq(g.fields.knowledgeRaw.last, nil)
-        eq(g.fields.knowledgeRaw.attempt.value, nil)
-        eq(g.fields.skill.last.observedAt, 100)
-        for key, field in pairs(g.fields) do
-            if key:match("^tree:") then
-                eq(field.last, nil)
-            end
-        end
-        eq(C.Open(c.db), c.db)
-    end)
-    case("K09 native attribution does not reinterpret legacy generic extension markers", function()
-        -- Existing typed validators allow extra primitive metadata. A policy-looking
-        -- extra on skill is not native Knowledge raw/tree evidence and must not throw.
-        for _, marker in ipairs({ "policy", "accountingPolicy" }) do
-            local db = C.Open(nil)
-            local value = { skillLevel = 1, maxSkillLevel = 100, skillModifier = 0 }
-            value[marker] = "native-rank-reconciled-v1"
-            eq(C.ValidPayload("skill", value, "observed"), true)
-            assert(
-                C.Apply(
-                    db,
-                    character,
-                    identity,
-                    { skill = C.Observation("observed", value, 100, "K09 legacy extension") },
-                    100,
-                    "fixture"
-                )
-            )
-            eq(C.Open(db), db)
-        end
-    end)
-end
--- K09 END
-
 -- U05 BEGIN: presentation/optional metadata fixtures, NOT native API evidence.
 do
     local V, D = NS.ViewModel, NS.Data
@@ -21740,6 +20335,502 @@ do
         end
         error("Missing retained fixture " .. title)
     end
+    local function scanNativeSeed()
+        -- Retained Q03 build70783 inputs for live S01 consumers, not registrations
+        -- or evaluator expectations. Labels/configs/definitions/GUIDs are synthetic.
+        -- Fields: skillLine,parent,profession,spend,sharedSpent,unlock,labels,paths,currencies.
+        -- Path row: tab path children unlock spend purchased/max currentCost.
+        local specs = {
+            {
+                2909,
+                333,
+                9,
+                4056,
+                443,
+                4055,
+                {
+                    "Elevating Equipment",
+                    "Transitories, Tonics, and Tools",
+                    "Disenchanting Delegate",
+                    "Spellbound Shatterer",
+                },
+                [[
+1155 107769 107768,107764,107760 133105 133092 31/31 4056
+1155 107768 107767,107766,107765 133104 133084 21/21 4056
+1155 107764 107763,107762,107761 133100 133060 19/21 4056
+1155 107760 107759,107758,107757 133096 133036 16/21 4056
+1155 107767 - 133103 133078 1/21 4056
+1155 107766 - 133102 133072 1/21 4056
+1155 107765 - 133101 133066 1/21 4056
+1155 107763 - 133099 133054 1/21 4056
+1155 107762 - 133098 133048 1/21 4056
+1155 107761 - 133097 133042 0/21 4078
+1155 107759 - 133095 133030 1/21 4056
+1155 107758 - 133094 133024 1/21 4056
+1155 107757 - 133093 133018 0/21 4074
+1154 107689 107688,107687,107684 133012 133006 31/31 4056
+1154 107688 - 133011 132998 1/21 4056
+1154 107687 107686,107685 133010 132992 21/21 4056
+1154 107684 - 133007 132974 31/31 4056
+1154 107686 - 133009 132986 21/21 4056
+1154 107685 - 133008 132980 21/21 4056
+1153 107649 107648,107647,107646 132966 132962 31/31 4056
+1153 107648 - 132965 132954 31/31 4056
+1153 107647 - 132964 132946 31/31 4056
+1153 107646 - 132963 132938 31/31 4056
+1152 107617 107616,107615,107614 132930 132926 31/31 4056
+1152 107616 - 132929 132918 31/31 4056
+1152 107615 - 132928 132910 31/31 4056
+1152 107614 - 132927 132902 31/31 4056
+]],
+                [[
+1155 4083:0/3/3,4082:0/3/3,4081:0/0/0,4080:0/0/0,4079:0/0/0,4078:0/2/2,4077:0/0/0,]]
+                    .. [[4076:0/0/0,4075:0/0/0,4074:0/2/2,4073:0/0/0,4072:0/0/0,4071:0/0/0
+1154 4070:0/3/3,4069:0/0/0,4068:0/2/2,4067:0/0/0,4066:0/0/0,4065:0/0/0
+1153 4064:0/3/3,4063:0/0/0,4062:0/0/0,4061:0/0/0
+1152 4060:0/3/3,4059:0/0/0,4058:0/0/0,4057:0/0/0
+]],
+            },
+            {
+                2906,
+                171,
+                3,
+                4030,
+                401,
+                4031,
+                { "Potion Prowess", "Fluent in Flasks", "Alchemical Mastery", "Transmutation Authority" },
+                [[
+1140 107107 107106,107103 131980 131973 31/31 4030
+1140 107106 107105,107104 131979 131965 31/31 4030
+1140 107103 107102,107101 131976 131945 31/31 4030
+1140 107105 - 131978 131957 21/21 4030
+1140 107104 - 131977 131951 21/21 4030
+1140 107102 - 131975 131937 21/21 4030
+1140 107101 - 131974 131931 21/21 4030
+1142 107214 107213,107210 132109 132102 31/31 4030
+1142 107213 107212,107211 132108 132094 31/31 4030
+1142 107210 107209,107208 132105 132074 22/31 4030
+1142 107212 - 132107 132086 21/21 4030
+1142 107211 - 132106 132080 21/21 4030
+1142 107209 - 132104 132066 0/21 4042
+1142 107208 - 132103 132060 21/21 4030
+1144 107284 107283,107282,107281 132187 132183 31/31 4030
+1144 107283 - 132186 132175 21/21 4030
+1144 107282 - 132185 132169 21/21 4030
+1144 107281 - 132184 132163 21/21 4030
+1143 107257 107256,107255,107254 132156 132152 1/31 4030
+1143 107256 - 132155 132144 0/21 4050
+1143 107255 - 132154 132138 0/21 4050
+1143 107254 - 132153 132132 0/21 4050
+]],
+                [[
+1140 4038:0/2/2,4037:0/2/2,4036:0/0/0,4035:0/0/0,4034:0/2/2,4033:0/0/0,4032:0/0/0
+1142 4046:0/2/2,4045:0/2/2,4044:0/0/0,4043:0/0/0,4042:0/1/1,4041:0/0/0,4040:0/0/0
+1144 4054:0/3/3,4053:0/0/0,4052:0/0/0,4051:0/0/0
+1143 4050:0/0/0,4049:0/0/0,4048:0/0/0,4047:0/0/0
+]],
+            },
+            {
+                2907,
+                164,
+                1,
+                3750,
+                293,
+                3751,
+                { "Craftsmithing", "The Old Ways", "Armorsmithing", "Weaponsmithing" },
+                [[
+1068 104258 104257,104256,104255 128862 128858 31/31 3750
+1068 104257 - 128861 128850 26/26 3750
+1068 104256 - 128860 128843 26/26 3750
+1068 104255 - 128859 128836 1/26 3750
+1069 104292 104291,104290,104289,104288 128901 128896 34/41 3750
+1069 104291 - 128900 128886 1/21 3750
+1069 104290 - 128899 128880 1/21 3750
+1069 104289 - 128898 128874 1/21 3750
+1069 104288 - 128897 128868 1/21 3750
+1075 104576 104575,104571,104567 129221 129208 1/31 3750
+1075 104575 104574,104573,104572 129220 129200 0/31 3803
+1075 104571 104570,104569,104568 129216 129171 0/31 3803
+1075 104567 104566,104565,104564 129212 129142 1/31 3750
+1075 104574 - 129219 129192 0/26 3802
+1075 104573 - 129218 129185 0/26 3802
+1075 104572 - 129217 129178 0/26 3802
+1075 104570 - 129215 129163 0/26 3798
+1075 104569 - 129214 129156 0/26 3798
+1075 104568 - 129213 129149 0/26 3798
+1075 104566 - 129211 129134 0/26 3794
+1075 104565 - 129210 129127 1/26 3750
+1075 104564 - 129209 129120 0/26 3794
+1076 104633 104632,104629,104626 129286 129278 31/31 3750
+1076 104632 104631,104630 129285 129270 26/26 3750
+1076 104629 104628,104627 129282 129249 26/26 3750
+1076 104626 - 129279 129228 1/26 3750
+1076 104631 - 129284 129263 26/26 3750
+1076 104630 - 129283 129256 26/26 3750
+1076 104628 - 129281 129242 26/26 3750
+1076 104627 - 129280 129235 26/26 3750
+]],
+                [[
+1068 3759:0/3/3,3758:0/0/0,3757:0/0/0,3756:0/0/0
+1069 3764:0/4/4,3763:0/0/0,3762:0/0/0,3761:0/0/0,3760:0/0/0
+1075 3803:0/1/1,3802:0/0/0,3801:0/0/0,3800:0/0/0,3799:0/0/0,3798:0/0/0,3797:0/0/0,]]
+                    .. [[3796:0/0/0,3795:0/0/0,3794:0/1/1,3793:0/0/0,3792:0/0/0,3791:0/0/0
+1076 3811:0/3/3,3810:0/2/2,3809:0/0/0,3808:0/0/0,3807:1/2/3,3806:0/0/0,3805:0/0/0,3804:0/0/0
+]],
+            },
+            {
+                2914,
+                755,
+                12,
+                3989,
+                223,
+                3990,
+                { "Thoughtful Throughput", "Glamorous Gems", "Alluring Accessories", "Proficient Processor" },
+                [[
+1138 107015 107014,107013,107012 131877 131873 31/31 3989
+1138 107014 - 131876 131865 31/31 3989
+1138 107013 - 131875 131857 14/31 3989
+1138 107012 - 131874 131849 1/31 3989
+1136 106901 106900,106896,106891,106887 131749 131731 1/31 3989
+1136 106900 106899,106898,106897 131748 131723 0/26 4008
+1136 106896 106895,106894,106893 131744 131701 0/26 4008
+1136 106891 106890,106889,106888 131739 131669 0/26 4008
+1136 106887 106886,106885,106884 131735 131647 0/26 4008
+1136 106899 - 131747 131716 0/16 4007
+1136 106898 - 131746 131711 0/16 4007
+1136 106897 - 131745 131706 0/16 4007
+1136 106895 - 131743 131694 0/16 4003
+1136 106894 - 131742 131689 0/16 4003
+1136 106893 - 131741 131684 0/16 4003
+1136 106890 - 131738 131662 0/16 3998
+1136 106889 - 131737 131657 0/16 3998
+1136 106888 - 131736 131652 0/16 3998
+1136 106886 - 131734 131640 0/16 3994
+1136 106885 - 131733 131635 0/16 3994
+1136 106884 - 131732 131630 0/16 3994
+1139 107059 107058,107057,107056 131925 131921 31/31 3989
+1139 107058 - 131924 131913 41/41 3989
+1139 107057 - 131923 131903 41/41 3989
+1139 107056 - 131922 131893 41/41 3989
+1137 106983 106982,106977,106976 131841 131831 1/31 3989
+1137 106982 106981,106980,106979,106978 131840 131823 0/31 4018
+1137 106977 - 131835 131783 0/41 4018
+1137 106976 106975,106974 131834 131773 0/31 4018
+1137 106981 - 131839 131815 0/2 4017
+1137 106980 - 131838 131807 0/2 4017
+1137 106979 - 131837 131799 0/2 4017
+1137 106978 - 131836 131791 0/2 4017
+1137 106975 - 131833 131765 0/31 4011
+1137 106974 - 131832 131757 0/31 4011
+]],
+                [[
+1138 4022:0/3/3,4021:0/0/0,4020:0/0/0,4019:0/0/0
+1136 4008:1/0/1,4007:0/0/0,4006:0/0/0,4005:0/0/0,4004:0/0/0,4003:0/0/0,4002:0/0/0,]]
+                    .. [[4001:0/0/0,4000:0/0/0,3998:0/0/0,3997:0/0/0,3996:0/0/0,3995:0/0/0,3994:0/0/0,]]
+                    .. [[3993:0/0/0,3992:0/0/0,3991:0/0/0
+1139 4029:0/3/3,4028:0/0/0,4027:0/0/0,4026:0/0/0
+1137 4018:0/0/0,4017:0/0/0,4016:0/0/0,4015:0/0/0,4014:0/0/0,4013:0/0/0,4012:0/0/0,4011:0/0/0,4010:0/0/0,4009:0/0/0
+]],
+            },
+            {
+                2910,
+                202,
+                8,
+                3903,
+                203,
+                3901,
+                { "Market Mobility", "Combat Analytics", "Recycling", "Bits and Bots" },
+                [[
+1131 106719 106718,106714 131540 131531 26/26 3903
+1131 106718 106717,106716,106715 131539 131524 11/11 3903
+1131 106714 106713,106712,106711 131535 131496 1/11 3903
+1131 106717 - 131538 131520 31/31 3903
+1131 106716 - 131537 131512 31/31 3903
+1131 106715 - 131536 131504 1/31 3903
+1131 106713 - 131534 131492 0/31 3975
+1131 106712 - 131533 131484 0/31 3975
+1131 106711 - 131532 131476 9/31 3903
+1176 109141 109140,109139,109138,110352 135203 135199 1/26 3903
+1176 109140 - 135202 135192 0/36 4177
+1176 109139 - 135201 135183 0/36 4177
+1176 109138 - 135200 135174 1/36 3903
+1176 110352 - 136914 136913 0/36 4177
+1132 106755 106754,106753,106752 131580 131576 31/31 3903
+1132 106754 - 131579 131564 1/21 3903
+1132 106753 - 131578 131556 21/21 3903
+1132 106752 - 131577 131548 21/21 3903
+1133 106789 106788,106787 131617 131614 1/31 3903
+1133 106788 - 131616 131604 31/31 3903
+1133 106787 - 131615 131592 0/31 3987
+]],
+                [[
+1131 3980:0/2/2,3979:0/3/3,3978:0/0/0,3977:0/0/0,3976:0/0/0,3975:0/1/1,3974:0/0/0,3973:0/0/0,3972:0/0/0
+1176 4177:0/1/1,4176:0/0/0,4175:0/0/0,4174:0/0/0,4236:0/0/0
+1132 3984:0/3/3,3983:1/0/1,3982:0/0/0,3981:0/0/0
+1133 3987:0/1/1,3986:0/0/0,3985:0/0/0
+]],
+            },
+            {
+                2915,
+                165,
+                2,
+                4085,
+                323,
+                4084,
+                { "Learned Leatherworker", "Lasting Leather", "Safeguarding Scales", "Flawless Fortes" },
+                [[
+1158 107921 107920,107919,107918 133278 133274 31/31 4085
+1158 107920 - 133277 133266 31/31 4085
+1158 107919 - 133276 133258 1/31 4085
+1158 107918 - 133275 133250 14/31 4085
+1157 107889 107888,107883 133242 133231 31/31 4085
+1157 107888 107887,107886,107885,107884 133241 133223 31/31 4085
+1157 107883 107882,107881,107880,107879 133236 133191 31/31 4085
+1157 107887 - 133240 133215 21/21 4085
+1157 107886 - 133239 133209 21/21 4085
+1157 107885 - 133238 133203 21/21 4085
+1157 107884 - 133237 133197 21/21 4085
+1157 107882 - 133235 133183 21/21 4085
+1157 107881 - 133234 133177 21/21 4085
+1157 107880 - 133233 133171 21/21 4085
+1157 107879 - 133232 133165 21/21 4085
+1159 107993 107992,107987 133361 133350 1/31 4085
+1159 107992 107991,107990,107989,107988 133360 133342 0/31 4117
+1159 107987 107986,107985,107984,107983 133355 133310 0/31 4117
+1159 107991 - 133359 133334 0/21 4116
+1159 107990 - 133358 133328 0/21 4116
+1159 107989 - 133357 133322 0/21 4116
+1159 107988 - 133356 133316 0/21 4116
+1159 107986 - 133354 133302 0/21 4111
+1159 107985 - 133353 133296 0/21 4111
+1159 107984 - 133352 133290 0/21 4111
+1159 107983 - 133351 133284 0/21 4111
+1156 107817 107816,107815 133159 133153 1/31 4085
+1156 107816 - 133158 133145 0/31 4091
+1156 107815 107814,107813,107812 133157 133137 0/31 4091
+1156 107814 - 133156 133129 0/21 4089
+1156 107813 - 133155 133123 0/21 4089
+1156 107812 - 133154 133117 0/21 4089
+]],
+                [[
+1158 4106:0/3/3,4105:0/0/0,4104:0/0/0,4103:0/0/0
+1157 4102:0/2/2,4101:0/4/4,4100:1/0/1,4099:1/0/1,4098:1/0/1,4097:1/0/1,4096:0/4/4,]]
+                    .. [[4095:1/0/1,4094:1/0/1,4093:1/0/1,4092:1/0/1
+1159 4117:0/0/0,4116:0/0/0,4115:0/0/0,4114:0/0/0,4113:0/0/0,4112:0/0/0,4111:0/0/0,]]
+                    .. [[4110:0/0/0,4109:0/0/0,4108:0/0/0,4107:0/0/0
+1156 4091:0/0/0,4090:0/0/0,4089:0/0/0,4088:0/0/0,4087:0/0/0,4086:0/0/0
+]],
+            },
+            {
+                2918,
+                197,
+                7,
+                3736,
+                296,
+                3735,
+                { "Sin'dorei Finery", "Nimble Needlework", "Fabric Specialist", "Fiber Arts" },
+                [[
+1067 104216 104215,104211,104207 128816 128803 1/31 3736
+1067 104215 104214,104213,104212 128815 128795 0/31 3749
+1067 104211 104210,104209,104208 128811 128769 0/31 3749
+1067 104207 104206,104205,104204 128807 128743 0/31 3749
+1067 104214 - 128814 128787 0/21 3748
+1067 104213 - 128813 128781 0/21 3748
+1067 104212 - 128812 128775 0/21 3748
+1067 104210 - 128810 128761 0/21 3744
+1067 104209 - 128809 128755 0/21 3744
+1067 104208 - 128808 128749 0/21 3744
+1067 104206 - 128806 128735 0/21 3740
+1067 104205 - 128805 128729 0/21 3740
+1067 104204 - 128804 128723 0/21 3740
+1070 104328 104327,104325 128942 128937 31/31 3736
+1070 104327 104326 128941 128929 31/31 3736
+1070 104325 104324 128939 128915 31/31 3736
+1070 104326 - 128940 128921 21/21 3736
+1070 104324 - 128938 128907 21/21 3736
+1071 104350 104349,104348 128967 128964 31/31 3736
+1071 104349 - 128966 128956 26/26 3736
+1071 104348 - 128965 128949 26/26 3736
+1072 104390 104389,104388,104387,104386 129012 129007 31/31 3736
+1072 104389 - 129011 128999 31/31 3736
+1072 104388 - 129010 128991 1/31 3736
+1072 104387 - 129009 128983 1/31 3736
+1072 104386 - 129008 128975 27/31 3736
+]],
+                [[
+1067 3749:0/0/0,3748:0/0/0,3747:0/0/0,3746:0/0/0,3745:0/0/0,3744:0/0/0,3743:0/0/0,]]
+                    .. [[3742:0/0/0,3741:0/0/0,3740:0/0/0,3739:0/0/0,3738:0/0/0,3737:0/0/0
+1070 3769:0/2/2,3768:0/1/1,3767:0/0/0,3766:0/1/1,3765:0/0/0
+1071 3772:0/2/2,3771:0/0/0,3770:0/0/0
+1072 3777:0/4/4,3776:0/0/0,3775:0/0/0,3774:0/0/0,3773:0/0/0
+]],
+            },
+        }
+        local function fixture(s, db)
+            local env, state = fixtureAPI()
+            state.guid = "K09-synthetic-" .. s[1]
+            state.config = 800000 + s[1]
+            state.unspent = 0
+            state.info.professionID = s[1]
+            state.info.parentProfessionID = s[2]
+            state.info.profession = s[3]
+            state.info.professionName = "Écriture 静かな手 " .. s[1]
+            env.UnitGUID = function()
+                return state.guid
+            end
+            env.GetProfessionInfo = function()
+                return "Synthetic", 0, 100, 100, 0, 0, s[2]
+            end
+            env.C_TradeSkillUI.GetBaseProfessionInfo = function()
+                return { professionID = s[2] }
+            end
+            env.C_TradeSkillUI.GetProfessionSlots = function(id)
+                eq(id, s[3])
+                return state.slots
+            end
+            env.C_TradeSkillUI.GetConcentrationCurrencyID = function(id)
+                eq(id, s[1])
+                return 50001
+            end
+            env.C_CurrencyInfo.GetCurrencyInfo = function()
+                return { quantity = 0, maxQuantity = 1000 }
+            end
+            local f = {
+                tabs = {},
+                nodes = {},
+                entries = {},
+                children = {},
+                costs = {},
+                currencies = {},
+                unlock = {},
+                spend = {},
+                currency = {},
+            }
+            local tabs = {}
+            for ti, id, ch, un, sp, rp, max, cost in s[8]:gmatch("(%d+) (%d+) (%S+) (%d+) (%d+) (%d+)/(%d+) (%d+)") do
+                ti, id, un, sp, rp, max, cost =
+                    tonumber(ti), tonumber(id), tonumber(un), tonumber(sp), tonumber(rp), tonumber(max), tonumber(cost)
+                if not tabs[ti] then
+                    local tab = { id = ti, root = id, name = s[7][#f.tabs + 1] }
+                    tabs[ti] = tab
+                    f.tabs[#f.tabs + 1] = tab
+                end
+                local children = {}
+                for x in ch:gmatch("%d+") do
+                    children[#children + 1] = tonumber(x)
+                end
+                f.children[id] = children
+                f.unlock[id] = un
+                f.spend[id] = sp
+                f.currency[id] = s[4]
+                f.entries[un] = { type = 9, maxRanks = 1, definitionID = un + 900000, entryCost = {} }
+                f.entries[sp] = { type = 7, maxRanks = max - 1, definitionID = sp + 900000, entryCost = {} }
+                f.costs[id] = { { ID = cost, amount = 1 } }
+                local active = { entryID = rp > 1 and sp or un, rank = rp > 1 and rp - 1 or rp }
+                -- Retain observed partial next ranks, not a production all-rank rule.
+                local nextEntry = rp < max and { entryID = rp == 0 and un or sp, rank = rp <= 1 and 1 or rp + 1 } or nil
+                f.nodes[id] = {
+                    ID = id,
+                    type = 1,
+                    flags = 0,
+                    isAvailable = true,
+                    ranksPurchased = rp,
+                    currentRank = rp,
+                    activeRank = rp,
+                    ranksIncreased = 0,
+                    maxRanks = max,
+                    totalMaxRanks = max,
+                    activeEntry = active,
+                    nextEntry = nextEntry,
+                    entryIDs = { un, sp },
+                    entryIDsWithCommittedRanks = rp == 0 and {} or { active.entryID },
+                    entryIDToRanksIncreased = { [un] = 0, [sp] = 0 },
+                }
+            end
+            for ti, text in s[9]:gmatch("(%d+) ([^\n]+)") do
+                local rows = {
+                    { traitCurrencyID = s[4], quantity = 0, spent = s[5] },
+                    { traitCurrencyID = s[6], quantity = 0, spent = 4, maxQuantity = 4 },
+                }
+                for id, q, sp, max in text:gmatch("(%d+):(%d+)/(%d+)/(%d+)") do
+                    rows[#rows + 1] = {
+                        traitCurrencyID = tonumber(id),
+                        quantity = tonumber(q),
+                        spent = tonumber(sp),
+                        maxQuantity = tonumber(max),
+                    }
+                end
+                f.currencies[tonumber(ti)] = rows
+            end
+            local p, t = env.C_ProfSpecs, env.C_Traits
+            p.GetConfigIDForSkillLine = function(id)
+                eq(id, s[1])
+                return state.config
+            end
+            p.GetCurrencyInfoForSkillLine = function(id)
+                eq(id, s[1])
+                return { numAvailable = state.unspent }
+            end
+            p.GetSpecTabIDsForSkillLine = function(id)
+                eq(id, s[1])
+                local out = {}
+                for i, tab in ipairs(f.tabs) do
+                    out[i] = tab.id
+                end
+                return out
+            end
+            p.GetTabInfo = function(id)
+                return { name = tabs[id].name }
+            end
+            p.GetRootPathForTab = function(id)
+                return tabs[id] and tabs[id].root
+            end
+            p.GetChildrenForPath = function(id)
+                return f.children[id]
+            end
+            p.GetUnlockEntryForPath = function(id)
+                return f.unlock[id]
+            end
+            p.GetSpendEntryForPath = function(id)
+                return f.spend[id]
+            end
+            p.GetSpendCurrencyForPath = function(id)
+                return f.currency[id]
+            end
+            t.GetNodeInfo = function(config, id)
+                eq(config, state.config)
+                return f.nodes[id]
+            end
+            t.GetEntryInfo = function(config, id)
+                eq(config, state.config)
+                return f.entries[id]
+            end
+            t.GetDefinitionInfo = function(id)
+                return { overrideName = "静かな手 Écriture " .. id }
+            end
+            t.GetNodeCost = function(config, id)
+                eq(config, state.config)
+                return f.costs[id]
+            end
+            t.GetTreeCurrencyInfo = function(config, id, exclude)
+                eq(config, state.config)
+                eq(exclude, true)
+                return f.currencies[id]
+            end
+            local function forbidden()
+                error("K09 forbidden gameplay")
+            end
+            for _, key in ipairs({ "PurchaseRank", "RefundRank", "CommitConfig", "SetSelection", "GetTreeNodes" }) do
+                t[key] = forbidden
+            end
+            return NS.Collectors.New(env, db)
+        end
+        local _, _, _, first = k2Fixture()
+        assert(first:Scan(), "Inscription seed scan")
+        for _, spec in ipairs(specs) do
+            assert(fixture(spec, first.db):Scan(), "Native seed scan " .. spec[1])
+        end
+    end
     local function seed()
         if not cache then
             local original = C.Apply
@@ -21755,7 +20846,7 @@ do
                     return g, err
                 end
                 -- No checkpoint, yield or output while the temporary observer is installed.
-                oldCase("K09 combined eight complete native-derived snapshots unchanged50000 budget")()
+                scanNativeSeed()
             end)
             C.Apply = original
             assert(ok, why)

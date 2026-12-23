@@ -461,10 +461,10 @@ used helper exports and preserve every affected consumer before retirement.
 ### Owner reconciliation and intentionally retained coverage
 
 Catalog: `tests/validation_catalog.json`; discovery: `tools/run_validation.py`.
-Plan-only discovery is READY: **52 normal owners = 7 unit + 27 integration + 14 legacy Lua
+Plan-only discovery is READY: **56 normal owners = 8 unit + 30 integration + 14 legacy Lua
 + 2 Python regression + 2 structural checkers**, plus **3 extended-only** and **3 historical**
 owners. The dispatcher is infrastructure, not a legacy suite.
-Current plans: full150 / integration43 / unit7 / extended50;94 Lua syntax inputs.
+Current plans: full159 / integration46 / unit8 / extended54;99 Lua syntax inputs.
 Plan-only inspection does not execute commands; latest real qualification is recorded
 under [L01–L04](#l01l04-legacy-scroll-replacement).
 
@@ -486,8 +486,8 @@ under [L01–L04](#l01l04-legacy-scroll-replacement).
 | `integration.cooking` / `tests/integration/test_cooking_enchant.lua` | Retain13 full-pipeline methods and both-schema/N/A/history/UI safety. Cooking/Fishing legacy retirement is complete. |
 | `integration.viewport_fixtures` / `tests/integration/test_viewport_fixtures.lua` | Retain8 fixture topology/freshness/widget/surface/restoration methods plus5 G01 legacy-viewport methods,4 shared-widget ordering/fault methods and2 G02 full path-oracle methods. Current19/19 PASS in full/affected; independent review and qualification complete. |
 | `integration.viewport_runtime` / `tests/integration/test_viewport_runtime.lua` | Eight normal methods protect runtime/harness/refresh/rich/native and G02 profession/collector contracts, live packs/installers, ownership, clocks/surfaces and fault restoration. Current8/8 PASS in focused/full/affected; independent closure review and qualification complete. This does not migrate remaining host cases. |
-| `integration.ready_scrolling` / `tests/integration/test_ready_scrolling.lua` | Retain14 methods replacing nine TR07 blocks. **O02/P2:** optimize repeated `Ready.Scroll/Native/Legacy` setup in methods46–508 without losing11 behavior methods or sensitivity/cleanup contracts; latest full80.78s. Depends on fresh shared-fixture contracts, not legacy retirement. |
-| `integration.startup`, `extended.startup` / `tests/{integration,extended}/test_startup_recovery.lua` | Migration complete, optimization unfinished. **O01/P2:** normal wrapper delegates to `tests/fixtures/startup_dashboard.lua:955–2509`:22 literal methods plus cancellation24, clocks13, failed rebuild3, reentry96 and drift/reader/raw36 =194 methods. Optimize fixture/loading/assertion work; retain every distinct normal safety domain. Extended retains rich/post-AUTO/budget/observer families (233 methods) and its narrow Q2 exception; no new hook permission. Latest normal107.33s, approved extended257.67s. |
+| `integration.ready_scrolling` / `tests/integration/test_ready_scrolling.lua` | Retain14 methods replacing nine TR07 blocks. **O02/P2:** optimize repeated `Ready.Scroll/Native/Legacy` setup in methods46–508 without losing11 behavior methods or sensitivity/cleanup contracts; latest full61.20s. Depends on fresh shared-fixture contracts, not legacy retirement. |
+| `integration.startup`, `extended.startup` / `tests/{integration,extended}/test_startup_recovery.lua` | Migration complete, optimization unfinished. **O01/P2:** normal wrapper delegates to `tests/fixtures/startup_dashboard.lua:955–2509`:22 literal methods plus cancellation24, clocks13, failed rebuild3, reentry96 and drift/reader/raw36 =194 methods. Optimize fixture/loading/assertion work; retain every distinct normal safety domain. Extended retains rich/post-AUTO/budget/observer families (233 methods) and its narrow Q2 exception; no new hook permission. Latest normal74.03s, approved extended235.09s. |
 | `extended.core_validation` / `tests/extended/test_core_validation.lua` | Retain the original repeated-alias50,000/50,001 workload; no migration backlog here. |
 | `tests/test_validation_runner.py` | Retain normal tests covering selection/retirement, no-follow/privacy, drift, process/signal/output ownership, approval and host failure semantics, including G01/G02 detachment, B29/B32–B36, N08–N10, L01–L04 and all-five S01–S05 dependency/risk/retired-hint and missing/empty-replacement obligations. Not candidates for safety-negative removal or an E-only move. |
 | `tests/test_current_structure.py`; `tools/check_current_structure.py`; `tools/check_diagnostics.py` | Retain33 normal structural regressions and both current static checkers/C01–C13. Current bounded checks replace historical context freezes, not runtime/client proof. |
@@ -691,8 +691,9 @@ K6/K7 supplement. Membership ranges below retain historical inventory offsets, w
 select live registration starts. Supports in those ranges may serve several chunks and are
 not owned exclusively by the first row containing their definition.
 
-Live counts after B29/B32/B33/B34/B35 removal: **308 direct `case` + 50 `innerCase` + 1 U07 `registerGroup`
-=359 named registration templates**. Three historical E04 calls inside long comments are
+Live counts after B27/B29/B32–B36 registration removal: **294 direct `case` + 48 `innerCase` + 1 U07 `registerGroup`
+=343 named registration templates**. B27 retains a local unregistered seed producer.
+Three historical E04 calls inside long comments are
 excluded. U07 additionally has **9 collected `innerCase2` scenario templates**, expanded by
 closed loops into19 scenarios and scheduled in four groups, not76 scenarios. The single
 `register` forwarding call21724 is infrastructure, not another independent test. This
@@ -731,7 +732,7 @@ old profession expectations justify discarding those refinements.
 | B24 | P2;15824–16491;8 | E03 six exact identity/currency tuples, localized labels not identity, real Scan/ownership, roster/parent/family/Knowledge relabel refusal and independent/reopened history. U registry; N acquisition + E\* family/field/context matrix. B23/collector fixtures. |
 | B25 | P2;16492–17701;19 | E04/E05 exact six enchant categories/current D/F/P keys/provenance and empty/zero/malformed/overflow/conflict/readiness grammar; real Engineering7977/history/no migration/clearing/retention-versus-replacement. U parsing; N Scan + E\* link/failure matrix. Eight live E04 + eleven E05, including amendment17533/U13 counters; excludes three commented old E04 registrations. |
 | B26 | P1;17702–18972;25 | K08 real knowledgecapture admission/completeness, zero slash-stack traversal, one capture/format unit/frame, final gap/cancel/event/source/clock/cleanup/retained success. U policy, N driver + E\* graph/clock/callback matrix. Keep100ms accepted/>100ms refusal, full-callback timing and10,000cap normal. Only selftest mutual exclusion detaches with G03. |
-| B27 | P1, fixture-first;18973–20377;14 | K09 eight resolver tuples/currency/legacy-marker rules, real Scan/Apply/Open/archive/hover, first-unknown/recovery/source and cross-owner/partial-raw history. U identity rules, N lifecycle + E\* combined eight-pack budget workload. Replace named case19704 acquisition with independent lazy packs before any consumer deletion. |
+| B27 | COMPLETE, source/coverage/consumer/deletion-reviewed and full159/159/approved-affected130/130 qualified;14 templates/50 expanded cases removed | [Normal native Knowledge replacements](#b27-native-knowledge-replacements): all matrices/budgets remain normal. Retained embedded S01 seed uses a local unregistered rich producer, independently source-reviewed and covered by a normal host. No dashboard-owner retirement. |
 | B28 | P2;20378–21718;25 | U05 native-ID palette/class syntax/typed sorting/ties/weighted Knowledge; real class reads/error/Apply/Open/ColorMixin/recycling,14headers/menu invalidation/chrome/Details/combat. U policy; N widgets + E\* sort/filter/palette. Preserve U08 chrome/title amendments; heading fixture is a B31 dependency. |
 | B29 | COMPLETE, source/coverage/deletion-reviewed and full/approved-affected qualified; six mapped registrations removed | [B29 mapping](#b29-storage-migration-replacement) preserves schema1 facade, real eight-pack schema2 migration, U13 independent GUID permutations, times/detached ownership/cancellation/atomic writes/catalogue conflicts and all30 reload corruptions in normal integration. Replacement acquisition uses explicit G02 packs; shared S01 `oldCase`/`seed` remain for B30/B35 and other consumers. |
 | B30 | P1;22381–23338;12 | S01 archive/delete/relearn/tokens/startup/view/iterator/Details and raw/structural rejection; historical9then17trees, independent times,≤1actual catalogue definition validated perStep. N + E\*12→13/46×2/100×2/200×2growth. B29; named Details sample acquisition22539/22917 must detach via B20 support. |
@@ -757,12 +758,13 @@ them:
   visibility/combat reentry registration. Parent retires only when all three children qualify.
 
 Remaining embedded reconciliation: original/unprefixed/R families44; K1 16/K2 30/K3 15/K3b12/K4 11;
-U01 15/U02 17/U03 33/U04 6/U05 25; E01 11/E02 7/E03 8/E04 8/E05 11; K08 25/K09 14
-=308 direct. S01 31 + R01 7 + U06 10 =48 adapted. B39's one grouping template yields357
+U01 15/U02 17/U03 33/U04 6/U05 25; E01 11/E02 7/E03 8/E04 8/E05 11; K08 25
+=294 direct. S01 31 + R01 7 + U06 10 =48 adapted. B39's one grouping template yields343
 named templates overall; its nine collected scenario templates are accounted separately.
-Named acquisition is not another test registration: B27→B29 seed, B20→B30 sample Details,
-B28→B31 headings and the external K09 eight-pack consumer in `tests/fixtures/scroll_performance.lua`
-must become explicit fixture contracts under G02.
+Named acquisition is not another test registration: retained embedded S01 seed uses a
+local unregistered rich producer instead of B27's removed combined case. G02 already detached
+host-side eight-pack consumers; B20→B30 sample Details and B28→B31 headings remain future
+fixture contracts.
 
 G03 also covers the non-registration production closure: `Commands.lua:19–264` selftest
 driver/state, constructor `runnerFactory` at4, capture mutual exclusion393–396, mixed startup
@@ -1084,6 +1086,95 @@ The sixteen legacy-scroll, eight S01, five S02, five S03 and four S04 templates 
 for separately below. All S source/coverage, family/source-consumer and actual-deletion
 source reviews PASS. User-authorized whole-owner retirement is qualified by full150/150
 and freshly approved/notified affected115/115, both with stable inputs.
+
+### B27 native Knowledge replacements
+
+Independent replacement coverage, retained-producer/consumer and actual-deletion reviews
+PASS SOURCE ONLY; normal full159/159 and freshly approved affected130/130 qualify B27.
+Both reports declare PRIMARY and stable inputs; reviewer runtime was not executed.
+G02 detached host consumers, not embedded
+S01 acquisition. The latter now uses a local unregistered rich producer rather than the
+removed combined K09 registration; its required original fixture inputs are retained.
+`knowledge_native` is an inert, fresh, host-only input factory: eight
+named tuples (Inscription first), a minimal four-tab/six-path native graph and corresponding
+public collector APIs. It produces no expected totals and loads no addon. Unit loads
+Core/Data/Knowledge only; both integration hosts load the genuine nine-module runtime,
+not Commands/SelfTests. Schema1 roots are explicit, never schema2 handles.
+
+U=`tests/unit/test_knowledge_native.lua`,
+L=`tests/integration/test_knowledge_lifecycle.lua`,
+S=`tests/integration/test_knowledge_storage.lua`.
+The seven loops are Enchanting/Alchemy/Blacksmithing/Jewelcrafting/Engineering/
+Leatherworking/Tailoring, not Inscription. All14 templates expand to50 original cases.
+
+| Original registration start (original line) | Normal replacement |
+| --- | --- |
+| Full native evaluation19511 (7) | U `testEvaluationAndTotalsOrderUnlockFaults`: typed raw/all trees, ordered children, purchased `{2,2,1,0}`/capacity `{9,2,1,5}`, shared5 and unlock subtraction. S `testEightRichProducerVectorsAndCombinedSchema1Budget`: all8 rich producer raws, independent per-tree vectors/counts35/27/22/30/35/21/32/26. Existing G02 `test_viewport_fixtures` keeps the independent228-path topology oracle, JC1-point/Engineering fourth-child35-point cases and both producer faults. |
+| Scan/Apply/Open/archive/offline/hover19554 (7) | L `testSevenScanReopenOfflineHoverStaleArchive`: localized identity/unspent0, schema1 reopen/copy, every path/indent and Shift warning/time, full Details scope, offline immutable rendering with acquisition forbidden, unknown105 retaining100, stale and archive110/reopen hover cues. |
+| Coherent config/order/rank/cap/balance19641 (7) | L `testSevenCoherentLocalizedVariants`: config+777/source37/unspent11, rank decrease/cap+2, localized labels, first/fourth exchange, currency reorder, shared7 vs auxiliary3. Tailoring explicitly uses unlocked-zero/no paid decrement. |
+| Combined eight-snapshot budget19704 | S `testEightRichProducerVectorsAndCombinedSchema1Budget`: genuine `Accounts.K09Packs` five-part tuples replayed through Core.Apply, rich228 paths, occurrence budget≤50000, detached copy/Open, eight offline ViewModel/actual Dashboard rows, four trees/not fresh. |
+| Resolver/immutable registry19781 | U `testResolverMatrixAndOveracceptanceFault`: all8 exact/localized tuples;288 malformed fields,16 locked metatables,7 listed bad roots/tuples plus nil, identity/edge unchanged registry. |
+| Arbitrary Inscription70002 currency19843 | U `testArbitraryCurrencyAndOveracceptanceFaults` and S `testArbitraryCurrencyAtomicApplyAndSensitivity`: individually valid native paths, no evaluated numeric totals, invalid typed raw, atomic Apply refusal/unchanged input and DB. |
+| Evaluator currencies19870 (7) | U `testCurrencyMatricesAndPartialDistinctionFaults`: coherent wrong-profession3902 including partial typed refusal;35 missing/conflictingSpent/conflictingQuantity/duplicate/missingPathSpend inputs, typed-partial/no numeric distinction, positive auxiliary19/999/1000 excluded from shared5/quantity0. |
+| Previous/first-failure/recovery19931 (7) | L `test175HistoryFirstFailureRecoverySequences`: exact25 modes×7, baseline100→failed120/generic skill61→fresh-DB first failure→genuine recovery130. Preserve index/all tree values/times and old generation graph, unknown attempts/stale/not-fresh, no invented numeric first values/caps, wrong-currency raw history/bounded reason. Sparse tabs and graph-global refusal remain. Limits8/64/16/64/16 grow locally; fourth late child is actually read. `testEngineeringFourChildren35PointControlAndLateRead` adds a genuine four-child/35-capacity control. |
+| Acquisition drift20123 (7) | L `test35RealAcquisitionDriftSequences`: five source/config/context/serial/revision changes during genuine GetNodeCost, false Scan, entire DB/active identity/scannedAt100 unchanged, empty fresh, offline not fresh, genuine recovery130. |
+| Cross-owner20168 | S `testOwnerIncomingEmptyActiveArchiveMatrices`: seven cyclic pairs×3 kinds=21 incoming,14 empty tree-only,42 active/archive Open refusals and7 own tree-only controls; standalone trees typed-valid before attribution; refused graphs unchanged. |
+| Independent partial raw/tree times20235 | S `testIndependentTimesAndAlignmentSensitivity`: Enchanting partial raw140, tree130/quantity8, other trees100, no forced reconciliation; authored legacy nonnative raw/tree pair still reopens. |
+| Payload/assembled DB budgets20269 | S `testPayloadBudgetGenericCommitFirstFailureRecoverySensitivity`: Engineering Knowledge result with50000 padding children, history retained/unknown numeric while skill77 commits, no first numeric, restore/recover130. `testExactly50000AssembledDatabaseBudgetSensitivity`: exactly50000 occurrence DB opens; adding shared maxQuantity makes genuine next Scan fail atomically without replacing active/scannedAt100 or fresh. No copier mocks/raised limits/truncation. |
+| Unsupported identity20329 | L `testUnsupportedAndFabricationSensitivity`: only skillLineID99999 changed after genuine Context, generic commit, unsupported/no-value raw, no numeric tree last, reopen. |
+| Legacy generic markers20354 | S `testBothGenericMarkersAndRejectionSensitivity`: both policy/accountingPolicy native-looking skill extensions stay typed-valid, applicable and reopenable. |
+
+`testExactNativeCaptureLimitControls` also accepts each exact8-tab/64-path/16-child/
+64-currency capture boundary independently. Sixteen costs are captured completely but,
+correctly, cannot establish single-unit-spend numeric accounting;17 costs refuse.
+
+Default/variant normal workers independently assert actual node purchased/current/active
+ranks, active/next entry ranks and native/spend caps, including paid partial next ranks
+4 (default) and3 (variant), Tailoring unlocked-zero next1 and full nodes without next entries.
+
+Behavioral faults use ordinary workers: genuine GREEN, named ordinary assertion RED,
+finally-style exact edge/scalar/reference and raw/resolved public binding cleanup, then
+the same assertion against the same actual fixture/output graph before propagating RED.
+Output-only substitutions use journaled result slots preserving original nil/false/table
+bindings; restored output graphs are independently checked for identity/edge changes.
+Each probe also reruns its whole worker in the same namespace. Three exception-cleanup
+regressions reject non-assertion/setup failures while proving exact input/saved-graph/
+reference restoration and subsequent clean use. All34 behavioral probes retain their domains.
+U covers resolver overacceptance,
+totals/tab/child order/unlock accounting, arbitrary/wrong/shared currency acceptance and
+partial-vs-invalid typing. L covers history value/time destruction, dropped generic update,
+first unknown→zero, false recovery freshness, drift reported success, fabricated unsupported
+raw, missing stale/archive hover and forbidden acquisition (caught then failed by the
+ordinary acquisition-count assertion, not a sentinel crash). S covers owner Apply and
+active/archive Open overacceptance, timestamp alignment, budget accepted/whole-scan
+aborted instead of generic commit, arbitrary Apply and generic-marker rejection.
+Wrong RED markers, survivors and setup exceptions fail.
+
+Catalog: the inert support has no dependencies; three hosts have direct native/core-validation
+edges, integrations runtime/widgets, storage additionally accounts. All three participate
+in profession_evidence; integrations saved_data; lifecycle also continuity/display ownership.
+Direct U hints select U/no extended execution; L selects L+all3 existing extended hosts;
+S selects S+extended Core validation/oversized; shared support selects all3 normal+all3
+extended. Runner regressions assert exact edges/profiles/argv/parse, affected sets/reasons/
+approval and genuine reverse fanout while retaining Commands↔SelfTests/dashboard ownership.
+These selection tests use plans/mocks, not execution of extended or full runtime batches.
+
+`integration.embedded_native_seed` exercises the actual retained lifecycle entry through
+existing SelfTests runner interfaces. It verifies eight same-schema1-account genuine scans,
+independent rich shape/totals/currencies/gear/time/budget, supplementary Accounts equality,
+cached reuse and third-scan refusal/restoration followed by complete retry without partial
+cache publication. Its real SelfTests/runtime/accounts/core-validation dependencies and
+saved_data/profession_evidence risk edges are separately protected; U/L/S stay detached.
+The local496-line producer preserves seven original input records/193 paths; K2 adds35.
+Primary confirmed original-input equality minus21 evaluator-only fields and source scope:
+1,404 original K09 lines plus one redundant blank removed,496 producer lines retained,
+and only the S01 call replaced (net909 fewer addon lines). No test registration restored,
+host-only addon import, new public API, gameplay behavior change or whole-owner retirement.
+Latest full/affected U/L/S/embedded6/11/9/2 PASS in both gates; runner160 PASS, dashboard401
+PASS, syntax/lint/style/whitespace/current structure and33 structural regressions PASS.
+Full2,026.188032s; affected1,265.507855s, including all three mapped extended hosts4/1/233.
+Exact latest report IDs/timings are in TASKS and the testing strategy; approvals consumed.
+These are not client proof, independent runtime reruns, a crash fix or a controlled speedup.
 
 <a id="s01s05-scroll-performance-retirement"></a>
 ### S01–S05 scroll-performance retirement
@@ -1619,7 +1710,7 @@ R3 registrations2398/2406/2416 and their string-host dependencies.
 ### Cache, rendering and profession chunks
 
 All sources are `tests/<owner>.lua`; ranges have the same registration-start meaning.
-Cache/render/setter work is P1 because those four hosts consumed413.77s in the latest full.
+Cache/render/setter work is P1 because those four hosts consumed328.33s in the latest full.
 Their registration templates are not units merely because they use injected widgets.
 Completed G01/G02 exports are dependencies as actually consumed; individual
 semantic chunks need only their used fixture exports, not completion of both global families.
@@ -1709,13 +1800,13 @@ tests or automatic deletion candidates.
 
 ### Recommended sequence and completion boundary
 
-The roadmap contains **88 remaining legacy migration groups** (33 embedded + viewport/continuity23 +
-cache/render/profession32), plus B29/B32/B33/B34/B35/B36/L01–L04/S01–S05/N08/N09/N10's implemented replacements,
+After the scoped B27 registration removal, the roadmap contains **87 remaining legacy migration groups** (32 embedded + viewport/continuity23 +
+cache/render/profession32), plus B27/B29/B32/B33/B34/B35/B36/L01–L04/S01–S05/N08/N09/N10's implemented replacements,
 with bounded child work for dense embedded registrations,
 **four shared/production closure chunks G01–G04** (G01/G02 complete), and **two migrated-host
 optimization chunks O01/O02**, plus measured optimization of the migrated L/S hosts.
 X01–X04/J01–J12 are16 retained development groups, not another mandatory
-migration queue. Remaining legacy membership is **635 named templates =357 embedded
+migration queue. Remaining legacy membership is **621 named templates =343 embedded
 +278 host**, plus the separately accounted nine U07 collected scenario templates. This is
 source accounting, never an executed-case or assertion quota.
 
@@ -1723,10 +1814,11 @@ source accounting, never an executed-case or assertion quota.
    qualified by normal full and freshly approved mapped extended execution. No semantic
    host retirement or production test-only separation follows from that closure.
    For remaining embedded semantic decomposition, the highest-leverage seam
-   is B27's eight-pack fixture→B29 seed; then detach B30's Details and B31's heading acquisition
-   and the remaining B37–B39 consumers of embedded redraw support. Adopt explicit TR07 exports before inventing another rich fixture.
+   is detaching B30's Details and B31's heading acquisition, then the remaining B37–B39
+   consumers of embedded redraw support. B27 is qualified and retains the still-consumed
+   embedded S01 rich seed producer. Adopt explicit TR07 exports before inventing another rich fixture.
    A producer migration does not authorize deleting its still-consumed helper prefix.
-2. **Independent P1 choices:** B29/B32/B33/B34/B35/B36/L01–L04/S01–S05/N08–N10 are complete and qualified, with
+2. **Independent P1 choices:** B27/B29/B32/B33/B34/B35/B36/L01–L04/S01–S05/N08–N10 are complete and qualified, with
    replacements, source/deletion reviews and applicable approved gates PASS.
    Continue remaining bounded embedded slices, N movement and C/D/T/A cache/render/setter slices.
    Use whole-host timings only to rank families, not claim a speedup for any individual row.

@@ -6,23 +6,45 @@
 
 ## Current state
 
-**No implementation slice is assigned. S01–S05 are COMPLETE and qualified.** All23
-original templates remain normal in69 LuaUnit methods (20/12/14/17/6). The user-approved
-retirement removes the entire1,010-line `tests/scroll_performance.lua` owner and maps its
-exact catalog path to all five replacements at the
-[maintained anchor](docs/references/test-categorisation.md#s01s05-scroll-performance-retirement).
-Shared supports remain; production is unchanged. The special L observer was not used or expanded.
+**B27 is COMPLETE and qualified. No implementation slice is assigned.**
+Independent replacement, retained-producer/consumer and actual-deletion reviews
+**PASS SOURCE ONLY**. Primary owns actual Git scope/comparison and final gate execution;
+reviewer shell access was denied. No independent runtime re-execution is claimed.
 
-All five independent source/coverage reviews, complete-family/source-consumer review,
-actual-deletion reviews and final tooling source/correctness review **PASS SOURCE ONLY**.
-Reviewer shell access was denied; primary owns actual Git scope/final gate execution,
-and implementers own focused executions. This is not independent runtime re-execution.
+All14 K09 templates/50 expanded cases remain normal in the three replacement hosts,
+with34 behavioral fault/restoration probes and three exception-cleanup regressions.
+Detailed coverage is maintained in the
+[B27 map](docs/references/test-categorisation.md#b27-native-knowledge-replacements).
+The user-requested deferred normal full and freshly approved affected gates both passed.
+Their approvals are consumed; every future extended batch needs fresh exact-batch approval.
+No whole-dashboard retirement, new gameplay behavior/public API, G03 separation or unrelated
+migration is assigned.
 
-The user approved the bounded retirement-validator SCC exception and exact corresponding
-`tools/README.md` sentence: retirement-reachable multi-component cycles are allowed only
-when **every** complete SCC member is genuine, correctly classified addon Lua `code`.
-Self-loops, all other cycles, historical blockers on every side branch and retirement chains remain
-rejected. Genuine Commands ↔ SelfTests edges were retained, not deleted to pass validation.
+### Completion boundary
+
+Implemented inert/fresh `knowledge_native`, U/L/S hosts, exact catalog edges/risks,
+runner regressions and the [14-template map](docs/references/test-categorisation.md#b27-native-knowledge-replacements).
+All50 expanded original domains remain normal, including175 history sequences,35 real
+acquisition drift sequences, ownership21/14/42/7, rich228-path eight-pack budget and both
+payload/assembled-DB budgets. There are34 named ordinary assertion RED/restored GREEN
+fault checks; exact native capture-limit controls also pass. Existing supports unchanged.
+The retained embedded S01 seed needs the rich producer even though G02 detached host
+consumers. It now uses local unregistered `scanNativeSeed()`, not a deleted-case lookup.
+Its496 lines retain the original193 path inputs/fixture construction without evaluator-only
+expectations; existing K2 supplies Inscription35. All228 paths, eight genuine scans into
+one schema1 account, currencies/gear/times/build, observer restoration and lazy cache remain.
+Normal `integration.embedded_native_seed` checks the real retained lifecycle consumer,
+independent rich shape/totals/budget, supplementary Accounts parity, cache reuse and
+third-scan refusal followed by restored bindings and a complete fresh retry.
+Primary verified input equality to HEAD minus21 evaluator-only fields and exact outside-scope
+equality after the reviewed K09 removal, producer/call replacement and approved blank cleanup.
+Net addon source reduction:909 lines. No K09 registrations were restored.
+There remain87 migration groups/621 templates;14 legacy owners,12 for migration.
+
+Current plans: full159/integration46/unit8/extended54,99 Lua inputs. The explicit integration,
+unit and extended profiles were not newly executed; full/affected provide qualification.
+S01–S05 owner retirement and the bounded addon-code SCC exception remain qualified;
+genuine Commands↔SelfTests edges remain. No observer exception was expanded.
 
 ### Latest qualification
 
@@ -30,28 +52,29 @@ Both reports declare actor PRIMARY and stable inputs (`input_stable: true`).
 
 | Check | Latest result |
 | --- | --- |
-| Normal full | **150/150 PASS**,2,603.431904s (43m23s); child2,597.180371s, bookkeeping6.251533s |
-| Freshly user-approved/notified affected | **115/115 PASS**,1,228.961129s (20m29s); child1,224.014999s, bookkeeping4.946131s |
-| S01/S02/S03/S04/S05 | **20/12/14/17/6 PASS** in both gates, including behavioral fault/restoration checks; full220.939860s, affected198.039s total |
-| Mapped extended startup (affected only) | **233/233 PASS**,257.674708s; Core extended parsed, not executed/newly qualified |
-| Runner / structural regressions | **158/158 /33/33 PASS** in both gates |
-| Syntax / lint / style / current structure / whitespace | **PASS**; full94 Lua syntax inputs |
+| Normal full | **159/159 PASS**,2,026.188032s (33m46s); child2,020.341663s, bookkeeping5.846368s |
+| Freshly user-approved/notified affected | **130/130 PASS**,1,265.507855s (21m06s); child1,260.567437s, bookkeeping4.940418s |
+| B27 U/L/S/embedded seed | **6/11/9/2 PASS** in both gates;34 probes and three exception-cleanup regressions retained |
+| Retained dashboard registry | **401/401 PASS** in both gates |
+| Mapped extended oversized / validation / startup (affected only) | **4/1/233 PASS**,0.558914/0.203906/235.090371s |
+| Runner / structural regressions | **160/160 /33/33 PASS** in both gates |
+| Syntax / lint / style / current structure / whitespace | **PASS**;99 Lua syntax inputs |
 | Display cache (both gates) | **76/76**,4,412,648 assertions; all41 fine checkpoint pairs, empty stderr |
-| Seven unit hosts (full) | **PASS**,2.419633s total; affected selected none |
+| Eight unit hosts (full) | **PASS**,2.569678s total; affected selected B27 unit only,0.453587s |
 
 Reports: `artifacts/validation/latest-full/results.json`
-(`20261221T223104Z-1e06f73dcbaf4166bdf0c16f4675ea08`) and
+(`20261222T134734Z-b5406e27d5b44191a523da604496ac0d`) and
 `artifacts/validation/latest-affected/results.json`
-(`20261221T231555Z-9b74038340214d6cb9cef973613cb66c`).
-The affected115-command manifest token was
-`7006c0a255f2a193259ba7f4b40ff8c91259554180a8fd86438c50b69e6faa2f`;
-user approval followed exact scope/argv/reasons, mixed observed estimate1,271.321s
-(~21m11s; actual new batch UNKNOWN) and deferral-impact warning.
+(`20261222T215015Z-22063b41ee594fb88be9a92eb5f5d87f`).
+The affected130-command manifest token was
+`225c611c167e80674bcd128086d1806c27993b0b85c9d82ea92a35e079c2d424`;
+user approval followed exact scope/argv/reasons, mixed comparable child timings1,203.354s
+for128 checks (two Core extended durations/new batch total UNKNOWN) and deferral-impact warning.
 Both gate approvals are consumed. The explicit extended profile was not executed.
 
-G01/G02/B29/B32–B36/L01–L04/N08–N10 remain complete and qualified.
+G01/G02/B27/B29/B32–B36/L01–L04/S01–S05/N08–N10 remain complete and qualified.
 Fourteen legacy owners remain, twelve for migration; Diagnostics/GuideProbe are retained.
-The five-minute full target is unmet by2,303.431904s. Migrated L runtime hosts total536.064472s;
+The five-minute full target is unmet by1,726.188032s. Migrated L/S runtime hosts total420.852346/154.496725s;
 measured S/L optimization and O01/O02 remain future work, not new assignments.
 No controlled speedup, crash fix or G03 production separation is claimed.
 Priority evidence: [latest bottlenecks](docs/references/testing-redesign.md#latest-full-run-bottlenecks).
@@ -97,7 +120,8 @@ No new lifetime-GC schedule or speculative production change is assigned.
 
 ## Boundaries and next action
 
-Existing unrelated work stays in place. No automatic retry, new full/affected/extended batch,
+Existing unrelated work stays in place. Both B27 final batch approvals are consumed.
+No automatic retry, new full/affected/extended batch,
 package installation, ASan build, whole-dashboard retirement or broad production selftest
 separation is assigned. Older unit/extended-profile output directories retain schema1
 results and need scoped disposition before reuse; qualification through full/affected is
@@ -109,6 +133,5 @@ Use [AGENTS](AGENTS.md), `living-plan` and `agent-handoff`; historical READY lab
 operation approvals do not reactivate completed work. Reporting-only maintenance needs
 no runtime rerun or separate review.
 
-**Next:** user selects the next bounded P1 slice from the
-[remaining inventory](docs/references/test-categorisation.md#remaining-migration-inventory);
-primary scopes it before any writer or batch starts. Until then, pause.
+**Next:** user selects the next bounded slice from the remaining inventory; primary scopes it
+before a writer or runtime batch starts. Until then, pause.
