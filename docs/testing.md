@@ -30,10 +30,10 @@ independent review. Missing/unmapped code needs classification, not silent omiss
 | extended | All mapped high-risk suites including normal overlap; fresh approval per batch. |
 
 Targets: affected units ≤10s, all units ≤60s, complete normal gate ≤5min. Optimization targets,
-not cutoffs/permission to skip or relabel work. Latest final full took approximately
-39.92 minutes after L01–L04; the freshly approved affected101 batch executing
-only mapped extended startup took13.80 minutes. Both had stable inputs; latest seven full-profile
-unit hosts took2.392s, while this affected batch selected no unit hosts.
+not cutoffs/permission to skip or relabel work. Latest final full took38m23s after native
+owner retirement; the freshly approved affected129 batch executing only mapped extended
+startup took14m49s. Both had stable inputs; latest eight full-profile unit hosts took2.704s,
+while this affected batch selected no unit hosts.
 These were different host-profile runs, not controlled speedups.
 Measure wall time including planning/preflight/memory-only drift/completion bookkeeping;
 child sums separate. Report failures/incomplete/unrun/overruns honestly, never raise limits
@@ -52,6 +52,9 @@ or silently discard expensive checks. Local mocks/counters are not native API/FP
 - The explicitly approved [L01–L04 observer exception](references/test-categorisation.md#l01l04-legacy-scroll-replacement)
   preserves exact existing private proofs only in its four normal hosts. It permits no
   recursive discovery, private binding replacement, `debug.setupvalue` or broader instrumentation.
+- The user-approved [N03 classification witness](references/test-categorisation.md#n01n06n11-source-reviewed-native-replacements)
+  reads only `capabilityRetired` through the directly named Render upvalue in the original
+  nested-options case. It authorizes no private mutation, generic observer or other private fields.
 - Consolidate only after explicit behavior/risk mapping, replacements and substantive independent
   coverage/fault review. Preserve normal negative/ownership representatives; exhaustive extended
   complements normal, never replaces every normal rejection invariant.
@@ -61,19 +64,19 @@ or silently discard expensive checks. Local mocks/counters are not native API/FP
 
 ## Current coverage and migration boundaries
 
-Seven unit hosts: capabilities, item enchants, actual runtime-used
+Eight unit hosts: capabilities, item enchants, actual runtime-used
 `Dashboard.AdmitStartupRecovery`, Core numeric/graph validation, oversized-data safety and
 public display-count forwarding/restoration (the retained `test_model_counts_lifetime.lua`
-path no longer runs private-upvalue lifetime experiments), plus public Storage frame batching.
-Twenty-two normal integration hosts cover Cooking/Fishing
+path no longer runs private-upvalue lifetime experiments), public Storage frame batching,
+and native Knowledge policy. Thirty-eight normal integration hosts cover Cooking/Fishing
 full collection/storage/view/widget safety, startup, focused ready scrolling and shared
 viewport fixture/runtime contracts, plus Core/Storage copy ownership, native-failure,
 oversized-data safety, B32 registered-catalogue ownership, B33 startup/growth batching,
 B29 migration, B34 reentry, B35 redraw, B36 interactions, L01–L04 legacy scrolling
-and N08–N10 native publication/repair/input.
-Fifteen standalone Lua suites still run normally, including
+and all N01–N11 native viewport domains.
+Thirteen standalone Lua suites still run normally, including
 shipped extensive production SelfTests. Current plans:
-full 141 / integration 39 / unit 7 / extended 46, with 89 maintained Lua syntax inputs
+full174 / integration53 / unit8 / extended61, with107 maintained Lua syntax inputs
 (counts are descriptive, not permanent acceptance predicates). READY is not executed PASS.
 The [bounded remaining inventory](references/test-categorisation.md#remaining-migration-inventory)
 accounts for all current owners, registration groups, fixture closure and slow migrated hosts.
@@ -86,6 +89,13 @@ extended, with real lifecycle and rich/canonical cost/safety coverage. See
 [startup map](references/test-categorisation.md#tr06-startup-retirement-mapping).
 Legacy scrolling maps to all four normal [L01–L04 replacements](references/test-categorisation.md#l01l04-legacy-scroll-replacement);
 its detached setter/fixture support remains.
+Native viewport maps all eleven normal [replacement owners](references/test-categorisation.md#native-viewport-owner-retirement).
+Its final eight slices retain46 original templates in170 methods/26 fault/restoration probes;
+independent source/coverage/deletion reviews and final full174/174/approved-affected129/129
+pass. Both gates retain all new methods/probes; affected also passes mapped extended
+startup233/233. Shared supports and genuine generic-private consumers remain; only the
+retired owner and unused source-mutation recipe are removed. No production change,
+controlled speedup or native crash fix is claimed.
 Do not restore/reexecute old sources or add runnable aliases merely for another baseline.
 
 The [focused viewport map](references/test-categorisation.md#tr07-focused-viewport-and-scrolling)

@@ -1,4 +1,4 @@
--- Lazy native recipe. The one fixed painter sensitivity probe is intentionally retained.
+-- Lazy native recipe shared by normal hosts; modules use their ordinary loadfile path.
 local Native = {}
 
 function Native.Bind(options)
@@ -32,28 +32,7 @@ function Native.Bind(options)
             "ViewModel",
             "Dashboard",
         }) do
-            local chunk
-            if name == "Dashboard" and control and control.omitNativeLetters then
-                -- Sensitivity ONLY: fixed current native painter mutation, never a baseline.
-                local f = assert(io.open("CraftArmy/Dashboard.lua", "r"))
-                local source = f:read("*a")
-                f:close()
-                local start = assert(source:find("    local function nativePaint(", 1, true))
-                local finish = assert(source:find("    nativeInvalidate = function(", start, true))
-                local painter = source:sub(start, finish - 1)
-                local statement = 'local letter = role == "tool" and exists and gear.toolLetter or nil'
-                local at = assert(painter:find(statement, 1, true), "exact native letter statement")
-                check(not painter:find(statement, at + #statement, true), "one native-only statement")
-                painter = painter:sub(1, at - 1) .. "local letter=nil" .. painter:sub(at + #statement)
-                chunk = assert(
-                    loadstring(
-                        source:sub(1, start - 1) .. painter .. source:sub(finish),
-                        "@U16c-F5-native-omission-probe"
-                    )
-                )
-            else
-                chunk = assert(loadfile("CraftArmy/" .. name .. ".lua"))
-            end
+            local chunk = assert(loadfile("CraftArmy/" .. name .. ".lua"))
             chunk("CraftArmy", ns)
         end
         local function letterTool(slot, category)

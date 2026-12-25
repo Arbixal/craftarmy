@@ -461,12 +461,12 @@ used helper exports and preserve every affected consumer before retirement.
 ### Owner reconciliation and intentionally retained coverage
 
 Catalog: `tests/validation_catalog.json`; discovery: `tools/run_validation.py`.
-Plan-only discovery is READY: **56 normal owners = 8 unit + 30 integration + 14 legacy Lua
+Plan-only discovery is READY: **63 normal owners = 8 unit + 38 integration + 13 legacy Lua
 + 2 Python regression + 2 structural checkers**, plus **3 extended-only** and **3 historical**
 owners. The dispatcher is infrastructure, not a legacy suite.
-Current plans: full159 / integration46 / unit8 / extended54;99 Lua syntax inputs.
+Current plans: full174 / integration53 / unit8 / extended61;107 Lua syntax inputs.
 Plan-only inspection does not execute commands; latest real qualification is recorded
-under [L01–L04](#l01l04-legacy-scroll-replacement).
+under [native owner retirement](#native-viewport-owner-retirement).
 
 | Current owners / source | Status and remaining action |
 | --- | --- |
@@ -480,6 +480,7 @@ under [L01–L04](#l01l04-legacy-scroll-replacement).
 | `integration.legacy_scroll_{budgets,surfaces,admission,ownership}` / `tests/integration/test_legacy_scroll_*.lua` | L01–L04 COMPLETE: separate source/coverage/exception and whole 1,244-line owner-deletion reviews PASS; full141/141 and freshly approved affected101/101 qualify all185 methods/80 behavioral probes. Inspector negatives are separate; all domains remain normal. See [L mapping](#l01l04-legacy-scroll-replacement). |
 | `integration.scroll_{budgets,surfaces,revocation,ownership,handoff}` / `tests/integration/test_scroll_*.lua` | COMPLETE and qualified: source/coverage, complete-family/source-consumer, final actual-deletion and approved tooling reviews PASS; full150/150 and freshly approved affected115/115, stable inputs. All23 original templates remain normal in69 methods with unchanged faults. See [S retirement mapping](#s01s05-scroll-performance-retirement). |
 | `integration.native_publication`, `integration.native_repair`, `integration.native_input` / `tests/integration/test_native_{publication,repair,input}.lua` | N08/N09/N10 COMPLETE: normal replacements with composed `viewport_repair` support pass source/coverage and actual-deletion source review. Exactly19 original templates/exclusive helpers (961 lines) and the unused Core alias removed. Full123/123 and approved affected107/107 qualify20/29/18 methods and19 probes. See [native mapping](#n08n09n10-native-replacements). |
+| `integration.native_{movement,scheduling,qualification,surfaces,lifecycle,containment,tool_letters,collection}` | N01–N07/N11 COMPLETE: source/coverage/deletion reviews PASS; normal full174/174 and approved affected129/129 qualify all170 methods/26 probes. See [retirement map](#native-viewport-owner-retirement). |
 | `unit.frame_batch`, `integration.storage_batch` / `tests/unit/test_frame_batch.lua`, `tests/integration/test_storage_batch.lua` | B33 COMPLETE, independently source/coverage/deletion-reviewed and qualified;5/5 and12/12 with24 fault/restoration probes PASS in normal full112/112 and freshly approved affected96/96 (all three extended hosts). All growth sizes remain normal; see [B33](#b33-batching-migration). |
 | `unit.core_oversized`, `integration.core_oversized`, `extended.core_oversized` / `tests/{unit,integration,extended}/test_core_oversized.lua` | Retain TR10 normal exact thresholds and original mapped sparse/alias extended workloads (7/4/4 methods). |
 | `unit.model_counts_lifetime` / `tests/unit/test_model_counts_lifetime.lua` | Retain8 public observer/forwarding/cleanup methods, not the superseded private-upvalue diagnostic. Cache43 templates below remain unmigrated. |
@@ -1065,20 +1066,20 @@ allocation also consumes the legacy helper root and must detach before that root
 | S03/P1 | COMPLETE; source/coverage/deletion reviewed and full/approved-affected qualified;5 originals removed | Normal `integration.scroll_revocation`; [complete membership and observer limits](#s03-scroll-performance-revocation): native-versus-clock queues, all13 drifts, four throws and four token/evidence modes. |
 | S04/P1 | COMPLETE; source/coverage/deletion reviewed and full/approved-affected qualified;4 originals removed | Normal `integration.scroll_ownership`; [complete membership and observer limits](#s04-scroll-performance-ownership): full4×5 successor matrix, both pre-entry throws, eight refusal modes, native nil-label/frozen-cyan continuity. |
 | S05/P1 | COMPLETE; source/coverage/family/deletion reviewed and full/approved-affected qualified; whole owner retired | Normal `integration.scroll_handoff`; [complete membership and observer limits](#s05-scroll-performance-handoff): genuine collector whole-cell handoff after optimized paint. Requires Q fixture contract, not Q-family retirement. |
-| N01/P1 | `native_viewport`;182–293;4 | Movement avoids Dashboard Render, physical overlap, whole-row geometry/pool, cold/warm48/96 bounds. U geometry if supported; N physical behavior + E\* growth. |
-| N02/P1 | `native_viewport`;294–475;7 | Hover/action scope, burst/latest input, timer epoch, pending freeze/movement, resumed old callback/lifecycle physical restoration, invalid/backward clocks. N. |
-| N03/P1 | `native_viewport`;476–599;6 |13-profession14-cell8-tree3-gear oracle, schema/options legacy decline, six capability identities, ACK/readback, data refusal versus API retirement and unchanged-token corruption. N + E\* rich surfaces. |
-| N04/P1 | `native_viewport`;600–745;7 | Nil-text/reentry guards, migration/combat/reparent containment, newer publication, marked/unknown/archive surfaces, native/Shift hovers, LRU/mileage and inherited methods. N + E\* mileage. |
-| N05/P1 | `native_viewport`;746–840;6 | Six-method setup before/after failures, opaque wrapper/new hover ownership, F3 retired/intermediate ACK versus actual drift. N + E\* method/failure cross-product. |
-| N06/P1 | `native_viewport`;841–938;4 | F4 canvas/viewport/slot Hide failure, alternative ancestors/Dashboard Hide, all-original-row containment and newer explicit ownership. N. |
-| N07/P1 | `native_viewport`;939–967;3 | F5 positive crafting/gathering Tool letters, native-only omission sensitivity and clearing same physical Tool. N. |
+| N01/P1 | COMPLETE; reviewed/full/approved-affected qualified;4 originals retired | Normal movement/overlap/geometry/cold-warm bounds; [retirement map](#native-viewport-owner-retirement). Historical pre-adoption range182–293. |
+| N02/P1 | COMPLETE; reviewed/full/approved-affected qualified;7 originals retired | Normal scheduling/hover/timers/pending/recovery/clocks; [retirement map](#native-viewport-owner-retirement). Historical pre-adoption range294–475. |
+| N03/P1 | COMPLETE; reviewed/full/approved-affected qualified;6 originals retired | Normal complete profession surfaces/options/capabilities/ACK/data/corruption; [retirement map](#native-viewport-owner-retirement). Historical pre-adoption range476–599. |
+| N04/P1 | COMPLETE; reviewed/full/approved-affected qualified;7 originals retired | Normal text/ownership/surfaces/hover/mileage/inheritance; [retirement map](#native-viewport-owner-retirement). Historical pre-adoption range600–745. |
+| N05/P1 | COMPLETE; reviewed/full/approved-affected qualified;6 originals retired | Normal setup/lifecycle/tooltip/ACK/readback; [retirement map](#native-viewport-owner-retirement). Historical pre-adoption range746–840. |
+| N06/P1 | COMPLETE; reviewed/full/approved-affected qualified;4 originals retired | Normal complete physical containment/last resort/newer ownership; [retirement map](#native-viewport-owner-retirement). Historical pre-adoption range841–938. |
+| N07/P1 | COMPLETE; reviewed/full/approved-affected qualified;3 originals retired | Normal intrinsic Tool letters/omission/physical clearing; [retirement map](#native-viewport-owner-retirement). Historical pre-adoption range939–967. |
 | N08/P1 | COMPLETE; source/coverage/deletion reviews and full/approved-affected qualification PASS;8 originals removed | [N08 mapping](#n08n09n10-native-replacements): latest compatible/incompatible publication, resumed Hide/combat/current repair/throw, unavailable recovery and explicit Hide; all19 behavior domains normal. |
 | N09/P1 | COMPLETE; source/coverage/deletion reviews and full/approved-affected qualification PASS;6 originals removed | [N09 mapping](#n08n09n10-native-replacements): full layout/control repair, guarded Layout wrappers, every physical binding/no offscreen lender, unsafe-row refusal and exactly24audits/zero builds; all28 behavior domains normal. |
 | N10/P1 | COMPLETE; source/coverage/deletion reviews and full/approved-affected qualification PASS;5 originals removed | [N10 mapping](#n08n09n10-native-replacements): LASTnative/LASTrepair old-offset input, operation-entry ownership, TRUEidle zero work and incompatible/new publication refusal; all16 behavior domains normal. |
-| N11/P1 | `native_viewport`;1464–1585;9 | Unknown neutral surface; recovered-refresh/requested/successful/failed/closed actual collector paths, backward-clock physical cyan clearing, native nil labels. N. |
+| N11/P1 | COMPLETE; reviewed/full/approved-affected qualified;9 originals retired | Normal neutral/actual-collector provenance and physical handoffs; [retirement map](#native-viewport-owner-retirement). Historical pre-adoption range1464–1585. |
 
-Viewport/continuity reconciliation: **134 remaining templates = refresh48 + collection31
-+ FontString9 + native46**. All23 scroll templates have normal replacements below.
+Viewport/continuity reconciliation: **88 remaining templates = refresh48 + collection31
++ FontString9**. All23 scroll and46 native templates have normal replacements below.
 Ordinary and extracted string-host cases both count;
 helper definitions, instrumentation and source-string boundary searches do not. Legacy/native
 loops and all48/96/path/before-after/throw variants travel with their listed template.
@@ -1704,8 +1705,10 @@ repository lint/style, changed-host syntax and current structure/whitespace chec
 Earlier self-only surface fixture/history failures were explicitly
 repaired and rerun, not relabelled as passes. Final full123/123 and freshly approved
 affected107/107 pass; the latter includes all three mapped extended hosts. No retry is approved.
-No whole-owner retirement follows: retain N01–N07/N11, especially the later actual-collector
-R3 registrations2398/2406/2416 and their string-host dependencies.
+That earlier N08–N10 slice retained N01–N07/N11, including the later actual-collector
+R3 registrations (historical2398/2406/2416) and their string-host dependencies. Their
+later replacements and completed whole-owner qualification are mapped in the
+[native retirement](#native-viewport-owner-retirement).
 
 ### Cache, rendering and profession chunks
 
@@ -1793,21 +1796,21 @@ GuideProbe's actual EOF is4766: A1/R2/B1/C1/C1-R1 after2079 are not omitted.
 
 Retained development reconciliation: **171 templates = Diagnostics23 + GuideProbe148**.
 GuideProbe148 = base87 + A1 5 + R2 3 + B1/B1-R1 21 + C1 30 + C1-R1 2.
-The14 legacy owners are therefore twelve migration owners (dashboard + eleven other
+The13 legacy owners are therefore eleven migration owners (dashboard + ten other
 hosts) and two deliberately retained development launchers; there is no unclassified legacy
 owner. Shared helper bodies outside registration ranges remain dependencies, not unowned
 tests or automatic deletion candidates.
 
 ### Recommended sequence and completion boundary
 
-After the scoped B27 registration removal, the roadmap contains **87 remaining legacy migration groups** (32 embedded + viewport/continuity23 +
-cache/render/profession32), plus B27/B29/B32/B33/B34/B35/B36/L01–L04/S01–S05/N08/N09/N10's implemented replacements,
+After the scoped native-owner retirement, the roadmap contains **79 remaining legacy migration groups** (32 embedded + viewport/continuity15 +
+cache/render/profession32), plus B27/B29/B32/B33/B34/B35/B36/L01–L04/S01–S05/N01–N11's implemented replacements,
 with bounded child work for dense embedded registrations,
 **four shared/production closure chunks G01–G04** (G01/G02 complete), and **two migrated-host
 optimization chunks O01/O02**, plus measured optimization of the migrated L/S hosts.
 X01–X04/J01–J12 are16 retained development groups, not another mandatory
-migration queue. Remaining legacy membership is **621 named templates =343 embedded
-+278 host**, plus the separately accounted nine U07 collected scenario templates. This is
+migration queue. Remaining legacy membership is **575 named templates =343 embedded
++232 host**, plus the separately accounted nine U07 collected scenario templates. This is
 source accounting, never an executed-case or assertion quota.
 
 1. **Current fixture gate:** G01/G02 are implemented, independently source-reviewed and
@@ -1950,3 +1953,107 @@ display-cache76/76 with all41 fine pairs complete and empty stderr; latest resul
 in `artifacts/validation/latest-full/`. This completes normal qualification without fixing
 or relabelling the earlier crash. No further batch or automatic retry is approved; ASan
 remains cancelled.
+
+### N07 native Tool-letter replacement
+
+`integration.native_tool_letters` / `tests/integration/test_native_tool_letters.lua`
+authors six normal LuaUnit methods using inert `viewport_repair` composition, the complete
+`viewport_surface` oracle and the existing assertion-fault helper. Implementation and
+independent source/coverage review PASS; [whole-owner retirement](#native-viewport-owner-retirement)
+has passed actual-deletion review and final normal/approved-affected qualification.
+
+| Historical `tests/native_viewport.lua` registration/domain | Normal replacement |
+| --- | --- |
+| N07 1351 positive crafting AND gathering | Independent Resourcefulness→R and Finesse→F source/display expectations, physically visible letters/backings, and complete same-epoch native/legacy surfaces, including Cooking/Fishing without intrinsic letters. |
+| N07 1357 native-only omission sensitivity | Public native Tool `SetText` omission during real Refresh repaint; the ordinary letter assertion must fail, exact raw-slot (including inherited nil) and resolved-method restoration precedes same-instance GREEN, and the legacy surface stays unchanged. A focused real-widget assertion-failure cleanup regression also reruns GREEN. No source mutation or private observer. |
+| N07 1366 positive physical Tool recycling | Three methods retain unknown, empty and explicit not_applicable. Each starts positive, witnesses the identical slot/cell and advancing generation after real scrolling, asserts the actual destination state, and checks empty text plus hidden letter/backing. |
+
+Catalog edges reflect direct imports. `display_ownership` retains this owner in both
+triggers and suites, including mandatory mapped `extended.startup` selection; runner
+regressions cover normal membership, exact affected selection/fanout and missing/empty/
+failing host refusal. Final normal full174/174 and freshly approved affected129/129
+qualify this host6/6 with both fault/restoration probes.
+
+### N01–N06/N11 source-reviewed native replacements
+
+These seven normal LuaUnit hosts are authored replacements, not source extraction or
+legacy closure replay. Independent source/coverage and actual-deletion reviews PASS.
+Final normal full174/174 and freshly approved affected129/129 pass with stable inputs,
+including mapped extended startup233/233. These seven hosts pass164 methods/24 probes;
+N07 adds6 methods/two probes. Existing N08–N10 remain separate normal hosts; native retirement
+accounts for all eleven normal owners.
+
+For N03's original nested-options case only, the user approved a host-local, bounded
+direct lookup of Render's named `native` upvalue solely to read `capabilityRetired` and
+assert the original not-truthy condition. The witness fails explicitly if absent and runs
+after genuine nested decline (Frame, twelve widgets, unflattened options and explicit
+legacy result). It neither exports the owner/pool nor reads other private fields, mutates
+private state, uses generic private helpers or expands shared observers. Public behavior
+cannot distinguish flag-only retirement, and restored supported options do not re-enable
+native; no such recovery assertion or fabricated private sensitivity fixture is substituted.
+
+| Slice / normal host | Historical registration starts in retired `tests/native_viewport.lua` | Retained normal contracts |
+| --- | --- | --- |
+| N01 `integration.native_movement` | 53,74,92,249 | Original rich **native** wheel/drag avoids Render and retains nine exact overlapping physical rows. The install closure is late-bound to Native-over-Legacy, not a genuine-Legacy zero-Render contract. Geometry at0/1/12/13/16/48/96/240, exact child heights/clipping/row references/clamps and initial/destination rosters restricted to exact distinct installation-original slots≤16. Measured cold and warm-forward use actual wheel callbacks; reverse uses ScrollTo(0). Cold exactly3 and both warm directions0 changed generations at48/96, all original public work bounds/counter equalities, immutable root/fresh/rows. |
+| N02 `integration.native_scheduling` | 283,302,359,401,425,471,499 | Cached hover/action exclusion; burst5/drag100, wheel cancellation and next-callback reentry with original account-independent counters/bounds. Due/coincident timer single clock,12 progress paints, bounded estimates/tokens, exact3 bindings and no catch-up. Pending indicator call-history freeze/observed-only movement, return/throw and old-lifecycle successor recovery, zero/negative/NaN clocks without dot dependence. |
+| N03 `integration.native_qualification` | 514,561,604,623,645,699 | All13 professions,14 cells,8 tree slots and3 gear surfaces, complete leafwise parity at epoch200 and actual move1 against destination-matching fresh legacy history; Cooking/Fishing filters. Schema1/nested/metatable/17-option legacy guards, all6 method identities, delayed current ACK and four invalid/unowned offsets. All10 source drifts classified through native status diagnostics, viewport identity and restored-source recovery; record/catalogue/raw corruption with unchanged tokens refuses unsafe dot/prediction without saved-graph mutation. |
+| N04 `integration.native_surfaces` | 734,773,806,864,913,945,985 | All5 GetText outcomes; combat/reparent/all16-original painter safety. Full5-boundary×before/after×paint/build/queue/source/Hide matrix. Complete selected/stale/archived same-history surfaces, GUID archive marker without active-generation dot lending, normal/Shift item/tree/status hovers and source immutability.1000 no-ops and50 mileage moves at each48/96 with original slots, clipping/row references/tokens/no allocations. Inherited capability replacement falls back. |
+| N05 `integration.native_lifecycle` | 1000,1022,1064,1090,1120,1137 | Six setup boundaries×before/after failure choose completed legacy. Self-only opaque Render return/throw retains transparent public errors and successor references/queue/physical repair; old tooltip Hide preserves newer hover. Delayed ACKs across both geometries and retired range preserve references/status; real offset/range/fractional/NaN drift refuses plausible payloads. Owned intermediate42 accepted before committed84 and whole-row clipping. |
+| N06 `integration.native_containment` | 1173,1222,1263,1291 | Canvas/viewport/slot×before/after Hide failures attempt every one of16 originals, including partly reparented rows, and require effective ancestry containment plus unavailable/not-ready state. Failed fallback ancestor reaches actual Dashboard Hide with nonempty12-row roster. Retired containment retains successor references/status/queued9; newer explicit Hide remains authoritative. |
+| N11 `integration.native_collection` | 1397,1436,1444,1454,1463,1472,1486,1495,1504 | Neutral genuinely unknown full parity plus all8 actual-collector domains. Fresh Collection.New/setup per body, genuine Collectors/Commands/events/queue/frame/build drivers, public canvas/viewport recovery and scanned PRIVATE-GUID/2913 reacquisition. Immediate recovered Refresh freezes physical dot/cyan/approximate label and call histories; frame/scan/build handoffs, unknown/backward-clock nonrevival, legitimate renewed~110, coherent observed~160, both pending movement provenance outcomes, closed profession and genuine nil Tool label. Original root/fresh/rows/token integrity checks retained. |
+
+`support.native_observer` imports no production or fixture modules and creates no mutable
+test state at import. Bound observations count genuine public facade/widget/native-control
+calls, snapshot all sixteen **distinct** installation-original widgets and exact public
+slot objects/generations (including hidden/offscreen slots), and restore raw inherited absence,
+resolved methods, metatable hooks and `table.sort` on assertion/runtime exits. Normal
+cleanup regressions cover those exits and same-instance GREEN.
+
+All seven hosts have intended ordinary LuaUnit assertion RED/restored GREEN probes:
+N01 work/overlap/clipping/cold-and-warm generations, excess wheel-request work and a
+nonaliasing substituted destination slot; N02 queued target/timer work/pending
+prediction; N03 hidden surface/source refusal/corrupt-source dot; N04 text refusal/newer
+Hide/hidden surface; N05 opaque queue/newer hover/partial commit; N06 physical escape/
+lost successor target; N11 transient reset/incoherent label/failed-provenance cyan.
+Protected callback effects are checked after returning to ordinary assertion bodies.
+Catalog edges record direct imports; all seven trigger and belong to `display_ownership`,
+and N11 additionally triggers/belongs to `collection_continuity` through genuine collection
+support. Runner regressions retain exact normal membership, affected dependency/risk fanout,
+mandatory mapped extended selections and missing/empty/failing exact-host refusal.
+
+### Native viewport owner retirement
+
+`tests/native_viewport.lua` is removed after independent source/coverage review PASS for
+all remaining46 registration templates in N01–N07/N11. Actual-deletion/consumer/routing
+review **PASS SOURCE ONLY**; primary owns actual Git comparison and runtime qualification.
+Final normal full174/174 and freshly approved affected129/129 **PASS**, inputs stable.
+All170 new methods/26 intended assertion RED/restored GREEN probes pass in both gates,
+as do existing N08–N10's20/29/18 methods. Mapped extended startup233/233 passes in affected;
+Core extended hosts and the explicit extended profile were not newly executed.
+Reports are `artifacts/validation/latest-full/results.json`
+(`20261224T071345Z-f51a277702264c3eb01a11c19586a7c8`,2,303.300844s) and
+`artifacts/validation/latest-affected/results.json`
+(`20261224T080043Z-fde42320286e4bc5885fb8f234701791`,888.674706s).
+No independent reviewer runtime, controlled speedup or native crash fix is claimed.
+The batch approval is consumed; every future extended batch requires fresh exact approval.
+
+The retired-path catalog maps all eleven normal owners, never just the new eight:
+`integration.native_movement`, `integration.native_scheduling`,
+`integration.native_qualification`, `integration.native_surfaces`,
+`integration.native_lifecycle`, `integration.native_containment`,
+`integration.native_tool_letters`, `integration.native_collection`,
+`integration.native_publication`, `integration.native_repair`, `integration.native_input`.
+The detailed [N07](#n07-native-tool-letter-replacement),
+[N01–N06/N11](#n01n06n11-source-reviewed-native-replacements) and
+[N08–N10](#n08n09n10-native-replacements) maps retain behavioral domains and exceptions.
+Every source offset in these maps is historical navigation, not a live extraction boundary.
+
+Only the retired owner and its sole-enabled N07 `omitNativeLetters` source-reading/mutation
+branch were removed. `viewport_native` still loads ordinary modules and retains its generic
+private helper/export for genuine `render_transactions`, `display_cache` and
+`test_viewport_runtime` consumers; `viewport_repair` retains its rejection guard. No shared
+fixture was retired; production modules and runner semantics are unchanged. `fixture.native`
+has no remaining catalog owner/dependency/risk entry. Retired hints seed all eleven
+normal replacements with mandatory `extended.startup` for display/collection risk;
+genuine source/support changes retain their broader real dependency/risk fanout.
+Missing, empty or failing replacements must not turn retirement into PASS.

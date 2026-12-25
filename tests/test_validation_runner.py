@@ -17,6 +17,12 @@ import unittest
 from unittest import mock
 
 SCRIPT = Path(__file__).resolve().parents[1] / "tools/run_validation.py"
+NATIVE_REPLACEMENTS = [
+    "integration.native_movement", "integration.native_scheduling", "integration.native_qualification",
+    "integration.native_surfaces", "integration.native_lifecycle", "integration.native_containment",
+    "integration.native_tool_letters", "integration.native_collection", "integration.native_publication",
+    "integration.native_repair", "integration.native_input",
+]
 
 
 def load_runner():
@@ -117,8 +123,8 @@ class PlanningTests(unittest.TestCase):
         self.assertEqual(plan["status"], "PLAN_ONLY")
         self.assertEqual(plan["profile"], "full")
         self.assertEqual(plan["schema_version"], 4)
-        self.assertEqual(plan["discovered"], 62)  # 56 normal, 3 extended and 3 historical.
-        self.assertEqual(plan["normal_discovered"], 56)
+        self.assertEqual(plan["discovered"], 69)  # 63 normal, 3 extended and 3 historical.
+        self.assertEqual(plan["normal_discovered"], 63)
         self.assertEqual(plan["execution_status"], "READY")
         self.assertFalse(any(c["blocked_reason"] for c in plan["commands"]))
         self.assertEqual(len(plan["historical_snapshots"]), 3)
@@ -149,7 +155,7 @@ class PlanningTests(unittest.TestCase):
         paths = sorted(str(p.relative_to(SCRIPT.parent.parent)) for p in
                        (SCRIPT.parent.parent / "tests").glob("*.lua") if p.name != "run_profile.lua")
         self.assertEqual(legacy, [["lua5.1", p] for p in paths])
-        self.assertEqual(len(legacy), 14)  # Reviewed Cooking/startup/L/S scrolling owners retired.
+        self.assertEqual(len(legacy), 13)  # Reviewed Cooking/startup/L/S/native owners retired.
         self.assertNotIn(["lua5.1", "tests/cooking_enchant.lua"], legacy)
         self.assertNotIn(["lua5.1", "tests/startup_recovery.lua"], legacy)
         self.assertNotIn(["lua5.1", "tests/legacy_ready_scroll.lua"], legacy)
@@ -165,7 +171,8 @@ class PlanningTests(unittest.TestCase):
         parses = [c for c in plan["commands"] if c["id"].startswith("parse:")]
         # L01-L04 retain all four normal hosts; the retired legacy owner is no longer parsed.
         # Extended hosts are still parsed, never run by full.
-        self.assertEqual(len(parses), 99)
+        self.assertEqual(len(parses), 107)
+        self.assertNotIn("parse:tests/native_viewport.lua", [c["id"] for c in parses])
         self.assertNotIn("parse:tests/scroll_performance.lua", [c["id"] for c in parses])
         self.assertNotIn("parse:tests/cooking_enchant.lua", [c["id"] for c in parses])
         self.assertNotIn("parse:tests/startup_recovery.lua", [c["id"] for c in parses])
@@ -184,9 +191,17 @@ class PlanningTests(unittest.TestCase):
                                 "tests/integration/test_legacy_scroll_budgets.lua",
                                 "tests/integration/test_legacy_scroll_ownership.lua",
                                "tests/integration/test_legacy_scroll_surfaces.lua",
-                              "tests/integration/test_native_input.lua",
-                              "tests/integration/test_native_publication.lua",
-                              "tests/integration/test_native_repair.lua",
+                               "tests/integration/test_native_collection.lua",
+                               "tests/integration/test_native_containment.lua",
+                               "tests/integration/test_native_input.lua",
+                               "tests/integration/test_native_lifecycle.lua",
+                               "tests/integration/test_native_movement.lua",
+                               "tests/integration/test_native_publication.lua",
+                               "tests/integration/test_native_qualification.lua",
+                               "tests/integration/test_native_repair.lua",
+                               "tests/integration/test_native_scheduling.lua",
+                               "tests/integration/test_native_surfaces.lua",
+                               "tests/integration/test_native_tool_letters.lua",
                              "tests/integration/test_ready_scrolling.lua",
                                   "tests/integration/test_scroll_budgets.lua",
                                   "tests/integration/test_scroll_handoff.lua",
@@ -1417,7 +1432,11 @@ class CatalogTests(unittest.TestCase):
                                   "integration.dashboard_cleanup",
                                   "integration.knowledge_lifecycle", "integration.knowledge_storage",
                                   "integration.embedded_native_seed",
-                              "integration.native_input", "integration.native_publication", "integration.native_repair",
+                               "integration.native_input", "integration.native_publication", "integration.native_repair",
+                               "integration.native_tool_letters",
+                               "integration.native_movement", "integration.native_scheduling",
+                               "integration.native_qualification", "integration.native_surfaces",
+                               "integration.native_lifecycle", "integration.native_containment", "integration.native_collection",
                                 "integration.core_oversized", "integration.ready_scrolling", "integration.scroll_budgets", "integration.scroll_surfaces", "integration.scroll_revocation", "integration.scroll_ownership", "integration.scroll_handoff",
                              "integration.viewport_fixtures", "integration.viewport_runtime",
                                "integration.legacy_scroll_admission",
@@ -1439,7 +1458,7 @@ class CatalogTests(unittest.TestCase):
                     self.assertIn("old source/context only", entry["context_limit"])
                 self.assertFalse(any(e["path"] in self.runner.HISTORICAL_BLOCKERS for e in selected["commands"]))
                 if profile in ("full", "integration"):
-                    self.assertEqual(len([c for c in selected["commands"] if c["kind"] == "legacy_integration"]), 14)
+                    self.assertEqual(len([c for c in selected["commands"] if c["kind"] == "legacy_integration"]), 13)
                     self.assertIn("tests/test_current_structure.py", [c["path"] for c in selected["commands"]])
                 if profile in ("full", "integration", "unit"):
                     expected = (normal_hosts["unit"] | normal_hosts["integration"]
@@ -1462,13 +1481,21 @@ class CatalogTests(unittest.TestCase):
             "display_ownership": (["ca.dashboard", "integration.storage_batch", "integration.storage_reentry",
                                    "integration.dashboard_redraw", "integration.dashboard_scroll_queue", "integration.dashboard_native_ui",
                                    "integration.dashboard_cleanup",
-                                   "integration.native_publication", "integration.native_repair", "integration.native_input",
-                                         "integration.legacy_scroll_budgets", "integration.legacy_scroll_surfaces", "integration.legacy_scroll_admission", "integration.legacy_scroll_ownership", "integration.scroll_budgets", "integration.scroll_surfaces", "integration.scroll_revocation", "integration.scroll_ownership", "integration.scroll_handoff"], ["fixture.native", "fixture.transactions", "fixture.diff",
+                                    "integration.native_publication", "integration.native_repair", "integration.native_input",
+                                    "integration.native_tool_letters",
+                                    "integration.native_movement", "integration.native_scheduling",
+                                    "integration.native_qualification", "integration.native_surfaces",
+                                    "integration.native_lifecycle", "integration.native_containment", "integration.native_collection",
+                                          "integration.legacy_scroll_budgets", "integration.legacy_scroll_surfaces", "integration.legacy_scroll_admission", "integration.legacy_scroll_ownership", "integration.scroll_budgets", "integration.scroll_surfaces", "integration.scroll_revocation", "integration.scroll_ownership", "integration.scroll_handoff"], ["fixture.transactions", "fixture.diff",
                  "fixture.setter", "unit.startup", "integration.startup",
                   "integration.ready_scrolling", "integration.viewport_runtime", "extended.startup", "integration.storage_batch", "integration.storage_reentry",
                    "integration.dashboard_redraw", "integration.dashboard_scroll_queue", "integration.dashboard_native_ui",
                    "integration.dashboard_cleanup",
-                   "integration.native_publication", "integration.native_repair", "integration.native_input",
+                    "integration.native_publication", "integration.native_repair", "integration.native_input",
+                    "integration.native_tool_letters",
+                    "integration.native_movement", "integration.native_scheduling",
+                    "integration.native_qualification", "integration.native_surfaces",
+                    "integration.native_lifecycle", "integration.native_containment", "integration.native_collection",
                          "integration.legacy_scroll_budgets", "integration.legacy_scroll_surfaces", "integration.legacy_scroll_admission", "integration.legacy_scroll_ownership", "integration.scroll_budgets", "integration.scroll_surfaces", "integration.scroll_revocation", "integration.scroll_ownership", "integration.scroll_handoff"]),
             "collection_continuity": (["ca.collectors", "ca.commands", "integration.storage_batch", "integration.storage_reentry",
                    "integration.dashboard_redraw", "integration.dashboard_scroll_queue", "integration.dashboard_native_ui", "integration.dashboard_cleanup", "integration.scroll_handoff"], ["fixture.collection", "fixture.refresh",
@@ -1477,8 +1504,9 @@ class CatalogTests(unittest.TestCase):
                    "integration.dashboard_scroll_queue", "integration.dashboard_native_ui", "integration.dashboard_cleanup", "integration.scroll_handoff"]),
         }
         for risk, (triggers, suites) in expected.items():
-            self.assertEqual(catalog["extended_risks"][risk]["triggers"], triggers + ["integration.knowledge_lifecycle"])
-            self.assertEqual(catalog["extended_risks"][risk]["suites"], suites + ["integration.knowledge_lifecycle"])
+            extra = ["integration.knowledge_lifecycle"] + (["integration.native_collection"] if risk == "collection_continuity" else [])
+            self.assertEqual(catalog["extended_risks"][risk]["triggers"], triggers + extra)
+            self.assertEqual(catalog["extended_risks"][risk]["suites"], suites + extra)
         self.assertEqual(catalog["retirements"], {
             "tests/cooking_enchant.lua": {
                 "replacements": ["unit.capabilities", "unit.enchants", "integration.cooking"],
@@ -1495,6 +1523,9 @@ class CatalogTests(unittest.TestCase):
                                  "integration.scroll_revocation", "integration.scroll_ownership",
                                  "integration.scroll_handoff"],
                 "evidence": "docs/references/test-categorisation.md#s01s05-scroll-performance-retirement"},
+            "tests/native_viewport.lua": {
+                "replacements": NATIVE_REPLACEMENTS,
+                "evidence": "docs/references/test-categorisation.md#native-viewport-owner-retirement"},
         })
         system = mock.Mock(); system.git.return_value = b""
         selected = self.runner.plan(root, "affected", ["tests/fixtures/startup_recovery.lua"], _system=system)
@@ -1634,6 +1665,9 @@ class CatalogTests(unittest.TestCase):
             "replacements": ["integration.legacy_scroll_budgets", "integration.legacy_scroll_surfaces",
                              "integration.legacy_scroll_admission", "integration.legacy_scroll_ownership"],
             "evidence": "docs/references/test-categorisation.md#l01l04-legacy-scroll-replacement"}, {
+            "path": "tests/native_viewport.lua",
+            "replacements": NATIVE_REPLACEMENTS,
+            "evidence": "docs/references/test-categorisation.md#native-viewport-owner-retirement"}, {
             "path": "tests/scroll_performance.lua",
             "replacements": ["integration.scroll_budgets", "integration.scroll_surfaces",
                              "integration.scroll_revocation", "integration.scroll_ownership",
@@ -2025,6 +2059,9 @@ class CatalogTests(unittest.TestCase):
         actual = self.runner.load_catalog(SCRIPT.parent.parent)
         self.assertEqual(actual["schema_version"], 2)
         self.assertEqual(actual["retirements"], {
+            "tests/native_viewport.lua": {
+                "replacements": NATIVE_REPLACEMENTS,
+                "evidence": "docs/references/test-categorisation.md#native-viewport-owner-retirement"},
             "tests/cooking_enchant.lua": {
                 "replacements": ["unit.capabilities", "unit.enchants", "integration.cooking"],
                 "evidence": "docs/references/testing-redesign.md#tr02-coverage-map"},
@@ -2173,17 +2210,17 @@ class CatalogTests(unittest.TestCase):
         root = SCRIPT.parent.parent
         system = mock.Mock(); system.git.return_value = b""
         # S01–S05 retain five normal hosts/support; the whole original owner is retired.
-        for profile, count in (("full", 159), ("integration", 46), ("unit", 8), ("extended", 54)):
+        for profile, count in (("full", 174), ("integration", 53), ("unit", 8), ("extended", 61)):
             selected = self.runner.plan(root, profile, _system=system)
             self.assertEqual(len(selected["commands"]), count)
             self.assertEqual(selected["schema_version"], 4)
             self.assertEqual((selected["discovered"], selected["normal_discovered"],
-                                      selected["extended_only_discovered"], selected["historical_discovered"]), (62, 56, 3, 3))
+                                      selected["extended_only_discovered"], selected["historical_discovered"]), (69, 63, 3, 3))
             self.assertEqual([e["component"] for e in selected["extended_only_inventory"]],
                              ["extended.core_oversized", "extended.core_validation", "extended.startup"])
-            self.assertEqual(len(selected["normal_inventory"]), 56)
+            self.assertEqual(len(selected["normal_inventory"]), 63)
             # Static Lua inventory includes the new host in every profile.
-            self.assertEqual(len(selected["lua_paths"]), 99)
+            self.assertEqual(len(selected["lua_paths"]), 107)
             approval = selected["extended_approval"]
             self.assertEqual(approval["required"], profile == "extended")
             self.assertIn("UNKNOWN", approval["estimate"])
@@ -2299,7 +2336,7 @@ class CatalogTests(unittest.TestCase):
     def test_startup_interim_normal_qualification_selection_is_exact_and_not_full_gate(self):
         root = SCRIPT.parent.parent
         selected = self.runner.plan(root, "integration")
-        self.assertEqual(len(selected["commands"]), 46)
+        self.assertEqual(len(selected["commands"]), 53)
         hosts = [c for c in selected["commands"] if c["kind"] == "host"]
         self.assertEqual([c["requested_argv"] for c in hosts], [
             ["lua5.1", "tests/run_profile.lua", "tests/integration/test_cooking_enchant.lua"],
@@ -2316,9 +2353,17 @@ class CatalogTests(unittest.TestCase):
             ["lua5.1", "tests/run_profile.lua", "tests/integration/test_legacy_scroll_budgets.lua"],
             ["lua5.1", "tests/run_profile.lua", "tests/integration/test_legacy_scroll_ownership.lua"],
             ["lua5.1", "tests/run_profile.lua", "tests/integration/test_legacy_scroll_surfaces.lua"],
+            ["lua5.1", "tests/run_profile.lua", "tests/integration/test_native_collection.lua"],
+            ["lua5.1", "tests/run_profile.lua", "tests/integration/test_native_containment.lua"],
             ["lua5.1", "tests/run_profile.lua", "tests/integration/test_native_input.lua"],
+            ["lua5.1", "tests/run_profile.lua", "tests/integration/test_native_lifecycle.lua"],
+            ["lua5.1", "tests/run_profile.lua", "tests/integration/test_native_movement.lua"],
             ["lua5.1", "tests/run_profile.lua", "tests/integration/test_native_publication.lua"],
+            ["lua5.1", "tests/run_profile.lua", "tests/integration/test_native_qualification.lua"],
             ["lua5.1", "tests/run_profile.lua", "tests/integration/test_native_repair.lua"],
+            ["lua5.1", "tests/run_profile.lua", "tests/integration/test_native_scheduling.lua"],
+            ["lua5.1", "tests/run_profile.lua", "tests/integration/test_native_surfaces.lua"],
+            ["lua5.1", "tests/run_profile.lua", "tests/integration/test_native_tool_letters.lua"],
             ["lua5.1", "tests/run_profile.lua", "tests/integration/test_ready_scrolling.lua"],
             ["lua5.1", "tests/run_profile.lua", "tests/integration/test_scroll_budgets.lua"],
             ["lua5.1", "tests/run_profile.lua", "tests/integration/test_scroll_handoff.lua"],
@@ -2908,15 +2953,269 @@ class CatalogTests(unittest.TestCase):
                 for extended in mandatory:
                     self.assertTrue(any("mandatory-extended:" + extended in r for r in hosts[extended]["reasons"]))
                 if hint == "tests/fixtures/viewport_repair.lua" or hint.startswith("tests/integration/test_native_"):
-                    self.assertEqual(set(hosts), expected | {"extended.startup"})
-        for hint in ("CraftArmy/SelfTests.lua", "CraftArmy/Commands.lua", "tests/native_viewport.lua"):
+                    self.assertEqual(set(hosts), expected | {"extended.startup"} |
+                                     ({"integration.native_tool_letters", "integration.native_movement",
+                                       "integration.native_scheduling", "integration.native_qualification",
+                                       "integration.native_surfaces", "integration.native_lifecycle",
+                                       "integration.native_containment", "integration.native_collection"}
+                                      if hint == "tests/fixtures/viewport_repair.lua" else set()))
+        for hint in ("CraftArmy/SelfTests.lua", "CraftArmy/Commands.lua"):
             selected = self.runner.plan(root, "affected", [hint], _system=system)
             self.assertFalse(owners & {c.get("component") for c in selected["commands"]})
         for hint in ("CraftArmy/Dashboard.lua", "CraftArmy/Storage.lua", "tests/fixtures/viewport_accounts.lua"):
             selected = self.runner.plan(root, "affected", [hint], _system=system)
             self.assertTrue(owners <= {c.get("component") for c in selected["commands"]})
-        self.assertNotIn("tests/native_viewport.lua", catalog["retirements"])
+        self.assertIn("tests/native_viewport.lua", catalog["retirements"])
         self.assertNotIn("tests/dashboard.lua", catalog["retirements"])
+
+    def test_n07_tool_letters_registration_normal_selection_and_risk_fanout(self):
+        root = SCRIPT.parent.parent
+        catalog = self.runner.load_catalog(root)
+        owner = "integration.native_tool_letters"
+        path = "tests/integration/test_native_tool_letters.lua"
+        self.assertEqual(catalog["components"][owner], {
+            "paths": [path], "dependencies": ["validation.host", "support.viewport_repair", "support.viewport_surface", "support.cooking"],
+            "kind": "fixture"})
+        for side in ("triggers", "suites"):
+            self.assertIn(owner, catalog["extended_risks"]["display_ownership"][side])
+            for risk in ("saved_data", "collection_continuity", "profession_evidence"):
+                self.assertNotIn(owner, catalog["extended_risks"][risk][side])
+        self.assertIn("tests/native_viewport.lua", catalog["retirements"])
+        self.assertNotIn("fixture.native", catalog["components"])
+        system = mock.Mock(); system.git.return_value = b""
+        for profile in ("full", "integration", "unit"):
+            selected = self.runner.plan(root, profile, _system=system)
+            self.assertEqual(selected["execution_status"], "READY", selected)
+            hosts = {c.get("component"): c for c in selected["commands"] if c["kind"] == "host"}
+            self.assertEqual(owner in hosts, profile != "unit")
+            if owner in hosts:
+                self.assertEqual(hosts[owner]["layer"], "integration")
+                self.assertEqual(hosts[owner]["requested_argv"], ["lua5.1", "tests/run_profile.lua", path])
+            self.assertFalse(selected["extended_approval"]["required"])
+        for hint, component in (
+                (path, owner), ("tests/fixtures/viewport_repair.lua", "support.viewport_repair"),
+                ("tests/fixtures/cooking_enchant.lua", "support.cooking"),
+                *[("tests/fixtures/" + name + ".lua", "support." + name) for name in (
+                    "viewport_runtime", "viewport_scroll", "viewport_native", "viewport_widgets", "viewport_surface")],
+                ("CraftArmy/Dashboard.lua", "ca.dashboard"), ("CraftArmy/Storage.lua", "ca.storage")):
+            with self.subTest(hint=hint):
+                selected = self.runner.plan(root, "affected", [hint], _system=system)
+                self.assertEqual(selected["execution_status"], "READY", selected)
+                hosts = {c.get("component"): c for c in selected["commands"] if c["kind"] == "host"}
+                self.assertIn(hint + " -> " + component + " -> dependent:" + owner, hosts[owner]["reasons"])
+                self.assertTrue(selected["extended_approval"]["required"])
+                self.assertTrue(any("mandatory-extended:extended.startup" in reason
+                                    for reason in hosts["extended.startup"]["reasons"]))
+                if hint == path:
+                    self.assertEqual(set(hosts), {owner, "extended.startup"})
+                    self.assertEqual({risk["id"] for risk in selected["required_extended"]}, {"display_ownership"})
+                if hint == "tests/fixtures/viewport_repair.lua":
+                    self.assertEqual(set(hosts), {owner, "integration.native_publication",
+                                                 "integration.native_repair", "integration.native_input",
+                                                 "integration.native_movement", "integration.native_scheduling",
+                                                 "integration.native_qualification", "integration.native_surfaces",
+                                                 "integration.native_lifecycle", "integration.native_containment",
+                                                 "integration.native_collection",
+                                                 "extended.startup"})
+                if hint in ("tests/fixtures/cooking_enchant.lua", "tests/fixtures/viewport_runtime.lua",
+                            "tests/fixtures/viewport_widgets.lua", "CraftArmy/Storage.lua", "CraftArmy/Dashboard.lua"):
+                    for mandatory in ("extended.core_validation", "extended.core_oversized"):
+                        self.assertTrue(any("mandatory-extended:" + mandatory in reason
+                                            for reason in hosts[mandatory]["reasons"]))
+        for hint in ("CraftArmy/SelfTests.lua", "CraftArmy/Commands.lua",
+                     "tests/integration/test_native_input.lua"):
+            selected = self.runner.plan(root, "affected", [hint], _system=system)
+            self.assertNotIn(owner, {c.get("component") for c in selected["commands"]})
+
+    def test_n07_missing_mapped_host_blocks_full_and_affected_planning(self):
+        root = SCRIPT.parent.parent
+        path = "tests/integration/test_native_tool_letters.lua"
+        system = mock.Mock(); system.git.return_value = b""
+        names = [name for name in self.runner.inventory(root) if name != path]
+        for profile in ("full", "affected"):
+            selected = self.runner.plan(root, profile, [path], _system=system, _names=names)
+            self.assertEqual(selected["execution_status"], "BLOCKED")
+            self.assertEqual(selected["commands"], [])
+            self.assertEqual(selected["reasons"], ["missing mapped input: " + path])
+
+    def test_native_remaining_batch_exact_imports_profiles_fanout_and_mapped_risks(self):
+        root = SCRIPT.parent.parent
+        catalog = self.runner.load_catalog(root)
+        common = ["validation.host", "support.native_observer", "support.viewport_repair"]
+        imports = {
+            "movement": common + ["support.viewport_runtime", "support.viewport_scroll",
+                                   "support.viewport_widgets", "support.core_validation"],
+            "scheduling": common + ["support.core_validation", "support.viewport_runtime"],
+            "qualification": common + ["support.viewport_surface", "support.core_validation"],
+            "surfaces": common + ["support.core_validation", "support.viewport_surface"],
+            "lifecycle": common,
+            "containment": common,
+            "collection": ["validation.host", "support.native_observer", "support.collection_continuity",
+                           "support.viewport_widgets", "support.viewport_repair",
+                           "support.viewport_surface", "support.core_validation"],
+        }
+        owners = {"integration.native_" + suffix for suffix in imports}
+        self.assertEqual(catalog["components"]["support.native_observer"], {
+            "paths": ["tests/fixtures/native_observer.lua"], "dependencies": [], "kind": "support"})
+        for suffix, dependencies in imports.items():
+            owner = "integration.native_" + suffix
+            self.assertEqual(catalog["components"][owner], {
+                "paths": ["tests/integration/test_native_" + suffix + ".lua"],
+                "dependencies": dependencies, "kind": "fixture"})
+            for side in ("triggers", "suites"):
+                self.assertIn(owner, catalog["extended_risks"]["display_ownership"][side])
+                self.assertEqual(owner in catalog["extended_risks"]["collection_continuity"][side],
+                                 suffix == "collection")
+        system = mock.Mock(); system.git.return_value = b""
+        for profile in ("unit", "full", "integration", "extended"):
+            selected = self.runner.plan(root, profile, _system=system)
+            self.assertEqual(selected["execution_status"], "READY", selected)
+            hosts = {c.get("component"): c for c in selected["commands"] if c["kind"] == "host"}
+            self.assertEqual(owners & hosts.keys(), set() if profile == "unit" else owners)
+            self.assertEqual(selected["extended_approval"]["required"], profile == "extended")
+            for owner in owners & hosts.keys():
+                self.assertEqual(hosts[owner]["layer"], "integration")
+                self.assertEqual(hosts[owner]["requested_argv"],
+                                 ["lua5.1", "tests/run_profile.lua", catalog["components"][owner]["paths"][0]])
+        for owner in sorted(owners):
+            path = catalog["components"][owner]["paths"][0]
+            selected = self.runner.plan(root, "affected", [path], _system=system)
+            hosts = {c.get("component"): c for c in selected["commands"] if c["kind"] == "host"}
+            self.assertEqual(set(hosts), {owner, "extended.startup"})
+            risks = {"display_ownership"} | ({"collection_continuity"} if owner.endswith(".native_collection") else set())
+            self.assertEqual({r["id"] for r in selected["required_extended"]}, risks)
+            self.assertTrue(selected["extended_approval"]["required"])
+            self.assertTrue(any("mandatory-extended:extended.startup" in r for r in hosts["extended.startup"]["reasons"]))
+        for hint, component, expected in (
+                ("tests/fixtures/native_observer.lua", "support.native_observer", owners),
+                ("tests/fixtures/viewport_repair.lua", "support.viewport_repair", owners),
+                ("tests/fixtures/viewport_runtime.lua", "support.viewport_runtime", owners),
+                ("tests/fixtures/viewport_scroll.lua", "support.viewport_scroll", owners),
+                ("tests/fixtures/viewport_native.lua", "support.viewport_native", owners),
+                ("tests/fixtures/viewport_widgets.lua", "support.viewport_widgets", owners),
+                ("tests/fixtures/viewport_surface.lua", "support.viewport_surface", owners),
+                ("tests/fixtures/viewport_accounts.lua", "support.viewport_accounts", owners),
+                ("tests/fixtures/collection_continuity.lua", "support.collection_continuity", {"integration.native_collection"}),
+                ("CraftArmy/Commands.lua", "ca.commands", {"integration.native_collection"}),
+                ("CraftArmy/Dashboard.lua", "ca.dashboard", owners),
+                ("CraftArmy/Storage.lua", "ca.storage", owners),
+                ("CraftArmy/ViewModel.lua", "ca.viewmodel", owners)):
+            with self.subTest(hint=hint):
+                selected = self.runner.plan(root, "affected", [hint], _system=system)
+                self.assertEqual(selected["execution_status"], "READY", selected)
+                hosts = {c.get("component"): c for c in selected["commands"] if c["kind"] == "host"}
+                self.assertEqual(owners & hosts.keys(), expected)
+                for owner in expected:
+                    self.assertIn(hint + " -> " + component + " -> dependent:" + owner, hosts[owner]["reasons"])
+                self.assertTrue(selected["extended_approval"]["required"])
+                self.assertIn("extended.startup", hosts)
+                if hint == "tests/fixtures/native_observer.lua":
+                    self.assertEqual(set(hosts), owners | {"extended.startup"})
+                    self.assertEqual({r["id"] for r in selected["required_extended"]},
+                                     {"display_ownership", "collection_continuity"})
+                if hint in ("tests/fixtures/viewport_runtime.lua", "tests/fixtures/viewport_widgets.lua",
+                            "CraftArmy/Commands.lua", "CraftArmy/Dashboard.lua", "CraftArmy/Storage.lua"):
+                    for mandatory in ("extended.core_validation", "extended.core_oversized", "extended.startup"):
+                        self.assertTrue(any("mandatory-extended:" + mandatory in reason
+                                            for reason in hosts[mandatory]["reasons"]))
+        selected = self.runner.plan(root, "affected", ["CraftArmy/SelfTests.lua"], _system=system)
+        self.assertEqual(owners & {c.get("component") for c in selected["commands"]}, {"integration.native_collection"})
+        self.assertIn("tests/native_viewport.lua", catalog["retirements"])
+        self.assertNotIn("fixture.native", catalog["components"])
+
+    def test_each_remaining_native_host_missing_discovery_blocks_normal_and_affected(self):
+        root = SCRIPT.parent.parent
+        system = mock.Mock(); system.git.return_value = b""
+        names = self.runner.inventory(root)
+        for suffix in ("movement", "scheduling", "qualification", "surfaces", "lifecycle", "containment", "collection"):
+            path = "tests/integration/test_native_" + suffix + ".lua"
+            with self.subTest(path=path):
+                for profile in ("full", "affected"):
+                    selected = self.runner.plan(root, profile, [path], _system=system,
+                                                _names=[name for name in names if name != path])
+                    self.assertEqual(selected["execution_status"], "BLOCKED")
+                    self.assertEqual(selected["commands"], [])
+                    self.assertEqual(selected["reasons"], ["missing mapped input: " + path])
+
+    def test_native_owner_retired_hint_and_deletion_union_select_all_eleven(self):
+        root = SCRIPT.parent.parent
+        retired = "tests/native_viewport.lua"
+        evidence = "docs/references/test-categorisation.md#native-viewport-owner-retirement"
+        catalog = self.runner.load_catalog(root)
+        rule = {"replacements": NATIVE_REPLACEMENTS, "evidence": evidence}
+        self.assertEqual(catalog["retirements"][retired], rule)
+        self.assertFalse((root / retired).exists())
+        self.assertNotIn("fixture.native", catalog["components"])
+        for component in catalog["components"].values():
+            self.assertNotIn(retired, component["paths"])
+            self.assertNotIn("fixture.native", component["dependencies"])
+        for risk in catalog["extended_risks"].values():
+            self.assertNotIn("fixture.native", risk["triggers"])
+            self.assertNotIn("fixture.native", risk["suites"])
+        changed = (retired + "\0").encode()
+        original = self.runner.input_stream
+        def safe(path):
+            self.assertNotEqual(path.relative_to(root).as_posix(), retired, "never open retired native source")
+            return original(path)
+        with mock.patch.object(self.runner, "input_stream", side_effect=safe):
+            for inventory, hints in (((b"", b"", b""), [retired]),
+                                     ((changed, b"", b""), []), ((b"", changed, b""), []),
+                                     ((changed, changed, b""), [retired, retired])):
+                with self.subTest(inventory=inventory):
+                    system = mock.Mock(); system.git.side_effect = inventory
+                    selected = self.runner.plan(root, "affected", hints, _system=system)
+                    self.assertEqual(selected["execution_status"], "READY", selected)
+                    self.assertEqual(selected["changes"], [retired])
+                    self.assertIn({"path": retired, **rule}, selected["retirements"])
+                    hosts = {c["component"]: c for c in selected["commands"] if c["kind"] == "host"}
+                    self.assertEqual(set(hosts), set(NATIVE_REPLACEMENTS) | {"extended.startup"})
+                    self.assertFalse(any(c["kind"] == "legacy_integration" for c in selected["commands"]))
+                    for owner in NATIVE_REPLACEMENTS:
+                        path = catalog["components"][owner]["paths"][0]
+                        self.assertEqual(hosts[owner]["requested_argv"], ["lua5.1", "tests/run_profile.lua", path])
+                        self.assertEqual(hosts[owner]["layer"], "integration")
+                        self.assertTrue(any(retired + " -> retirement:" + evidence in reason
+                                            and "dependent:" + owner in reason for reason in hosts[owner]["reasons"]))
+                    self.assertEqual({r["id"] for r in selected["required_extended"]},
+                                     {"display_ownership", "collection_continuity"})
+                    self.assertTrue(selected["extended_approval"]["required"])
+                    for risk in selected["required_extended"]:
+                        self.assertEqual(risk["extended_only_suites"], ["extended.startup"])
+                        self.assertTrue(any("mandatory-extended:extended.startup" in reason and risk["id"] in reason
+                                            for reason in hosts["extended.startup"]["reasons"]))
+                    self.assertNotIn(retired, selected["lua_paths"])
+                    self.assertFalse(any(c["path"] == retired for c in selected["commands"]))
+            system = mock.Mock(); system.git.return_value = b""
+            for profile in ("full", "integration", "unit"):
+                selected = self.runner.plan(root, profile, [retired], _system=system)
+                self.assertEqual(selected["execution_status"], "READY", selected)
+                hosts = {c.get("component") for c in selected["commands"] if c["kind"] == "host"}
+                self.assertEqual(hosts & set(NATIVE_REPLACEMENTS),
+                                 set() if profile == "unit" else set(NATIVE_REPLACEMENTS))
+                self.assertFalse(selected["extended_approval"]["required"])
+                self.assertFalse(any(c.get("layer") == "extended" or c["path"] == retired for c in selected["commands"]))
+            system.git.assert_not_called()
+
+    def test_native_retirement_each_missing_replacement_or_empty_mapping_blocks(self):
+        root = SCRIPT.parent.parent
+        retired = "tests/native_viewport.lua"
+        catalog = self.runner.load_catalog(root)
+        names = self.runner.inventory(root)
+        system = mock.Mock(); system.git.return_value = b""
+        for owner in NATIVE_REPLACEMENTS:
+            missing = catalog["components"][owner]["paths"][0]
+            with self.subTest(owner=owner):
+                for profile in ("full", "affected"):
+                    selected = self.runner.plan(root, profile, [retired], _system=system,
+                                                _names=[name for name in names if name != missing])
+                    self.assertEqual(selected["execution_status"], "BLOCKED")
+                    self.assertEqual(selected["commands"], [])
+                    self.assertEqual(selected["reasons"], ["missing mapped input: " + missing])
+        catalog["retirements"][retired]["replacements"] = []
+        selected = self.runner.plan(root, "affected", [retired], _system=system, _catalog=catalog)
+        self.assertEqual(selected["execution_status"], "BLOCKED")
+        self.assertEqual(selected["commands"], [])
+        self.assertIn("invalid retirement replacements", selected["reasons"][0])
 
     def test_storage_ownership_normal_selection_and_saved_data_obligations(self):
         root = SCRIPT.parent.parent
@@ -3061,7 +3360,7 @@ class CatalogTests(unittest.TestCase):
                 self.assertIn("parse:" + path, [c["id"] for c in selected["commands"]])
                 self.assertTrue({"luacheck", "stylua"} <= {c["id"] for c in selected["commands"]})
                 legacy = {c["path"] for c in selected["commands"] if c["kind"] == "legacy_integration"}
-                self.assertEqual(len(legacy), 14)
+                self.assertEqual(len(legacy), 13)
                 self.assertNotIn("tests/startup_recovery.lua", legacy)
         system.git.assert_not_called()
 
@@ -3069,7 +3368,7 @@ class CatalogTests(unittest.TestCase):
         root = SCRIPT.parent.parent
         components = self.runner.load_catalog(root)["components"]
         consumers = {"fixture.refresh", "fixture.collection", "fixture.fontstring",
-                     "fixture.native", "fixture.diff", "fixture.transactions", "fixture.cache"}
+                     "fixture.diff", "fixture.transactions", "fixture.cache"}
         for owner in consumers:
             self.assertIn("support.viewport_widgets", components[owner]["dependencies"], owner)
         self.assertEqual(components["fixture.collection"]["dependencies"],
@@ -3094,13 +3393,15 @@ class CatalogTests(unittest.TestCase):
                                               "integration.storage_batch", "integration.storage_reentry",
                                                "integration.dashboard_redraw", "integration.dashboard_scroll_queue", "integration.dashboard_native_ui",
                                                "integration.dashboard_cleanup",
-                                              "integration.native_input", "integration.native_publication", "integration.native_repair", "extended.core_validation",
+                                               "integration.native_input", "integration.native_publication", "integration.native_repair", "integration.native_tool_letters", "extended.core_validation",
+                                               "integration.native_movement", "integration.native_scheduling",
+                                               "integration.native_qualification", "integration.native_surfaces",
+                                               "integration.native_lifecycle", "integration.native_containment", "integration.native_collection",
                                               "extended.core_oversized", "extended.startup"})
         self.assertTrue(plan["extended_approval"]["required"])
         for path, expected in (
                 ("tests/refresh_continuity.lua", {"fixture.refresh"}),
-                ("tests/collection_continuity.lua", {"fixture.collection"}),
-                ("tests/native_viewport.lua", {"fixture.native"})):
+                ("tests/collection_continuity.lua", {"fixture.collection"})):
             with self.subTest(path=path):
                 plan, owners = selected(path)
                 self.assertEqual(owners, expected)
@@ -3122,11 +3423,11 @@ class CatalogTests(unittest.TestCase):
         root = SCRIPT.parent.parent
         components = self.runner.load_catalog(root)["components"]
         runtime = {"fixture.refresh", "fixture.fontstring", "fixture.diff",
-                   "fixture.native", "fixture.transactions", "fixture.cache", "integration.viewport_runtime",
+                   "fixture.transactions", "fixture.cache", "integration.viewport_runtime",
                    "fixture.expansion", "fixture.completion", "fixture.gathering", "fixture.collection", "integration.scroll_handoff"}
-        scroll = {"fixture.diff", "fixture.native", "fixture.transactions",
+        scroll = {"fixture.diff", "fixture.transactions",
                   "fixture.cache", "integration.viewport_runtime"}
-        native = {"fixture.native", "fixture.transactions", "fixture.cache", "integration.viewport_runtime"}
+        native = {"fixture.transactions", "fixture.cache", "integration.viewport_runtime"}
         production = {"ca.core", "ca.storage", "ca.data", "ca.knowledge", "ca.collectors",
                       "ca.evidence", "ca.details", "ca.viewmodel", "ca.dashboard"}
         self.assertEqual(set(components["support.viewport_runtime"]["dependencies"]),
@@ -3158,14 +3459,17 @@ class CatalogTests(unittest.TestCase):
                                         "integration.dashboard_cleanup",
                                        "extended.core_oversized", "extended.startup"}
             expected = expected | {"integration.native_input", "integration.native_publication",
-                                   "integration.native_repair", "extended.startup"}
+                                   "integration.native_repair", "integration.native_tool_letters", "extended.startup"}
+            expected |= {"integration.native_movement", "integration.native_scheduling",
+                         "integration.native_qualification", "integration.native_surfaces",
+                         "integration.native_lifecycle", "integration.native_containment", "integration.native_collection"}
             if support in ("viewport_runtime", "viewport_scroll"):
                 expected = expected | {"integration.scroll_budgets", "integration.scroll_surfaces", "integration.scroll_revocation", "integration.scroll_ownership"}
             self.assertEqual({c.get("component") for c in selected["commands"]
                               if c["kind"] in ("host", "legacy_integration")}, expected)
             self.assertTrue(selected["extended_approval"]["required"])
         for owner, path in (("fixture.refresh", "refresh_continuity"),
-                            ("fixture.native", "native_viewport"), ("fixture.diff", "render_diff"),
+                             ("fixture.diff", "render_diff"),
                             ("fixture.transactions", "render_transactions"), ("fixture.cache", "display_cache"),
                             ("fixture.fontstring", "fontstring_continuity")):
             with self.subTest(owner=owner):
@@ -3447,8 +3751,8 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual({key for key, value in components.items()
                           if "support.collection_continuity" in value["dependencies"]},
                          {"fixture.collection", "fixture.fontstring", "fixture.diff",
-                          "fixture.native", "fixture.transactions", "fixture.cache",
-                          "integration.viewport_runtime", owner})
+                          "fixture.transactions", "fixture.cache",
+                           "integration.viewport_runtime", "integration.native_collection", owner})
         for side in ("triggers", "suites"):
             for risk in ("display_ownership", "collection_continuity"):
                 self.assertIn(owner, catalog["extended_risks"][risk][side])
@@ -3472,8 +3776,8 @@ class CatalogTests(unittest.TestCase):
                          {"display_ownership", "collection_continuity"})
         self.assertTrue(plan["extended_approval"]["required"])
         collector = {"fixture.collection", "fixture.fontstring", "fixture.diff",
-                     "fixture.native", "fixture.transactions", "fixture.cache",
-                     "integration.viewport_runtime", owner, "extended.startup"}
+                     "fixture.transactions", "fixture.cache",
+                     "integration.viewport_runtime", "integration.native_collection", owner, "extended.startup"}
         for hint in ("tests/fixtures/collection_continuity.lua", "tests/fixtures/profession_expansion.lua"):
             plan, hosts, extended = selected(hint)
             self.assertEqual(hosts, collector | ({"fixture.expansion"} if "profession_expansion" in hint else set()))
@@ -3651,7 +3955,7 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(len(catalog["extended_risks"]), 8)
         self.assertEqual(set(catalog["retirements"]), {
             "tests/cooking_enchant.lua", "tests/startup_recovery.lua",
-            "tests/legacy_ready_scroll.lua", "tests/scroll_performance.lua"})
+            "tests/legacy_ready_scroll.lua", "tests/scroll_performance.lua", "tests/native_viewport.lua"})
         self.assertIn("ca.selftests", components["ca.commands"]["dependencies"])
         self.assertIn("ca.commands", components["ca.selftests"]["dependencies"])
         self.assertEqual(components["fixture.dashboard"]["dependencies"],
@@ -3802,8 +4106,8 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(components["fixture.dashboard"]["dependencies"],
                          ["ca.selftests", "ca.commands", "ca.packaging"])
         collector = {"fixture.collection", "fixture.fontstring", "fixture.diff",
-                     "fixture.native", "fixture.transactions", "fixture.cache", "integration.viewport_runtime",
-                     "integration.scroll_handoff"}
+                     "fixture.transactions", "fixture.cache", "integration.viewport_runtime",
+                      "integration.scroll_handoff", "integration.native_collection"}
         system = mock.Mock(); system.git.return_value = b""
         expected = {
             "tests/fixtures/profession_expansion.lua": collector | {"fixture.expansion", "extended.startup"},
@@ -3813,13 +4117,17 @@ class CatalogTests(unittest.TestCase):
             "tests/fixtures/viewport_accounts.lua": {
                    "integration.embedded_native_seed",
                    "integration.knowledge_storage",
-                   "fixture.diff", "fixture.native", "fixture.transactions", "fixture.cache", "integration.scroll_budgets", "integration.scroll_surfaces", "integration.scroll_revocation", "integration.scroll_ownership",
+                   "fixture.diff", "fixture.transactions", "fixture.cache", "integration.scroll_budgets", "integration.scroll_surfaces", "integration.scroll_revocation", "integration.scroll_ownership",
                  "fixture.setter", "integration.ready_scrolling", "integration.legacy_scroll_budgets",
                   "integration.legacy_scroll_surfaces", "integration.legacy_scroll_admission", "integration.legacy_scroll_ownership",
                  "integration.viewport_fixtures", "integration.viewport_runtime", "integration.storage_batch", "integration.storage_migration",
                   "integration.dashboard_redraw", "integration.dashboard_scroll_queue", "integration.dashboard_native_ui",
                   "integration.dashboard_cleanup",
-                 "integration.native_input", "integration.native_publication", "integration.native_repair",
+                  "integration.native_input", "integration.native_publication", "integration.native_repair",
+                  "integration.native_tool_letters",
+                  "integration.native_movement", "integration.native_scheduling",
+                  "integration.native_qualification", "integration.native_surfaces",
+                  "integration.native_lifecycle", "integration.native_containment", "integration.native_collection",
                 "extended.core_validation", "extended.core_oversized", "extended.startup"},
         }
         for path, owners in expected.items():
@@ -4569,6 +4877,23 @@ return {TestScope={setUp=function(self) self.value=3 end,
                       ["tests/unit/test_exit.lua"], 1)
         self.run_host({"tests/unit/test_exit.lua": "os.exit(0)"}, ["tests/unit/test_exit.lua"], 2)
 
+    def test_n07_missing_empty_and_failing_exact_host_are_not_pass(self):
+        path = "tests/integration/test_native_tool_letters.lua"
+        self.run_host({}, [path], 2)
+        for source, code in (("return {}", 2), ("return {TestNativeToolLetters={}}", 2),
+                             ("local lu=...; return {testLetter=function() lu.assertEquals('', 'R') end}", 1)):
+            with self.subTest(source=source):
+                self.run_host({path: source}, [path], code)
+
+    def test_remaining_native_exact_hosts_missing_empty_or_assertion_failure_never_pass(self):
+        for suffix in ("movement", "scheduling", "qualification", "surfaces", "lifecycle", "containment", "collection"):
+            path = "tests/integration/test_native_" + suffix + ".lua"
+            with self.subTest(path=path):
+                self.run_host({}, [path], 2)
+                for source, code in (("return {}", 2), ("return {TestNative={}}", 2),
+                                     ("local lu=...; return {testBroken=function() lu.assertTrue(false) end}", 1)):
+                    self.run_host({path: source}, [path], code)
+
     def test_fault_harness_restores_and_rejects_runtime_or_wrong_assertion(self):
         support = self.root / "tests/fixtures/cooking_enchant.lua"
         support.parent.mkdir()
@@ -4656,6 +4981,41 @@ end}
                     self.assertEqual({c["component"] for c in selected["commands"] if c["kind"] == "host"},
                                      set(replacements))
                     self.run_host({**files, path: source}, paths, code)
+                    (self.root / path).write_text(files[path])
+                    self.assertFalse((self.root / retired).exists())
+
+    def test_native_retirement_all_eleven_controlled_replacements_empty_or_failing_never_pass(self):
+        runner = load_runner()
+        live = runner.load_catalog(SCRIPT.parent.parent)
+        retired = "tests/native_viewport.lua"
+        self.assertEqual(live["retirements"][retired]["replacements"], NATIVE_REPLACEMENTS)
+        components = {
+            "validation.host": {"paths": ["tests/run_profile.lua"], "dependencies": [], "kind": "host"},
+            "vendor": {"paths": ["tests/vendor/luaunit/luaunit.lua"], "dependencies": [], "kind": "vendor"},
+        }
+        files = {}
+        for owner in NATIVE_REPLACEMENTS:
+            path = live["components"][owner]["paths"][0]
+            components[owner] = {"paths": [path], "dependencies": ["validation.host"], "kind": "fixture"}
+            files[path] = "return {testGood=function() end}"
+            (self.root / path).write_text(files[path])
+        (self.root / "docs").mkdir()
+        (self.root / "docs/map.md").write_text('<a id="coverage"></a>\n')
+        catalog = {"schema_version": 2, "components": components, "extended_risks": {}, "retirements": {
+            retired: {"replacements": NATIVE_REPLACEMENTS, "evidence": "docs/map.md#coverage"}}}
+        system = mock.Mock(); system.git.return_value = b""
+        # Only synthetic bodies at mapped names; never execute real project hosts here.
+        for owner in NATIVE_REPLACEMENTS:
+            path = components[owner]["paths"][0]
+            for source, code in (("return {}", 2), ("return {TestNative={}}", 2),
+                                 ("local lu=...; return {testBad=function() lu.assertEquals(1,2) end}", 1)):
+                with self.subTest(owner=owner, code=code):
+                    (self.root / path).write_text(source)
+                    selected = runner.plan(self.root, "affected", [retired], _catalog=catalog, _system=system)
+                    self.assertEqual(selected["execution_status"], "READY", selected)
+                    self.assertEqual({c["component"] for c in selected["commands"] if c["kind"] == "host"},
+                                     set(NATIVE_REPLACEMENTS))
+                    self.run_host({**files, path: source}, sorted(files), code)
                     (self.root / path).write_text(files[path])
                     self.assertFalse((self.root / retired).exists())
 
